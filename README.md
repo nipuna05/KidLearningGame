@@ -31,5 +31,8 @@ English-subject content is English only. Science and World questions have Sinhal
 ## Devices
 Web version first: works in any modern desktop or mobile browser, with touch-friendly controls (large tap targets, no double-tap zoom, finger tracing, light vibration feedback where supported) and layouts for phones, tablets and landscape. It can be added to a phone's home screen as a web app. A packaged mobile app is planned for later.
 
+## Progress report
+The Parents corner has a printable progress report (print or save as PDF) and a "Share summary" button (uses the phone share sheet, or copies text). Nothing is sent anywhere automatically.
+
 ## Testing
 Open `tests/e2e.html` in a browser (from the repo folder, or serve it with `python -m http.server` and visit /tests/e2e.html). It plays the real game with simulated clicks and touches across every island, in English and Sinhala, and prints PASS/FAIL for about 100 checks (rounds, wrong answers, rewards, shop, parents' corner, language switch, reset, layout overflow, touch-target size, scrolling). It uses its own storage key, so it does not touch real progress. Takes about a minute. Question generators were also checked separately over ~24,000 sampled questions.

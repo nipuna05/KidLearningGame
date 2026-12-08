@@ -74,6 +74,10 @@
     // ---- parents corner, language, stage
     click('[data-act="parents"]'); const ok = document.querySelector('[data-act="gateok"]'); document.querySelector("#gate").value = "1"; ok.click(); T("parent gate rejects wrong answer", !!document.querySelector("#gate"));
     document.querySelector("#gate").value = ok.dataset.v; document.querySelector('[data-act="gateok"]').click(); T("parent gate accepts right answer and shows progress", document.querySelector(".modal table") && document.querySelector(".modal").textContent.includes("Starters")); T("parents see Needs practice and Strengths", document.querySelector(".modal").textContent.includes("Needs practice") && document.querySelector(".modal").textContent.includes("Addition") && document.querySelector(".modal").textContent.includes("Strengths"));
+    click('[data-act="report"]'); const rep = document.querySelector(".modal .rep"), pvw = document.getElementById("printview");
+    T("printable report shows child, subjects and focus areas", !!rep && rep.textContent.includes("Tester") && rep.textContent.includes("Maths") && rep.textContent.includes("Addition") && rep.textContent.includes("not an official assessment"));
+    T("print version of the report is prepared", !!pvw && pvw.textContent.includes("Tester") && getComputedStyle(pvw).display === "none");
+    T("report text for sharing is complete", reportText().includes("Tester") && reportText().includes("Needs practice") && reportText().split("\n").length > 10); click('[data-act="parentsback"]');
     click('[data-lang="si"][data-keep]'); T("language switches to Sinhala in panel", S.lang === "si" && /[\u0D80-\u0DFF]/.test(document.querySelector(".modal").textContent));
     click('[data-stage="0"][data-keep]'); T("changing stage resets levels", S.stage === 0 && Object.keys(S.lvl).every(k => S.lvl[k] === 1)); click('[data-act="close"]');
     T("home is Sinhala", app.textContent.includes("ගණිතය") && !app.textContent.includes("Maths")); noOverflow("home (Sinhala)");

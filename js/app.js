@@ -1,5 +1,5 @@
 // Pip's Learning Adventure — all state is stored locally (localStorage). No network, no tracking.
-const BUILD = "10";
+const BUILD = "11";
 const KEY = window.PIP_KEY || "pip-adventure-v1", ROUND = 5, BREAK_MS = 15 * 60 * 1000;
 const SUBJECTS = [["math","i-math","🔢"],["reading","i-read","📚"],["english","i-eng","🗣️"],["science","i-sci","🔬"],["world","i-world","🌍"],["logic","i-logic","🧩"],["memory","i-mem","🃏"],["trace","i-trace","✏️"]];
 const KEYS = SUBJECTS.map(x => x[0]), MAXLVL = 5;
@@ -230,12 +230,44 @@ function panelInsights() {
   if (!topicStats().length) return `<p><small>${L().noStats}</small></p>`;
   return `<h3 style="margin:.6em 0 .2em">🎯 ${L().weak}</h3>${w.length ? `<table>${w.map(row).join("")}</table>` : `<p><small>—</small></p>`}<h3 style="margin:.6em 0 .2em">💪 ${L().strong}</h3>${g.length ? `<table>${g.map(row).join("")}</table>` : `<p><small>—</small></p>`}`;
 }
+const esc = t => String(t).replace(/[&<>"]/g, c => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;" })[c]);
+function reportData() {
+  const subj = ["math", "reading", "english", "science", "world", "logic"].map(k => { const asked = Object.entries(S.stats).filter(([key]) => key.startsWith(k + "|")).reduce((n, [, v]) => n + v.a, 0), f = Object.entries(S.stats).filter(([key]) => key.startsWith(k + "|")).reduce((n, [, v]) => n + v.f, 0);
+    return { name: L()[k], lvl: S.lvl[k], lvlName: L().levelLabels[S.lvl[k] - 1], rounds: S.done[k], asked, pct: asked ? Math.round(f / asked * 100) : null }; });
+  const fmt = x => ({ name: topicLabel(x.t), area: L()[x.k], pct: Math.round(x.acc * 100), asked: x.a });
+  return { name: S.name, date: new Date().toLocaleDateString(S.lang === "si" ? "si-LK" : "en-GB", { year: "numeric", month: "long", day: "numeric" }), stage: L().stages[S.stage], stars: S.stars, streak: S.streak, rounds: ["math", "reading", "english", "science", "world", "logic", "memory", "trace"].reduce((n, k) => n + S.done[k], 0), subj, weak: weakest().slice(0, 5).map(fmt), strong: strongest().slice(0, 3).map(fmt) };
+}
+function reportHTML() {
+  const d = reportData(), li = x => `<li><b>${esc(x.name)}</b> (${esc(x.area)}) — ${x.pct}% ${L().firstTry}, ${x.asked} ${L().asked}</li>`;
+  return `<div class="rep"><h1>🦊 ${esc(L().title)}</h1><h2>${L().reportTitle}</h2>
+  <table class="kv"><tr><td>${L().childLbl}</td><td><b>${esc(d.name)}</b></td><td>${L().dateLbl}</td><td>${esc(d.date)}</td></tr><tr><td>${L().stageLbl}</td><td colspan="3">${esc(d.stage)}</td></tr>
+  <tr><td>${L().starsLbl}</td><td>${d.stars}</td><td>${L().streakLbl}</td><td>${d.streak}</td></tr><tr><td>${L().roundsLbl}</td><td colspan="3">${d.rounds}</td></tr></table>
+  <table class="grid"><tr><th>${L().subjLbl}</th><th>${L().lvlLbl}</th><th>${L().ftLbl}</th><th>${L().qLbl}</th></tr>${d.subj.map(r => `<tr><td>${esc(r.name)}</td><td>L${r.lvl} · ${esc(r.lvlName)}</td><td>${r.pct === null ? "—" : r.pct + "%"}</td><td>${r.asked}</td></tr>`).join("")}</table>
+  <h3>🎯 ${L().weak}</h3>${d.weak.length ? `<ul>${d.weak.map(li).join("")}</ul><p>${L().tipLine}</p>` : `<p>${L().noneYet}</p>`}
+  <h3>💪 ${L().strong}</h3>${d.strong.length ? `<ul>${d.strong.map(li).join("")}</ul>` : `<p>${L().noneYet}</p>`}
+  <p class="note">${L().reportNote}</p></div>`;
+}
+function reportText() {
+  const d = reportData(), l = x => `- ${x.name} (${x.area}): ${x.pct}% ${L().firstTry}, ${x.asked} ${L().asked}`;
+  return [`${L().title} — ${L().reportTitle}`, `${L().childLbl}: ${d.name} | ${L().dateLbl}: ${d.date}`, `${L().stageLbl}: ${d.stage}`, `${L().starsLbl}: ${d.stars} | ${L().streakLbl}: ${d.streak} | ${L().roundsLbl}: ${d.rounds}`, "",
+    ...d.subj.map(r => `${r.name}: L${r.lvl} (${r.lvlName}), ${r.pct === null ? "—" : r.pct + "%"} ${L().firstTry}, ${r.asked} ${L().qLbl}`), "", `${L().weak}:`, ...(d.weak.length ? d.weak.map(l) : ["- " + L().noneYet]), `${L().strong}:`, ...(d.strong.length ? d.strong.map(l) : ["- " + L().noneYet]), "", L().reportNote].join("\n");
+}
+function showReport() {
+  let pv = document.getElementById("printview"); if (!pv) { pv = document.createElement("div"); pv.id = "printview"; document.body.appendChild(pv); } pv.innerHTML = reportHTML();
+  modal(`<div class="repwrap">${reportHTML()}</div><div class="repbtns"><button class="btn green" data-act="doprint">🖨️ ${L().printReport}</button><button class="btn" data-act="doshare">📤 ${L().shareReport}</button><button class="btn ghost" data-act="parentsback">${L().close}</button></div><p id="repmsg"><small></small></p>`);
+}
+async function shareReport() {
+  const text = reportText(), msg = $("#repmsg small");
+  try { if (navigator.share) { await navigator.share({ title: L().reportTitle, text }); return; } } catch (e) { if (e && e.name === "AbortError") return; }
+  try { await navigator.clipboard.writeText(text); if (msg) msg.textContent = L().copied; } catch (e) { if (msg) msg.textContent = text; }
+}
 function parentPanel() {
   const rows = SUBJECTS.map(([k]) => `<tr><td>${L()[k]}</td><td title="${L().levelLabels[S.lvl[k] - 1]}">L${S.lvl[k]}</td><td>${S.tot[k] ? Math.round(S.ok[k] / S.tot[k] * 100) : 0}%</td><td>${S.done[k]}</td></tr>`).join("");
   modal(`<h2>${L().progress}</h2>${panelInsights()}<table><tr><th></th><th>Lvl</th><th>1st try</th><th>Rounds</th></tr>${rows}</table>
   <p>${L().lang}: <button class="btn ${S.lang === "en" ? "green" : "ghost"}" data-lang="en" data-keep="1">EN</button> <button class="btn ${S.lang === "si" ? "green" : "ghost"}" data-lang="si" data-keep="1">සිං</button></p>
   <p><label><input type="checkbox" id="snd" ${S.sound ? "checked" : ""}> ${L().sound}</label> &nbsp; <label><input type="checkbox" id="vc" ${S.voice ? "checked" : ""}> ${L().voice}</label></p>
-  <p><small>${[1, 2, 3, 4, 5].map(i => `L${i} = ${L().levelLabels[i - 1]}`).join(" · ")}</small></p><p>${L().stage}:<br>${L().stages.map((n, i) => `<button class="btn ${i === S.stage ? "green" : "ghost"}" style="font-size:.95rem;min-height:44px;margin:2px" data-stage="${i}" data-keep="1">${n}</button>`).join("")}</p><p><small>${L().disclaimer}</small></p><p><small>${L().privacy}</small></p><p><small>v${BUILD}</small></p><p><button class="btn orange" data-act="reset" style="font-size:1rem;min-height:44px">${L().reset}</button> <button class="btn" data-act="close">${L().close}</button></p>`);
+  <p><small>${[1, 2, 3, 4, 5].map(i => `L${i} = ${L().levelLabels[i - 1]}`).join(" · ")}</small></p><p>${L().stage}:<br>${L().stages.map((n, i) => `<button class="btn ${i === S.stage ? "green" : "ghost"}" style="font-size:.95rem;min-height:44px;margin:2px" data-stage="${i}" data-keep="1">${n}</button>`).join("")}</p><p><small>${L().disclaimer}</small></p><p><small>${L().privacy}</small></p><p><small>v${BUILD}</small></p><p><button class="btn green" data-act="report">🖨️ ${L().printReport}</button></p>
+  <p><button class="btn orange" data-act="reset" style="font-size:1rem;min-height:44px">${L().reset}</button> <button class="btn" data-act="close">${L().close}</button></p>`);
 }
 function render() { if (!S.name) viewSetup(); else viewHome(); }
 
@@ -257,6 +289,7 @@ document.addEventListener("click", e => {
     next() { keepName(); if (!setupName.trim()) { $("#nm").focus(); return; } setupStep = 2; viewSetup(); }, back() { setupStep = 1; viewSetup(); },
     home() { R = null; viewHome(); }, tclear: traceClear, tskip: nextTrace, speak() { say(R && R.q ? (R.q.say || R.q.text) : "", R && R.q && R.q.lang); }, stickers: viewStickers, shop: viewShop, parents,
     daily() { const n = rnd(3, 8); S.stars += n; S.dailyDay = today(); save(); confetti(60); sfx.win(); modal(`<div class="em">🎁</div><h2>${L().dailyGot(n)}</h2><p>${L().dailyDone}</p><button class="btn green" data-act="close">${L().ok}</button>`); },
+    report: showReport, doprint() { window.print(); }, doshare: shareReport, parentsback() { parentPanel(); },
     close() { closeModal(); if (!R) viewHome(); },
     gateok() { if ($("#gate").value.trim() === d.v) parentPanel(); else { $("#gate").value = ""; $("#gate").placeholder = L().wrong; } },
     reset() { if (confirm(L().resetSure)) { const lang = S.lang; S = Object.assign(defaults(), { lang }); localStorage.removeItem(SEEN_KEY); Object.keys(SEEN).forEach(k => SEEN[k].length = 0); save(); closeModal(); setupStep = 1; setupName = ""; render(); } }
