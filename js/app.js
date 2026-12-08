@@ -1,5 +1,5 @@
 // Pip's Learning Adventure — all state is stored locally (localStorage). No network, no tracking.
-const BUILD = "8";
+const BUILD = "9";
 const KEY = window.PIP_KEY || "pip-adventure-v1", ROUND = 5, BREAK_MS = 15 * 60 * 1000;
 const SUBJECTS = [["math","i-math","🔢"],["reading","i-read","📚"],["english","i-eng","🗣️"],["science","i-sci","🔬"],["world","i-world","🌍"],["logic","i-logic","🧩"],["memory","i-mem","🃏"],["trace","i-trace","✏️"]];
 const KEYS = SUBJECTS.map(x => x[0]), MAXLVL = 5;
@@ -54,12 +54,12 @@ function rank() { const n = S.stars; return n < 40 ? 0 : n < 150 ? 1 : 2; }
 let setupStep = 1, setupName = "";
 function keepName() { const e = $("#nm"); if (e) setupName = e.value; }
 function viewSetup() {
-  if (setupStep === 1) app.innerHTML = `<h1 style="font-size:1.7rem">${L().title}</h1>${mascot("4.5rem")}<div style="text-align:center">
+  if (setupStep === 1) app.innerHTML = `<h1 style="font-size:1.45rem;margin:.2em 0">${L().title}</h1>${mascot("3.4rem")}<div style="text-align:center">
   <p><button class="btn ${S.lang === "en" ? "green" : "ghost"}" style="font-size:1rem;min-height:44px;padding:8px 18px" data-lang="en">English</button> <button class="btn ${S.lang === "si" ? "green" : "ghost"}" style="font-size:1rem;min-height:44px;padding:8px 18px" data-lang="si">සිංහල</button></p>
   <h2>${L().whatName}</h2><input id="nm" type="text" maxlength="14" autocomplete="off"><h2>${L().pickFriend}</h2>
   <div class="avatars">${AVATARS.map(a => `<button data-av="${a}" class="${a === S.avatar ? "sel" : ""}">${a}</button>`).join("")}</div>
   <div class="sticky-cta"><button class="btn orange" data-act="next">${L().next} ➜</button></div></div><small class="build">v${BUILD}</small>`;
-  else app.innerHTML = `<h1 style="font-size:1.7rem">${L().title}</h1>${mascot("4rem")}<div style="text-align:center"><h2>${L().stage}</h2>
+  else app.innerHTML = `<h1 style="font-size:1.45rem;margin:.2em 0">${L().title}</h1>${mascot("3.4rem")}<div style="text-align:center"><h2>${L().stage}</h2>
   <div style="display:grid;gap:10px;max-width:420px;margin:0 auto">${L().stages.map((n, i) => `<button class="btn ${i === S.stage ? "green" : "ghost"}" style="font-size:1.05rem;min-height:54px;padding:8px 16px" data-stage="${i}">${n}</button>`).join("")}</div>
   <small>${L().stageHelp}</small><div class="sticky-cta"><button class="btn ghost" data-act="back" aria-label="back">⬅</button> <button class="btn orange" data-act="start">${L().letsGo} 🚀</button></div></div><small class="build">v${BUILD}</small>`;
   const e = $("#nm"); if (e) e.value = setupName;
@@ -174,7 +174,7 @@ function viewQuestion() {
 function answer(i, btn) {
   const q = R.q, fb = $("#fb"); fb.style.visibility = "visible";
   if (i === q.answer) {
-    btn.classList.add("good"); sfx.good(); const gain = R.wrong === 0 ? 3 : 1; R.stars += gain; R.ok += R.wrong === 0 ? 1 : 0; R.combo = R.wrong === 0 ? R.combo + 1 : 0;
+    btn.classList.add("good"); sfx.good(); const gain = R.wrong === 0 ? 3 : 1; R.stars += gain; S.stars += gain; R.paid = (R.paid || 0) + gain; save(); const pill = document.querySelector(".top .pill"); if (pill) { pill.textContent = "⭐ " + S.stars; pill.classList.remove("bump"); void pill.offsetWidth; pill.classList.add("bump"); } R.ok += R.wrong === 0 ? 1 : 0; R.combo = R.wrong === 0 ? R.combo + 1 : 0;
     fb.textContent = (R.combo > 1 ? L().combo(R.combo) + " " : "") + pick(L().great) + " " + "⭐".repeat(gain); if (R.combo >= 3) confetti(20);
     say(pick(L().great)); nextAfter(900);
   } else {
@@ -190,7 +190,7 @@ function endRound() {
   if (S.goalDay !== today()) { S.goalDay = today(); S.goalCount = 0; S.goalPaid = false; } S.goalCount++;
   let goalMsg = ""; if (S.goalCount >= GOAL && !S.goalPaid) { S.goalPaid = true; S.stars += 5; goalMsg = `<div>🎯 ${L().goalDone}</div>`; }
   if (acc >= .8 && S.lvl[k] < MAXLVL) { S.lvl[k]++; up = true; } else if (acc < .4 && S.lvl[k] > 1) S.lvl[k]--;
-  let bonus = R.stars; S.stars += bonus;
+  let bonus = R.stars; S.stars += bonus - (R.paid || 0);
   const free = STICKERS.filter(s => !S.stickers.includes(s)); let sticker = pick(free.length ? free : STICKERS), dup = !free.length;
   if (dup) { S.stars += 2; } else S.stickers.push(sticker);
   save(); sfx.win(); confetti(60);
@@ -203,7 +203,7 @@ function viewStickers() {
   app.innerHTML = `${topbar(true)}<h2>🎟️ ${L().stickerBook}</h2><div class="sticker-grid">${STICKERS.map(s => `<div class="sticker ${S.stickers.includes(s) ? "" : "locked"}">${S.stickers.includes(s) ? s : "❔"}</div>`).join("")}</div>`;
 }
 function viewShop() {
-  app.innerHTML = `${topbar(true)}<h2>🛍️ ${L().shop}</h2>${mascot("4.5rem")}<div class="shop">${SHOP.map(([h, p]) => {
+  app.innerHTML = `${topbar(true)}<h2>🛍️ ${L().shop}</h2>${mascot("4.5rem")}<div class="bubble">⭐ ${S.stars} · ${L().earnHow}</div><div class="shop">${SHOP.map(([h, p]) => {
     const own = S.hats.includes(h), on = S.hat === h;
     return `<div class="item"><div class="em">${h}</div>${own ? `<button data-wear="${h}" ${on ? "disabled" : ""}>${on ? L().wearing : L().wear}</button>` : `<button data-buy="${h}" ${S.stars < p ? "disabled" : ""}>⭐ ${p} ${S.stars < p ? "" : L().buy}</button>`}</div>`; }).join("")}</div>`;
 }
@@ -244,6 +244,7 @@ document.addEventListener("click", e => {
     reset() { if (confirm(L().resetSure)) { const lang = S.lang; S = Object.assign(defaults(), { lang }); localStorage.removeItem(SEEN_KEY); Object.keys(SEEN).forEach(k => SEEN[k].length = 0); save(); closeModal(); setupStep = 1; setupName = ""; render(); } }
   })[d.act]?.();
 });
+document.addEventListener("focusin", e => { if (e.target.matches("input[type=text]")) setTimeout(() => e.target.scrollIntoView({ block: "center", behavior: "smooth" }), 350); });
 document.addEventListener("change", e => { if (e.target.id === "snd") S.sound = e.target.checked; if (e.target.id === "vc") S.voice = e.target.checked; save(); });
 setInterval(() => { if (!breakShown && Date.now() - playStart > BREAK_MS) { breakShown = true; modal(`<div class="em">🤸</div><h2>${L().breakTitle}</h2><p>${L().breakText}</p><button class="btn green" data-act="close">${L().ok}</button>`); setTimeout(() => { playStart = Date.now(); breakShown = false; }, 1000); } }, 30000);
 if ("serviceWorker" in navigator && location.protocol.startsWith("http")) navigator.serviceWorker.register("sw.js").catch(() => {});

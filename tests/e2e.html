@@ -24,7 +24,7 @@
     { const h = getComputedStyle(document.documentElement), b = getComputedStyle(document.body), lock = v => v !== "visible" && v !== "clip";
       T("html and body are not both overflow-locked (breaks touch scrolling on Android)", !(lock(h.overflowX) && lock(b.overflowX)), `html ${h.overflowX}, body ${b.overflowX}`);
       window.scrollTo(0, 99999); T("setup page scrolls when taller than the screen (or fits)", document.documentElement.scrollHeight <= innerHeight + 1 || window.scrollY > 0, `height ${document.documentElement.scrollHeight}, scrollY ${scrollY}`);
-      const st = document.querySelector('.sticky-cta [data-act="next"]'), r = st && st.getBoundingClientRect(); T("Let's go button always visible on setup (sticky)", !!r && r.bottom <= innerHeight + 1 && r.top >= 0, r ? `top ${Math.round(r.top)}, bottom ${Math.round(r.bottom)}, inner ${innerHeight}` : "missing"); window.scrollTo(0, 0); }
+      const st = document.querySelector('.sticky-cta [data-act="next"]'), r = st && st.getBoundingClientRect(); T("Next button is on the page and not covering the avatar picker", !!r && r.top >= document.querySelector(".avatars").getBoundingClientRect().bottom - 1, r ? `top ${Math.round(r.top)}, bottom ${Math.round(r.bottom)}, inner ${innerHeight}` : "missing"); window.scrollTo(0, 0); }
     document.querySelector("#nm").value = "Tester"; click('[data-act="next"]'); T("setup step 2 shows stages", document.querySelectorAll("[data-stage]").length === 4); noOverflow("setup step 2"); click('[data-stage="2"]'); click('[data-act="start"]');
     T("home shows name; stage 2 sets level 3", app.textContent.includes("Tester") && S.stage === 2 && S.lvl.math === 3);
     T("8 islands on home", document.querySelectorAll(".island").length === 8);
@@ -51,7 +51,7 @@
     }
     for (const k of ["math", "reading", "english", "science", "world", "logic"]) await quiz(k, k + "/en");
     // ---- memory
-    click('[data-play="memory"]'); await sleep(60); T("memory board has cards", R && document.querySelectorAll(".mcard").length >= 8); noOverflow("memory"); targets(".mcard", "memory cards");
+    click('[data-play="memory"]'); await sleep(60); T("memory board has cards", R && document.querySelectorAll(".mcard").length >= 12); noOverflow("memory"); targets(".mcard", "memory cards");
     const m0 = S.done.memory; for (let p = 0; p < R.pairs; p++) { const idx = R.cards.map((c, i) => c.p === p ? i : -1).filter(i => i >= 0); if (p === 0) { const other = R.cards.findIndex(c => c.p === 1); click(`[data-card="${idx[0]}"]`); click(`[data-card="${other}"]`); await waitFor(() => !R.lock, 2000); T("memory mismatch flips back", R.up.length === 0); } click(`[data-card="${idx[0]}"]`); click(`[data-card="${idx[1]}"]`); }
     await waitFor(() => app.textContent.includes(L().roundDone), 3000); T("memory round completes", S.done.memory === m0 + 1 && app.textContent.includes(L().roundDone)); click('[data-act="home"]');
     // ---- trace

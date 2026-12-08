@@ -239,9 +239,9 @@ Object.keys(GEN).forEach(k => {
 // ---------- Memory match boards: returns [[faceA, faceB], ...] ----------
 function memoryPairs(level, lang) {
   const si = lang === "si";
-  if (level <= 1) return shuffle(["🐶","🐱","🐘","🐟","🐦","🍎","🍌","⭐","🌙","🚗","🏠","🌸"]).slice(0, 4).map(e => [e, e]);
-  if (level === 2) return shuffle(WORDS).slice(0, 5).map(w => [w[0], si ? w[2] : w[1]]);
-  if (level === 3) { const used = new Set(), out = []; while (out.length < 6) { const a = rnd(1, 9), b = rnd(1, 9), s = a + b; if (!used.has(s)) { used.add(s); out.push([`${a} + ${b}`, String(s)]); } } return out; }
-  if (level === 4) { const used = new Set(), out = []; while (out.length < 6) { const a = rnd(2, 9), b = rnd(3, 9), p = a * b; if (!used.has(p)) { used.add(p); out.push([`${a} × ${b}`, String(p)]); } } return out; }
-  return shuffle([["1/2","0.5"],["1/4","0.25"],["3/4","0.75"],["1/5","0.2"],["1/10","0.1"],["2/5","0.4"],["1/8","0.125"],["3/10","0.3"]]).slice(0, 6);
+  if (level <= 1) return shuffle(["🐶","🐱","🐘","🐟","🐦","🍎","🍌","⭐","🌙","🚗","🏠","🌸"]).slice(0, 6).map(e => [e, e]);
+  if (level === 2) return shuffle(WORDS).slice(0, 6).map(w => [w[0], si ? w[2] : w[1]]);
+  if (level === 3) { const used = new Set(), out = []; while (out.length < 8) { const a = rnd(1, 9), b = rnd(1, 9), s = a + b; if (!used.has(s)) { used.add(s); out.push([`${a} + ${b}`, String(s)]); } } return out; }
+  if (level === 4) { const used = new Set(), out = []; while (out.length < 8) { const a = rnd(2, 9), b = rnd(3, 9), p = a * b; if (!used.has(p)) { used.add(p); out.push([`${a} × ${b}`, String(p)]); } } return out; }
+  return shuffle([["1/2","0.5"],["1/4","0.25"],["3/4","0.75"],["1/5","0.2"],["1/10","0.1"],["2/5","0.4"],["1/8","0.125"],["3/10","0.3"]]).slice(0, 8);
 }
