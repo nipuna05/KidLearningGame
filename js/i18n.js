@@ -1,0 +1,50 @@
+// All UI text lives here. To add a language: copy the "en" block, translate, and add a button in settings.
+const I18N = {
+  en: {
+    _name: "English", _speech: "en-US",
+    title: "Pip's Learning Adventure", whatName: "What's your name?", pickFriend: "Pick your friend!", letsGo: "Let's go!",
+    hello: n => `Hi ${n}! Where shall we explore today?`,
+    math: "Maths", reading: "Reading", science: "Science", logic: "Puzzles",
+    stars: "Stars", streak: "days", stickers: "Stickers", shop: "Pip's Shop", parents: "Parents",
+    daily: "Daily gift!", dailyOpen: "Open your gift", dailyGot: n => `You got ${n} bonus stars!`, dailyDone: "Come back tomorrow for another gift!",
+    great: ["Great job!", "Awesome!", "You did it!", "Fantastic!", "Super smart!", "Brilliant!"],
+    combo: n => `${n} in a row! 🔥`,
+    tryAgain: ["Almost! Try again.", "Good try! Have another go.", "Oops, you can do it!"],
+    showAnswer: "No worries — here is the answer. Next one will be great!",
+    next: "Next", home: "Home", again: "Play again", question: (i, n) => `Question ${i} of ${n}`,
+    roundDone: "Round complete!", earned: n => `You earned ${n} stars`, newSticker: "New sticker!", dupSticker: "Sticker you already have: +2 bonus stars",
+    levelUp: "Level up! Things get a little trickier now.", levelName: ["Seedling", "Explorer", "Champion"],
+    stickerBook: "Sticker Book", buy: "Buy", wear: "Wear", wearing: "Wearing", needStars: "Need more stars",
+    breakTitle: "Time for a stretch!", breakText: "You have played for a while. Stand up, drink some water and rest your eyes. Then come back!", ok: "OK",
+    gate: "Grown-ups only", gateQ: (a, b) => `What is ${a} × ${b}?`, wrong: "Not quite.",
+    progress: "Progress", lang: "Language", sound: "Sound", voice: "Read aloud", reset: "Erase all progress", resetSure: "Erase everything? This cannot be undone.",
+    close: "Close", privacy: "Privacy: nothing leaves this device. No accounts, no ads, no tracking.",
+    // question prompts
+    qCount: "How many?", qAdd: "What is the answer?", qFirst: "Which letter does this start with?", qPic: "Which word matches the picture?",
+    qMissing: "Which letter is missing?", qOpp: "Pick the opposite!", qNext: "What comes next?", qOdd: "Which one does not belong?", qBigger: "Which is bigger?", qMore: "Which group has more?",
+    qSci: "Science time!", qCat: "Which one is a"
+  },
+  si: {
+    _name: "සිංහල", _speech: "si-LK",
+    title: "පිප්ගේ ඉගෙනීමේ වික්‍රමය", whatName: "ඔබේ නම මොකක්ද?", pickFriend: "ඔබේ යාළුවා තෝරන්න!", letsGo: "යමු!",
+    hello: n => `හායි ${n}! අද අපි කොහේද යන්නේ?`,
+    math: "ගණිතය", reading: "කියවීම", science: "විද්‍යාව", logic: "ප්‍රහේලිකා",
+    stars: "තරු", streak: "දින", stickers: "ස්ටිකර්", shop: "පිප්ගේ සාප්පුව", parents: "දෙමාපිය",
+    daily: "දෛනික තෑග්ග!", dailyOpen: "තෑග්ග විවෘත කරන්න", dailyGot: n => `ඔබට බෝනස් තරු ${n} ක් ලැබුණා!`, dailyDone: "තවත් තෑග්ගක් සඳහා හෙට එන්න!",
+    great: ["නියමයි!", "සුපිරි!", "ඔබ දිනුවා!", "අපූරුයි!", "ගොඩක් දක්ෂයි!", "විශිෂ්ටයි!"],
+    combo: n => `අඛණ්ඩව ${n}ක්! 🔥`,
+    tryAgain: ["ආසන්නයි! නැවත උත්සාහ කරන්න.", "හොඳ උත්සාහයක්! තව වරක් බලන්න.", "අපොයි, ඔබට පුළුවන්!"],
+    showAnswer: "කමක් නෑ — මෙන්න පිළිතුර. ඊළඟ එක නියමයි!",
+    next: "ඊළඟට", home: "මුල් පිටුව", again: "නැවත සෙල්ලම් කරන්න", question: (i, n) => `ප්‍රශ්නය ${i} / ${n}`,
+    roundDone: "වටය අවසන්!", earned: n => `ඔබ තරු ${n} ක් ලැබුවා`, newSticker: "අලුත් ස්ටිකරයක්!", dupSticker: "මේ ස්ටිකරය ඔබ ළඟ තියෙනවා: තරු 2ක් බෝනස්",
+    levelUp: "මට්ටම ඉහළට! දැන් ටිකක් අමාරුයි.", levelName: ["බීජ", "ගවේෂක", "ශූර"],
+    stickerBook: "ස්ටිකර් පොත", buy: "ගන්න", wear: "පළඳින්න", wearing: "පළඳා ඇත", needStars: "තවත් තරු ඕන",
+    breakTitle: "ටිකක් විවේක ගමු!", breakText: "ඔබ ටික වේලාවක් සෙල්ලම් කළා. නැගිට, වතුර ටිකක් බොන්න, ඇස් වලට විවේකයක් දෙන්න. ඊට පස්සේ ආයෙත් එන්න!", ok: "හරි",
+    gate: "වැඩිහිටියන්ට පමණි", gateQ: (a, b) => `${a} × ${b} කීයද?`, wrong: "නැහැ.",
+    progress: "ප්‍රගතිය", lang: "භාෂාව", sound: "ශබ්දය", voice: "හඬින් කියවන්න", reset: "සියලු දත්ත මකන්න", resetSure: "සියල්ල මකන්නද? ආපසු ගන්න බැහැ.",
+    close: "වසන්න", privacy: "රහස්‍යතාව: කිසිවක් මෙම උපාංගයෙන් පිට නොයයි. ගිණුම්, දැන්වීම් හෝ ලුහුබැඳීම් නැත.",
+    qCount: "කීයද?", qAdd: "පිළිතුර කීයද?", qFirst: "මෙය ආරම්භ වන්නේ කුමන අකුරෙන්ද?", qPic: "පින්තූරයට ගැලපෙන වචනය කුමක්ද?",
+    qMissing: "අඩුවෙන ඉංග්‍රීසි අකුර කුමක්ද?", qOpp: "ප්‍රතිවිරුද්ධය තෝරන්න!", qNext: "ඊළඟට එන්නේ කුමක්ද?", qOdd: "කුමක්ද වෙනස්?", qBigger: "විශාල එක කුමක්ද?", qMore: "වැඩිපුර ඇත්තේ කුමන කණ්ඩායමේද?",
+    qSci: "විද්‍යා වේලාව!", qCat: "මේවායින් අයත් වන්නේ"
+  }
+};
