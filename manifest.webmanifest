@@ -1,0 +1,12 @@
+{
+  "name": "Pip's Learning Adventure",
+  "short_name": "Pip",
+  "description": "A learning game for kids aged 4-10: maths, reading, English, science, world, puzzles, memory and tracing.",
+  "start_url": "./index.html",
+  "scope": "./",
+  "display": "standalone",
+  "orientation": "any",
+  "background_color": "#bfe9ff",
+  "theme_color": "#bfe9ff",
+  "icons": [{ "src": "icon.svg", "sizes": "any", "type": "image/svg+xml", "purpose": "any" }]
+}

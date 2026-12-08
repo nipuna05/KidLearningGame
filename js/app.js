@@ -1,6 +1,6 @@
 // Pip's Learning Adventure — all state is stored locally (localStorage). No network, no tracking.
 const KEY = "pip-adventure-v1", ROUND = 5, BREAK_MS = 15 * 60 * 1000;
-const SUBJECTS = [["math","i-math","🔢"],["reading","i-read","📚"],["english","i-eng","🗣️"],["science","i-sci","🔬"],["world","i-world","🌍"],["logic","i-logic","🧩"],["memory","i-mem","🃏"]];
+const SUBJECTS = [["math","i-math","🔢"],["reading","i-read","📚"],["english","i-eng","🗣️"],["science","i-sci","🔬"],["world","i-world","🌍"],["logic","i-logic","🧩"],["memory","i-mem","🃏"],["trace","i-trace","✏️"]];
 const KEYS = SUBJECTS.map(x => x[0]), MAXLVL = 5;
 const zero = v => Object.fromEntries(KEYS.map(k => [k, v]));
 const STICKERS = ["🦄","🐉","🚀","🛸","🦖","🐙","🦋","🐬","🌈","🏆","🎨","🎸","🧸","🍭","🍕","🍦","🛼","⚡","🔮","👑","🦁","🐼","🐧","🌋"];
@@ -24,7 +24,8 @@ function tone(freqs, dur = .12, type = "triangle") {
     freqs.forEach(f => { const o = ac.createOscillator(), g = ac.createGain(); o.type = type; o.frequency.value = f; g.gain.setValueAtTime(.18, t); g.gain.exponentialRampToValueAtTime(.001, t + dur); o.connect(g).connect(ac.destination); o.start(t); o.stop(t + dur); t += dur * .8; });
   } catch (e) {}
 }
-const sfx = { good: () => tone([523, 659, 784]), bad: () => tone([330, 262], .18, "sine"), win: () => tone([523, 659, 784, 1047], .15), tap: () => tone([440], .05) };
+const buzz = ms => { try { if (S.sound && navigator.vibrate) navigator.vibrate(ms); } catch (e) {} };
+const sfx = { good: () => { tone([523, 659, 784]); buzz(30); }, bad: () => { tone([330, 262], .18, "sine"); buzz([20, 40, 20]); }, win: () => { tone([523, 659, 784, 1047], .15); buzz([40, 30, 80]); }, tap: () => tone([440], .05) };
 function say(text, lang) {
   if (!S.voice || !text || !("speechSynthesis" in window)) return;
   try { speechSynthesis.cancel(); const u = new SpeechSynthesisUtterance(text); u.lang = lang || L()._speech; u.rate = .85; speechSynthesis.speak(u); } catch (e) {}
@@ -66,7 +67,7 @@ function viewHome() {
     <div class="bubble">${L().hello(S.name || "")}<br><small>${L().levelName[rank()]}</small></div></div>
   <div class="goal"><b>🎯 ${L().goalTitle}</b><div class="bar"><i style="width:${gc / GOAL * 100}%"></i></div><small>${L().goalText(gc, GOAL)} ${gc >= GOAL ? "✅" : ""}</small></div>
   <div class="cta">${claimed ? "" : `<button class="btn orange pulse" data-act="daily">🎁 ${L().daily}</button>`}${last ? `<button class="btn green" data-play="${last[0]}">▶ ${L().cont}: ${last[2]} ${L()[last[0]]}</button>` : ""}</div>
-  <div class="map">${SUBJECTS.map(([k, cls, em]) => `<button class="island ${cls}${k === "memory" ? " wide" : ""}" data-play="${k}"><span class="em">${em}</span>${L()[k]}
+  <div class="map">${SUBJECTS.map(([k, cls, em]) => `<button class="island ${cls}" data-play="${k}"><span class="em">${em}</span>${L()[k]}
     <span class="lvbadge">${L().lvl} ${S.lvl[k]} · ${L().levelLabels[S.lvl[k] - 1].split("·").pop().trim()}</span>
     <span class="seg">${[1, 2, 3, 4, 5].map(i => `<i class="${i <= S.lvl[k] ? "on" : ""}"></i>`).join("")}</span></button>`).join("")}</div>
   <p style="text-align:center"><button class="btn ghost" data-act="stickers">🎟️ ${L().stickers} ${S.stickers.length}/${STICKERS.length}</button> <button class="btn ghost" data-act="shop">🛍️ ${L().shop}</button></p>`;
@@ -80,7 +81,7 @@ function startMemory() {
 }
 function paintMemory() {
   $("#mgrid").innerHTML = R.cards.map((c, i) => { const open = R.up.includes(i) || R.done.has(c.p); const f = String(c.f);
-    return `<button class="mcard${open ? " open" : ""}${R.done.has(c.p) ? " ok" : ""}" data-card="${i}" ${f.length > 5 ? `style="font-size:${f.length > 8 ? 1 : 1.3}rem"` : ""}>${open ? f : "❓"}</button>`; }).join("");
+    return `<button class="mcard${open ? " open" : ""}${R.done.has(c.p) ? " ok" : ""}" data-card="${i}" ${open && f.length > 5 ? `style="font-size:${f.length > 8 ? 1 : 1.3}rem"` : ""}>${open ? f : "❓"}</button>`; }).join("");
   $("#mv").textContent = R.moves;
 }
 function flipCard(i) {
@@ -92,9 +93,68 @@ function flipCard(i) {
     if (R.done.size === R.pairs) { const eff = R.pairs / Math.max(R.moves, R.pairs); R.ok = Math.round(eff * ROUND); R.stars = 3 + Math.round(eff * R.pairs * 1.5); setTimeout(endRound, 900); } }
   else { R.lock = true; sfx.bad(); setTimeout(() => { R.up = []; R.lock = false; paintMemory(); }, 900); }
 }
+// ---------- Tracing (letters, numbers, shapes, words) ----------
+const TS = 400, CELL = 5, BRUSH = 14;
+function traceItems(level) {
+  const T = x => ({ type: "text", v: x }), digits = "0123456789".split(""), up = "ABCDEFGHIJKLMNOPQRSTUVWXYZ".split(""), low = "abcdefghijklmnopqrstuvwxyz".split("");
+  const pool = level <= 1 ? ["circle", "square", "triangle", "star"].map(n => ({ type: "shape", v: n })).concat("12345".split("").map(T))
+    : level === 2 ? digits.map(T) : level === 3 ? up.map(T) : level === 4 ? low.map(T) : WORDS.map(w => w[1]).filter(w => w.length <= 5).map(T);
+  return shuffle(pool).slice(0, 3);
+}
+function shapePath(c, n) {
+  c.beginPath();
+  if (n === "circle") c.arc(200, 200, 120, 0, 7);
+  else if (n === "square") c.rect(95, 95, 210, 210);
+  else if (n === "triangle") { c.moveTo(200, 75); c.lineTo(325, 310); c.lineTo(75, 310); c.closePath(); }
+  else for (let i = 0; i < 10; i++) { const a = -Math.PI / 2 + i * Math.PI / 5, r = i % 2 ? 60 : 135; c[i ? "lineTo" : "moveTo"](200 + r * Math.cos(a), 205 + r * Math.sin(a)); } if (n === "star") c.closePath();
+}
+function drawGuide(c, it, color) {
+  c.lineJoin = "round"; c.lineCap = "round";
+  if (it.type === "shape") { shapePath(c, it.v); c.lineWidth = 34; c.strokeStyle = color; c.stroke(); return; }
+  const size = it.v.length > 1 ? Math.min(230, 370 / (it.v.length * .6)) : 320;
+  c.font = `900 ${size}px "Baloo 2","Comic Sans MS","Arial Rounded MT Bold",Arial,sans-serif`; c.textAlign = "center"; c.textBaseline = "middle";
+  c.lineWidth = 10; c.strokeStyle = color; c.fillStyle = color; c.strokeText(it.v, 200, 215); c.fillText(it.v, 200, 215);
+}
+function startTrace() { R = { k: "trace", items: traceItems(S.lvl.trace), i: 0, done: 0, stars: 0, ok: 0 }; viewTrace(); }
+function viewTrace() {
+  const it = R.items[R.i];
+  app.innerHTML = `${topbar(true)}<h2>✏️ ${L().trace} ${R.i + 1}/${R.items.length}</h2><div class="bubble">${L().traceHelp}</div>
+  <div class="tracewrap"><canvas id="tc" width="${TS}" height="${TS}"></canvas></div><div class="bar" style="margin:10px 0"><i id="tp" style="width:0"></i></div>
+  <p style="text-align:center"><button class="btn ghost" data-act="tclear">↺ ${L().clear}</button> <button class="btn ghost" data-act="tskip">${L().skip} ➜</button></p>`;
+  initTrace(it); if (it.type === "text") say(it.v, "en-US");
+}
+function initTrace(it) {
+  const cv = $("#tc"), c = cv.getContext("2d"), m = document.createElement("canvas"); m.width = m.height = TS; const mc = m.getContext("2d");
+  drawGuide(mc, it, "#000"); const md = mc.getImageData(0, 0, TS, TS).data, N = TS / CELL, grid = new Uint8Array(N * N); let total = 0;
+  for (let gy = 0; gy < N; gy++) for (let gx = 0; gx < N; gx++) if (md[((gy * CELL + 2) * TS + gx * CELL + 2) * 4 + 3] > 128) { grid[gy * N + gx] = 1; total++; }
+  const T = R.trace = { c, cv, grid, total, cov: 0, N, down: false, last: null, done: false, need: it.type === "text" && it.v.length > 1 ? .7 : .8, it };
+  const paint = () => { c.clearRect(0, 0, TS, TS); drawGuide(c, it, "#d9d9f2"); };
+  T.paint = paint; paint();
+  const pos = e => { const r = cv.getBoundingClientRect(); return [(e.clientX - r.left) * TS / r.width, (e.clientY - r.top) * TS / r.height]; };
+  const mark = (x, y) => { const r = BRUSH + 3, x0 = Math.max(0, Math.floor((x - r) / CELL)), x1 = Math.min(N - 1, Math.floor((x + r) / CELL)), y0 = Math.max(0, Math.floor((y - r) / CELL)), y1 = Math.min(N - 1, Math.floor((y + r) / CELL));
+    for (let gy = y0; gy <= y1; gy++) for (let gx = x0; gx <= x1; gx++) { const g = gy * N + gx; if (grid[g] === 1 && Math.hypot(gx * CELL + 2 - x, gy * CELL + 2 - y) <= r) { grid[g] = 2; T.cov++; } } };
+  const seg = (x, y) => { if (T.done) return; c.strokeStyle = "#4d96ff"; c.lineWidth = BRUSH * 2; c.lineCap = c.lineJoin = "round"; c.beginPath(); const l = T.last || [x, y]; c.moveTo(l[0], l[1]); c.lineTo(x, y); c.stroke();
+    const dx = x - l[0], dy = y - l[1], n = Math.max(1, Math.ceil(Math.hypot(dx, dy) / 4)); for (let k = 1; k <= n; k++) mark(l[0] + dx * k / n, l[1] + dy * k / n); T.last = [x, y];
+    const p = T.cov / T.total; $("#tp").style.width = Math.min(100, p / T.need * 100) + "%"; if (p >= T.need) traceDone(); };
+  T.seg = seg;
+  cv.addEventListener("pointerdown", e => { e.preventDefault(); try { cv.setPointerCapture(e.pointerId); } catch (x) {} T.down = true; T.last = null; seg(...pos(e)); });
+  cv.addEventListener("pointermove", e => { if (T.down) { e.preventDefault(); seg(...pos(e)); } });
+  const up = () => { T.down = false; T.last = null; }; cv.addEventListener("pointerup", up); cv.addEventListener("pointercancel", up); cv.addEventListener("pointerleave", up);
+}
+function traceDone() {
+  const T = R.trace; if (T.done) return; T.done = true; R.done++; sfx.good(); confetti(25); $("#tp").style.width = "100%";
+  const f = $("#tc"); f.style.boxShadow = "0 0 0 6px #2ecc71"; setTimeout(nextTrace, 1000);
+}
+function nextTrace() {
+  if (!R || R.k !== "trace") return; R.i++;
+  if (R.i >= R.items.length) { const n = R.items.length; R.ok = Math.round(R.done / n * ROUND); R.stars = R.done * 3; return endRound(); }
+  viewTrace();
+}
+function traceClear() { const T = R && R.trace; if (!T || T.done) return; T.grid.forEach((v, i) => { if (v === 2) T.grid[i] = 1; }); T.cov = 0; T.last = null; T.paint(); $("#tp").style.width = "0"; }
 function newQuestion() { return GEN[R.k](S.lvl[R.k], L(), S.lang); }
 function startRound(k) {
-  if (k === "memory") return startMemory(); R = { k, i: 0, stars: 0, ok: 0, combo: 0, wrong: 0, q: null }; R.q = newQuestion(); viewQuestion(); }
+  if (k === "memory") return startMemory();
+  if (k === "trace") return startTrace(); R = { k, i: 0, stars: 0, ok: 0, combo: 0, wrong: 0, q: null }; R.q = newQuestion(); viewQuestion(); }
 function viewQuestion() {
   const q = R.q;
   app.innerHTML = `${topbar(true)}<div class="bar" style="margin:12px 0"><i style="width:${R.i / ROUND * 100}%"></i></div>
@@ -169,7 +229,7 @@ document.addEventListener("click", e => {
   else if (d.wear) { S.hat = d.wear; save(); viewShop(); }
   else if (d.act) ({
     start() { const v = $("#nm").value.trim(); if (!v) { $("#nm").focus(); return; } S.name = v; save(); viewHome(); },
-    home() { R = null; viewHome(); }, speak() { say(R && R.q ? (R.q.say || R.q.text) : "", R && R.q && R.q.lang); }, stickers: viewStickers, shop: viewShop, parents,
+    home() { R = null; viewHome(); }, tclear: traceClear, tskip: nextTrace, speak() { say(R && R.q ? (R.q.say || R.q.text) : "", R && R.q && R.q.lang); }, stickers: viewStickers, shop: viewShop, parents,
     daily() { const n = rnd(3, 8); S.stars += n; S.dailyDay = today(); save(); confetti(60); sfx.win(); modal(`<div class="em">🎁</div><h2>${L().dailyGot(n)}</h2><p>${L().dailyDone}</p><button class="btn green" data-act="close">${L().ok}</button>`); },
     close() { closeModal(); if (!R) viewHome(); },
     gateok() { if ($("#gate").value.trim() === d.v) parentPanel(); else { $("#gate").value = ""; $("#gate").placeholder = L().wrong; } },

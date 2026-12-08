@@ -1,6 +1,6 @@
 # Pip's Learning Adventure
 
-A browser game for children aged 4–10: Maths, Reading, English, Science, World, Puzzles and a Memory match game, with adaptive difficulty, rewards and a friendly companion. UI in English and Sinhala.
+A browser game for children aged 4–10: Maths, Reading, English, Science, World, Puzzles, a Memory match game and finger Tracing, with adaptive difficulty, rewards and a friendly companion. UI in English and Sinhala.
 
 **Play online:** https://nipuna05.github.io/KidLearningGame/
 **Run locally:** open `index.html`, or `python -m http.server` and visit http://localhost:8000. No build step, no dependencies.
@@ -27,3 +27,6 @@ Privacy: everything stays on the device (localStorage). No accounts, ads or trac
 
 ## Known limits
 English-subject content, new science questions and World questions are English only (the Sinhala UI wraps them with Sinhala instructions and the voice switches to English). Sinhala text needs native-speaker review. Content should be checked by a teacher against your syllabus.
+
+## Devices
+Web version first: works in any modern desktop or mobile browser, with touch-friendly controls (large tap targets, no double-tap zoom, finger tracing, light vibration feedback where supported) and layouts for phones, tablets and landscape. It can be added to a phone's home screen as a web app. A packaged mobile app is planned for later.

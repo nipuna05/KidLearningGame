@@ -20,6 +20,7 @@ const I18N = {
     progress: "Progress", lang: "Language", sound: "Sound", voice: "Read aloud", reset: "Erase all progress", resetSure: "Erase everything? This cannot be undone.",
     close: "Close", privacy: "Privacy: nothing leaves this device. No accounts, no ads, no tracking.",
     // question prompts
+    trace: "Trace", traceHelp: "Trace it with your finger!", skip: "Skip", clear: "Try again",
     memory: "Memory", memHelp: "Find the matching pairs!", moves: "Moves",
     day1: "day", goalTitle: "Today's goal", goalText: (n, t) => `${n} of ${t} rounds`, goalDone: "Goal complete! +5 bonus stars", cont: "Continue", lvl: "Lv",
     english: "English", world: "World", stage: "Choose your stage", stageHelp: "You can change this later in the Parents corner.",
@@ -51,6 +52,7 @@ const I18N = {
     gate: "වැඩිහිටියන්ට පමණි", gateQ: (a, b) => `${a} × ${b} කීයද?`, wrong: "නැහැ.",
     progress: "ප්‍රගතිය", lang: "භාෂාව", sound: "ශබ්දය", voice: "හඬින් කියවන්න", reset: "සියලු දත්ත මකන්න", resetSure: "සියල්ල මකන්නද? ආපසු ගන්න බැහැ.",
     close: "වසන්න", privacy: "රහස්‍යතාව: කිසිවක් මෙම උපාංගයෙන් පිට නොයයි. ගිණුම්, දැන්වීම් හෝ ලුහුබැඳීම් නැත.",
+    trace: "අඳින්න", traceHelp: "ඇඟිල්ලෙන් හැඩය අඳින්න!", skip: "මග හරින්න", clear: "නැවත උත්සාහ",
     memory: "මතකය", memHelp: "ගැලපෙන යුගල සොයන්න!", moves: "චලන",
     day1: "දින", goalTitle: "අද ඉලක්කය", goalText: (n, t) => `වට ${t} න් ${n}`, goalDone: "ඉලක්කය සම්පූර්ණයි! බෝනස් තරු 5ක්", cont: "ඉදිරියට", lvl: "මට්ටම",
     english: "ඉංග්‍රීසි", world: "ලෝකය", stage: "ඔබේ මට්ටම තෝරන්න", stageHelp: "මෙය පසුව දෙමාපිය කොටසින් වෙනස් කළ හැක.",
