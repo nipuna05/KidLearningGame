@@ -1,10 +1,11 @@
 :root{--sky:#bfe9ff;--grass:#7ed957;--sun:#ffd23f;--pink:#ff6f91;--blue:#4d96ff;--purple:#9b6bff;--orange:#ff9f43;--green:#2ecc71;--ink:#2b2d42;--card:#fff;--r:24px}
 *{box-sizing:border-box;-webkit-tap-highlight-color:transparent;user-select:none;-webkit-touch-callout:none}
-body{touch-action:manipulation;overscroll-behavior-y:contain;min-height:100vh;min-height:100dvh}
+body{touch-action:manipulation;min-height:100vh;min-height:100dvh}
 button:focus-visible,input:focus-visible{outline:4px solid #ff9f43;outline-offset:3px}
 input{user-select:text;-webkit-user-select:text}
 html{-webkit-text-size-adjust:100%}
-html,body{margin:0;min-height:100%;font-family:"Baloo 2","Comic Sans MS","Nunito","Noto Sans Sinhala",system-ui,sans-serif;color:var(--ink);background:linear-gradient(var(--sky),#e8f7ff 60%,var(--grass) 60.1%);overflow-x:hidden}
+html{margin:0;background:linear-gradient(var(--sky),#e8f7ff 60%,var(--grass) 60.1%)}
+body{margin:0;font-family:"Baloo 2","Comic Sans MS","Nunito","Noto Sans Sinhala",system-ui,sans-serif;color:var(--ink);overflow-x:clip}
 #app{max-width:900px;margin:0 auto;padding:max(12px,env(safe-area-inset-top)) max(14px,env(safe-area-inset-right)) max(40px,env(safe-area-inset-bottom)) max(14px,env(safe-area-inset-left));min-height:100%}
 button{font:inherit;cursor:pointer;border:0;color:inherit}
 .btn{background:var(--blue);color:#fff;font-size:1.5rem;font-weight:800;padding:16px 28px;min-height:64px;border-radius:999px;box-shadow:0 6px 0 rgba(0,0,0,.2);transition:transform .08s}
@@ -89,3 +90,6 @@ table{width:100%;border-collapse:collapse;text-align:left}td,th{padding:6px;bord
 @media(max-width:699px){.map{grid-template-columns:repeat(2,1fr)}}
 @media(max-height:520px) and (orientation:landscape){.hero{min-height:0}.mascot{font-size:3.4rem!important}.island{min-height:110px;padding:8px}.island .em{font-size:2.4rem}.tracewrap{max-width:min(60vw,72vh)}.opts{grid-template-columns:repeat(4,1fr)}.opt{min-height:70px}.qcard{padding:10px;margin:8px 0}.bubble{padding:6px 12px;font-size:1.05rem}.mgrid{max-width:min(90vw,110vh)}}
 .modal{-webkit-overflow-scrolling:touch}
+
+.sticky-cta{position:sticky;bottom:0;padding:10px 0 6px;margin-top:6px;z-index:5}
+.avatars button{width:60px;height:60px;font-size:2rem}

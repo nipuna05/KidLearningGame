@@ -222,7 +222,8 @@ GEN.math = (level, L, lang) => level >= 2 && Math.random() < .3 ? wordProblem(le
 GEN.logic = (level, L, lang) => level >= 1 && Math.random() < .4 ? logicExtra(level, L) : _l(level, L, lang);
 
 // Remember recent questions so a child does not see the same one again until the bank is used up.
-const SEEN = (() => { try { return JSON.parse(localStorage.getItem("pip-seen") || "{}"); } catch (e) { return {}; } })();
+const SEEN_KEY = window.PIP_KEY ? window.PIP_KEY + "-seen" : "pip-seen";
+const SEEN = (() => { try { return JSON.parse(localStorage.getItem(SEEN_KEY) || "{}"); } catch (e) { return {}; } })();
 Object.keys(GEN).forEach(k => {
   const g = GEN[k];
   GEN[k] = (level, L, lang) => {
@@ -230,7 +231,7 @@ Object.keys(GEN).forEach(k => {
     do { q = g(level, L, lang); key = [q.text, q.big, q.passage || "", q.options[q.answer]].join("|"); } while (seen.includes(key) && ++tries < 40);
     if (seen.includes(key)) seen.length = 0;
     seen.push(key); if (seen.length > 150) seen.shift();
-    try { localStorage.setItem("pip-seen", JSON.stringify(SEEN)); } catch (e) {}
+    try { localStorage.setItem(SEEN_KEY, JSON.stringify(SEEN)); } catch (e) {}
     return q;
   };
 });

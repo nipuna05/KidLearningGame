@@ -1,5 +1,5 @@
 // Pip's Learning Adventure — all state is stored locally (localStorage). No network, no tracking.
-const KEY = "pip-adventure-v1", ROUND = 5, BREAK_MS = 15 * 60 * 1000;
+const KEY = window.PIP_KEY || "pip-adventure-v1", ROUND = 5, BREAK_MS = 15 * 60 * 1000;
 const SUBJECTS = [["math","i-math","🔢"],["reading","i-read","📚"],["english","i-eng","🗣️"],["science","i-sci","🔬"],["world","i-world","🌍"],["logic","i-logic","🧩"],["memory","i-mem","🃏"],["trace","i-trace","✏️"]];
 const KEYS = SUBJECTS.map(x => x[0]), MAXLVL = 5;
 const zero = v => Object.fromEntries(KEYS.map(k => [k, v]));
@@ -51,11 +51,11 @@ function topbar(back) {
 function rank() { const n = S.stars; return n < 40 ? 0 : n < 150 ? 1 : 2; }
 
 function viewSetup() {
-  app.innerHTML = `<h1>${L().title}</h1>${mascot()}<div style="text-align:center"><h2>${L().whatName}</h2>
-  <input id="nm" type="text" maxlength="14" autocomplete="off"><h2>${L().stage}</h2><div style="display:grid;gap:8px;max-width:420px;margin:0 auto">${L().stages.map((n, i) => `<button class="btn ${i === S.stage ? "green" : "ghost"}" style="font-size:1.1rem;min-height:52px" data-stage="${i}">${n}</button>`).join("")}</div><small>${L().stageHelp}</small><h2>${L().pickFriend}</h2>
+  app.innerHTML = `<h1>${L().title}</h1>${mascot("4.5rem")}<div style="text-align:center"><h2>${L().whatName}</h2>
+  <input id="nm" type="text" maxlength="14" autocomplete="off"><h2>${L().stage}</h2><div style="display:grid;gap:8px;max-width:420px;margin:0 auto">${L().stages.map((n, i) => `<button class="btn ${i === S.stage ? "green" : "ghost"}" style="font-size:1rem;min-height:46px;padding:8px 16px" data-stage="${i}">${n}</button>`).join("")}</div><small>${L().stageHelp}</small><h2>${L().pickFriend}</h2>
   <div class="avatars">${AVATARS.map(a => `<button data-av="${a}" class="${a === S.avatar ? "sel" : ""}">${a}</button>`).join("")}</div>
   <p><button class="btn ${S.lang === "en" ? "green" : "ghost"}" data-lang="en">English</button> <button class="btn ${S.lang === "si" ? "green" : "ghost"}" data-lang="si">සිංහල</button></p>
-  <button class="btn orange" data-act="start">${L().letsGo} 🚀</button></div>`;
+  <div class="sticky-cta"><button class="btn orange" data-act="start">${L().letsGo} 🚀</button></div></div>`;
 }
 const GOAL = 3;
 function goalCount() { return S.goalDay === today() ? S.goalCount : 0; }
@@ -233,7 +233,7 @@ document.addEventListener("click", e => {
     daily() { const n = rnd(3, 8); S.stars += n; S.dailyDay = today(); save(); confetti(60); sfx.win(); modal(`<div class="em">🎁</div><h2>${L().dailyGot(n)}</h2><p>${L().dailyDone}</p><button class="btn green" data-act="close">${L().ok}</button>`); },
     close() { closeModal(); if (!R) viewHome(); },
     gateok() { if ($("#gate").value.trim() === d.v) parentPanel(); else { $("#gate").value = ""; $("#gate").placeholder = L().wrong; } },
-    reset() { if (confirm(L().resetSure)) { const lang = S.lang; S = Object.assign(defaults(), { lang }); localStorage.removeItem("pip-seen"); Object.keys(SEEN).forEach(k => SEEN[k].length = 0); save(); closeModal(); render(); } }
+    reset() { if (confirm(L().resetSure)) { const lang = S.lang; S = Object.assign(defaults(), { lang }); localStorage.removeItem(SEEN_KEY); Object.keys(SEEN).forEach(k => SEEN[k].length = 0); save(); closeModal(); render(); } }
   })[d.act]?.();
 });
 document.addEventListener("change", e => { if (e.target.id === "snd") S.sound = e.target.checked; if (e.target.id === "vc") S.voice = e.target.checked; save(); });
