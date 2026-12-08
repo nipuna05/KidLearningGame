@@ -22,6 +22,8 @@ const I18N = {
     // question prompts
     trace: "Trace", traceHelp: "Trace it with your finger!", skip: "Skip", clear: "Try again",
     memory: "Memory", memHelp: "Find the matching pairs!", moves: "Moves",
+    weak: "Needs practice", strong: "Strengths", practice: "Practice", noStats: "Play a few rounds to see strengths and weak areas.", asked: "asked", firstTry: "right first try", pipPick: "Pip's practice pick",
+    topics: { wordproblem: "Word problems", time: "Telling time", shapes: "Shapes", counting: "Counting", place: "Place value & rounding", perimeter: "Perimeter", fractions: "Fractions", decimals: "Decimals", division: "Division", multiplication: "Multiplication", subtraction: "Subtraction", addition: "Addition", maths_other: "Maths", comprehension: "Reading comprehension", words: "Words & pictures", letters: "Letters & sounds", opposites: "Opposites", categories: "Sorting groups", grammar: "Grammar", listening: "Listening", spelling: "Spelling", vocabulary: "Vocabulary", science: "Science", geography: "World & geography", patterns: "Patterns", oddone: "Odd one out", comparing: "Comparing", analogies: "Word analogies", riddles: "Number riddles", balance: "Secret-value puzzles" },
     earnHow: "Earn stars by answering questions!",
     day1: "day", goalTitle: "Today's goal", goalText: (n, t) => `${n} of ${t} rounds`, goalDone: "Goal complete! +5 bonus stars", cont: "Continue", lvl: "Lv",
     english: "English", world: "World", stage: "Choose your stage", stageHelp: "You can change this later in the Parents corner.",
@@ -55,6 +57,8 @@ const I18N = {
     close: "වසන්න", privacy: "රහස්‍යතාව: කිසිවක් මෙම උපාංගයෙන් පිට නොයයි. ගිණුම්, දැන්වීම් හෝ ලුහුබැඳීම් නැත.",
     trace: "අඳින්න", traceHelp: "ඇඟිල්ලෙන් හැඩය අඳින්න!", skip: "මග හරින්න", clear: "නැවත උත්සාහ",
     memory: "මතකය", memHelp: "ගැලපෙන යුගල සොයන්න!", moves: "චලන",
+    weak: "පුහුණුව අවශ්‍යයි", strong: "ශක්තිමත් අංශ", practice: "පුහුණුව", noStats: "ශක්තිමත් සහ දුර්වල අංශ බැලීමට වටයක් දෙකක් සෙල්ලම් කරන්න.", asked: "ප්‍රශ්න", firstTry: "පළමු උත්සාහයෙන් නිවැරදියි", pipPick: "පිප්ගේ පුහුණු තේරීම",
+    topics: { wordproblem: "වචන ගැටළු", time: "වේලාව කීමේ", shapes: "හැඩතල", counting: "ගණන් කිරීම", place: "ස්ථානීය අගය සහ වටයැම", perimeter: "පරිමිතිය", fractions: "භාග", decimals: "දශම", division: "බෙදීම", multiplication: "ගුණ කිරීම", subtraction: "අඩු කිරීම", addition: "එකතු කිරීම", maths_other: "ගණිතය", comprehension: "කියවීමේ අවබෝධය", words: "වචන සහ පින්තූර", letters: "අකුරු සහ ශබ්ද", opposites: "ප්‍රතිවිරුද්ධ", categories: "කාණ්ඩ කිරීම", grammar: "ව්‍යාකරණ", listening: "සවන්දීම", spelling: "අක්ෂර වින්‍යාසය", vocabulary: "වචන මාලාව", science: "විද්‍යාව", geography: "ලෝකය සහ භූගෝලය", patterns: "රටා", oddone: "වෙනස් එක", comparing: "සැසඳීම", analogies: "වචන සාම්‍යතා", riddles: "සංඛ්‍යා ප්‍රහේලිකා", balance: "රහස් අගය ප්‍රහේලිකා" },
     earnHow: "ප්‍රශ්නවලට පිළිතුරු දී තරු උපයන්න!",
     day1: "දින", goalTitle: "අද ඉලක්කය", goalText: (n, t) => `වට ${t} න් ${n}`, goalDone: "ඉලක්කය සම්පූර්ණයි! බෝනස් තරු 5ක්", cont: "ඉදිරියට", lvl: "මට්ටම",
     english: "ඉංග්‍රීසි", world: "ලෝකය", stage: "ඔබේ මට්ටම තෝරන්න", stageHelp: "මෙය පසුව දෙමාපිය කොටසින් වෙනස් කළ හැක.",

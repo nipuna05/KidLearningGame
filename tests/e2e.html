@@ -39,17 +39,22 @@
         if (!R || R.k !== k) { T(tag + " question " + (i + 1) + " running", false); return; }
         const q = R.q, opts = () => [...document.querySelectorAll(".opt")]; if (i === 0) { shown = opts().length >= 2 && !!document.querySelector(".qtext").textContent.trim(); noOverflow(tag + " question"); targets(".opt", tag + " options"); }
         const wrong = opts().map((_, x) => x).filter(x => x !== q.answer);
-        if (i === 1) { opts()[wrong[0]].click(); softOk = opts()[wrong[0]].classList.contains("bad") && R.i === 1 && R.stars === 0 + R.stars && !!document.querySelector("#fb").textContent; }
-        if (i === 2) { opts()[wrong[0]].click(); opts()[wrong[1] ?? wrong[0]].click(); revealOk = opts()[q.answer].classList.contains("good"); await waitFor(() => !R || R.i > i, 4000); continue; }
+        if (i === 1 && opts().length >= 3) { opts()[wrong[0]].click(); softOk = opts()[wrong[0]].classList.contains("bad") && R.i === 1 && !R.locked && !!document.querySelector("#fb").textContent; }
+        if (i === 2) { const need = Math.min(3, opts().length - 1); for (let j = 0; j < need; j++) opts()[wrong[j % wrong.length]].click(); revealOk = opts()[q.answer].classList.contains("good") && R.locked; await waitFor(() => !R || R.i > i, 4500); continue; }
         opts()[q.answer].click(); await waitFor(() => !R || R.i > i, 4000);
       }
       await waitFor(() => app.textContent.includes(L().roundDone), 3000);
-      T(tag + " questions shown", shown); T(tag + " wrong answer is gentle (fades, no penalty)", softOk); T(tag + " double wrong reveals answer", revealOk);
+      T(tag + " questions shown", shown); T(tag + " wrong answer is gentle (fades, no penalty)", softOk); T(tag + " after the allowed tries the answer is shown and play moves on", revealOk);
       T(tag + " round completes with results screen", app.textContent.includes(L().roundDone) && S.done[k] === dn0 + 1, "done " + S.done[k]);
       T(tag + " earns stars and a sticker (or bonus)", S.stars > st0 && (S.stickers.length > sk0 || S.stars >= st0 + 2));
       click('[data-act="home"]');
     }
     for (const k of ["math", "reading", "english", "science", "world", "logic"]) await quiz(k, k + "/en");
+    // ---- progress tracking
+    T("answers are tracked per topic", Object.keys(S.stats).length > 0 && Object.values(S.stats).every(v => v.a >= v.f && v.a > 0), JSON.stringify(Object.keys(S.stats).slice(0, 4)));
+    S.stats["math|addition"] = { a: 10, f: 2, w: 12, s: 3 }; S.stats["logic|patterns"] = { a: 10, f: 9, w: 1, s: 0 }; save(); viewHome();
+    const pb = document.querySelector("[data-focus]"); T("home offers a practice round for the weakest topic", !!pb && pb.dataset.focus === "math|addition", pb && pb.dataset.focus);
+    if (pb) { pb.click(); await sleep(60); T("practice round starts on that topic", R && R.focus === "addition" && R.q.topic === "addition", R && R.q && R.q.topic); click('[data-act="home"]'); }
     // ---- memory
     click('[data-play="memory"]'); await sleep(60); T("memory board has cards", R && document.querySelectorAll(".mcard").length >= 12); noOverflow("memory"); targets(".mcard", "memory cards");
     const m0 = S.done.memory; for (let p = 0; p < R.pairs; p++) { const idx = R.cards.map((c, i) => c.p === p ? i : -1).filter(i => i >= 0); if (p === 0) { const other = R.cards.findIndex(c => c.p === 1); click(`[data-card="${idx[0]}"]`); click(`[data-card="${other}"]`); await waitFor(() => !R.lock, 2000); T("memory mismatch flips back", R.up.length === 0); } click(`[data-card="${idx[0]}"]`); click(`[data-card="${idx[1]}"]`); }
@@ -68,7 +73,7 @@
     click('[data-act="home"]');
     // ---- parents corner, language, stage
     click('[data-act="parents"]'); const ok = document.querySelector('[data-act="gateok"]'); document.querySelector("#gate").value = "1"; ok.click(); T("parent gate rejects wrong answer", !!document.querySelector("#gate"));
-    document.querySelector("#gate").value = ok.dataset.v; document.querySelector('[data-act="gateok"]').click(); T("parent gate accepts right answer and shows progress", document.querySelector(".modal table") && document.querySelector(".modal").textContent.includes("Starters"));
+    document.querySelector("#gate").value = ok.dataset.v; document.querySelector('[data-act="gateok"]').click(); T("parent gate accepts right answer and shows progress", document.querySelector(".modal table") && document.querySelector(".modal").textContent.includes("Starters")); T("parents see Needs practice and Strengths", document.querySelector(".modal").textContent.includes("Needs practice") && document.querySelector(".modal").textContent.includes("Addition") && document.querySelector(".modal").textContent.includes("Strengths"));
     click('[data-lang="si"][data-keep]'); T("language switches to Sinhala in panel", S.lang === "si" && /[\u0D80-\u0DFF]/.test(document.querySelector(".modal").textContent));
     click('[data-stage="0"][data-keep]'); T("changing stage resets levels", S.stage === 0 && Object.keys(S.lvl).every(k => S.lvl[k] === 1)); click('[data-act="close"]');
     T("home is Sinhala", app.textContent.includes("ගණිතය") && !app.textContent.includes("Maths")); noOverflow("home (Sinhala)");

@@ -1,5 +1,5 @@
 // Pip's Learning Adventure — all state is stored locally (localStorage). No network, no tracking.
-const BUILD = "9";
+const BUILD = "10";
 const KEY = window.PIP_KEY || "pip-adventure-v1", ROUND = 5, BREAK_MS = 15 * 60 * 1000;
 const SUBJECTS = [["math","i-math","🔢"],["reading","i-read","📚"],["english","i-eng","🗣️"],["science","i-sci","🔬"],["world","i-world","🌍"],["logic","i-logic","🧩"],["memory","i-mem","🃏"],["trace","i-trace","✏️"]];
 const KEYS = SUBJECTS.map(x => x[0]), MAXLVL = 5;
@@ -8,7 +8,7 @@ const STICKERS = ["🦄","🐉","🚀","🛸","🦖","🐙","🦋","🐬","🌈"
 const SHOP = [["🎩",15],["👑",30],["🎓",20],["🧢",15],["🕶️",25],["🎀",15],["🪖",35],["🌟",50]];
 const AVATARS = ["🦊","🐼","🐯","🐰","🐸","🦁"];
 const defaults = () => ({ name: "", avatar: "🦊", lang: "en", sound: true, voice: true, stars: 0, hat: "", hats: [], stickers: [], streak: 0, lastDay: "", dailyDay: "",
-  stage: 0, last: "", goalDay: "", goalCount: 0, goalPaid: false, lvl: zero(1), done: zero(0), ok: zero(0), tot: zero(0) });
+  stats: {}, stage: 0, last: "", goalDay: "", goalCount: 0, goalPaid: false, lvl: zero(1), done: zero(0), ok: zero(0), tot: zero(0) });
 let S = Object.assign(defaults(), JSON.parse(localStorage.getItem(KEY) || "{}"));
 ["lvl","done","ok","tot"].forEach(f => { S[f] = Object.assign(zero(f === "lvl" ? 1 : 0), S[f]); });
 const save = () => localStorage.setItem(KEY, JSON.stringify(S));
@@ -64,16 +64,20 @@ function viewSetup() {
   <small>${L().stageHelp}</small><div class="sticky-cta"><button class="btn ghost" data-act="back" aria-label="back">⬅</button> <button class="btn orange" data-act="start">${L().letsGo} 🚀</button></div></div><small class="build">v${BUILD}</small>`;
   const e = $("#nm"); if (e) e.value = setupName;
 }
+function topicLabel(t) { return (L().topics || I18N.en.topics)[t] || t; }
+function topicStats() { return Object.entries(S.stats || {}).map(([key, v]) => { const [k, t] = key.split("|"); return { k, t, a: v.a, f: v.f, w: v.w, s: v.s, bad: (v.w + 2 * v.s) / v.a, acc: v.f / v.a }; }).filter(x => x.a >= 4); }
+const weakest = () => topicStats().filter(x => x.bad >= .4 && x.acc < .7).sort((x, y) => y.bad - x.bad);
+const strongest = () => topicStats().filter(x => x.acc >= .75).sort((x, y) => y.acc - x.acc || y.a - x.a);
 const GOAL = 3;
 function goalCount() { return S.goalDay === today() ? S.goalCount : 0; }
 function viewHome() {
   touchDay();
-  const claimed = S.dailyDay === today(), gc = Math.min(goalCount(), GOAL), last = SUBJECTS.find(x => x[0] === S.last);
+  const claimed = S.dailyDay === today(), gc = Math.min(goalCount(), GOAL), last = SUBJECTS.find(x => x[0] === S.last), weak = weakest()[0];
   app.innerHTML = `${topbar(false)}
   <div class="hero"><span class="cloud c1">☁️</span><span class="cloud c2">☁️</span>${mascot("6rem")}
     <div class="bubble">${L().hello(S.name || "")}<br><small>${L().levelName[rank()]}</small></div></div>
   <div class="goal"><b>🎯 ${L().goalTitle}</b><div class="bar"><i style="width:${gc / GOAL * 100}%"></i></div><small>${L().goalText(gc, GOAL)} ${gc >= GOAL ? "✅" : ""}</small></div>
-  <div class="cta">${claimed ? "" : `<button class="btn orange pulse" data-act="daily">🎁 ${L().daily}</button>`}${last ? `<button class="btn green" data-play="${last[0]}">▶ ${L().cont}: ${last[2]} ${L()[last[0]]}</button>` : ""}</div>
+  <div class="cta">${claimed ? "" : `<button class="btn orange pulse" data-act="daily">🎁 ${L().daily}</button>`}${last ? `<button class="btn green" data-play="${last[0]}">▶ ${L().cont}: ${last[2]} ${L()[last[0]]}</button>` : ""}${weak ? `<button class="btn" data-focus="${weak.k}|${weak.t}">🎯 ${L().practice}: ${topicLabel(weak.t)}</button>` : ""}</div>
   <div class="map">${SUBJECTS.map(([k, cls, em]) => `<button class="island ${cls}" data-play="${k}"><span class="em">${em}</span>${L()[k]}
     <span class="lvbadge">${L().lvl} ${S.lvl[k]} · ${L().levelLabels[S.lvl[k] - 1].split("·").pop().trim()}</span>
     <span class="seg">${[1, 2, 3, 4, 5].map(i => `<i class="${i <= S.lvl[k] ? "on" : ""}"></i>`).join("")}</span></button>`).join("")}</div>
@@ -158,10 +162,10 @@ function nextTrace() {
   viewTrace();
 }
 function traceClear() { const T = R && R.trace; if (!T || T.done) return; T.grid.forEach((v, i) => { if (v === 2) T.grid[i] = 1; }); T.cov = 0; T.last = null; T.paint(); $("#tp").style.width = "0"; }
-function newQuestion() { return GEN[R.k](S.lvl[R.k], L(), S.lang); }
-function startRound(k) {
+function newQuestion() { let q, n = 0; do { q = GEN[R.k](S.lvl[R.k], L(), S.lang); q.topic = topicOf(R.k, q, L()); } while (R.focus && q.topic !== R.focus && ++n < 40); return q; }
+function startRound(k, focus) {
   if (k === "memory") return startMemory();
-  if (k === "trace") return startTrace(); R = { k, i: 0, stars: 0, ok: 0, combo: 0, wrong: 0, q: null }; R.q = newQuestion(); viewQuestion(); }
+  if (k === "trace") return startTrace(); R = { k, i: 0, stars: 0, ok: 0, combo: 0, wrong: 0, q: null, focus: focus || "" }; R.q = newQuestion(); viewQuestion(); }
 function viewQuestion() {
   const q = R.q;
   app.innerHTML = `${topbar(true)}<div class="bar" style="margin:12px 0"><i style="width:${R.i / ROUND * 100}%"></i></div>
@@ -171,19 +175,26 @@ function viewQuestion() {
   <div class="opts">${q.options.map((o, i) => `<button class="opt" data-opt="${i}" ${String(o).length > 11 ? `style="font-size:${String(o).length > 20 ? 1.1 : 1.5}rem"` : ""}>${o}</button>`).join("")}</div><div id="fb" class="bubble" style="visibility:hidden">.</div>`;
   say(q.say || q.text, q.lang);
 }
+const maxTries = q => Math.min(3, q.options.length - 1);
+function record(q, firstTry, wrongs, skipped) {
+  const key = R.k + "|" + (q.topic || R.k), st = S.stats[key] || (S.stats[key] = { a: 0, f: 0, w: 0, s: 0 });
+  st.a++; if (firstTry) st.f++; st.w += wrongs; if (skipped) st.s++; save();
+}
 function answer(i, btn) {
-  const q = R.q, fb = $("#fb"); fb.style.visibility = "visible";
+  if (!R || R.locked || !R.q) return; const q = R.q, fb = $("#fb"); fb.style.visibility = "visible";
   if (i === q.answer) {
-    btn.classList.add("good"); sfx.good(); const gain = R.wrong === 0 ? 3 : 1; R.stars += gain; S.stars += gain; R.paid = (R.paid || 0) + gain; save(); const pill = document.querySelector(".top .pill"); if (pill) { pill.textContent = "⭐ " + S.stars; pill.classList.remove("bump"); void pill.offsetWidth; pill.classList.add("bump"); } R.ok += R.wrong === 0 ? 1 : 0; R.combo = R.wrong === 0 ? R.combo + 1 : 0;
+    R.locked = true; btn.classList.add("good"); sfx.good(); const gain = R.wrong === 0 ? 3 : 1; R.stars += gain; S.stars += gain; R.paid = (R.paid || 0) + gain;
+    const pill = document.querySelector(".top .pill"); if (pill) { pill.textContent = "⭐ " + S.stars; pill.classList.remove("bump"); void pill.offsetWidth; pill.classList.add("bump"); }
+    R.ok += R.wrong === 0 ? 1 : 0; R.combo = R.wrong === 0 ? R.combo + 1 : 0; record(q, R.wrong === 0, R.wrong, false);
     fb.textContent = (R.combo > 1 ? L().combo(R.combo) + " " : "") + pick(L().great) + " " + "⭐".repeat(gain); if (R.combo >= 3) confetti(20);
     say(pick(L().great)); nextAfter(900);
   } else {
     btn.classList.add("bad"); sfx.bad(); R.wrong++; R.combo = 0;
-    if (R.wrong >= 2) { fb.textContent = L().showAnswer; document.querySelectorAll(".opt")[q.answer].classList.add("good"); document.querySelectorAll(".opt").forEach(b => b.style.pointerEvents = "none"); nextAfter(1800); }
+    if (R.wrong >= maxTries(q)) { R.locked = true; fb.textContent = L().showAnswer; document.querySelectorAll(".opt")[q.answer].classList.add("good"); document.querySelectorAll(".opt").forEach(b => b.style.pointerEvents = "none"); record(q, false, R.wrong, true); nextAfter(1900); }
     else fb.textContent = pick(L().tryAgain);
   }
 }
-function nextAfter(ms) { setTimeout(() => { R.i++; R.wrong = 0; if (R.i >= ROUND) return endRound(); R.q = newQuestion(); viewQuestion(); }, ms); }
+function nextAfter(ms) { setTimeout(() => { if (!R) return; R.i++; R.wrong = 0; R.locked = false; if (R.i >= ROUND) return endRound(); R.q = newQuestion(); viewQuestion(); }, ms); }
 function endRound() {
   const k = R.k, acc = R.ok / ROUND; let up = false;
   S.done[k]++; S.ok[k] += R.ok; S.tot[k] += ROUND; S.last = k;
@@ -213,12 +224,18 @@ function parents() {
   const a = rnd(6, 9), b = rnd(6, 9);
   modal(`<h2>👪 ${L().gate}</h2><p>${L().gateQ(a, b)}</p><input id="gate" type="text" inputmode="numeric"><p><button class="btn" data-act="gateok" data-v="${a * b}">${L().ok}</button> <button class="btn ghost" data-act="close">${L().close}</button></p>`);
 }
+function panelInsights() {
+  const row = x => `<tr><td>${topicLabel(x.t)} <small>(${L()[x.k]})</small></td><td>${Math.round(x.acc * 100)}% ${L().firstTry}</td><td>${x.a} ${L().asked}</td></tr>`;
+  const w = weakest().slice(0, 3), g = strongest().slice(0, 2);
+  if (!topicStats().length) return `<p><small>${L().noStats}</small></p>`;
+  return `<h3 style="margin:.6em 0 .2em">🎯 ${L().weak}</h3>${w.length ? `<table>${w.map(row).join("")}</table>` : `<p><small>—</small></p>`}<h3 style="margin:.6em 0 .2em">💪 ${L().strong}</h3>${g.length ? `<table>${g.map(row).join("")}</table>` : `<p><small>—</small></p>`}`;
+}
 function parentPanel() {
-  const rows = SUBJECTS.map(([k]) => `<tr><td>${L()[k]}</td><td>L${S.lvl[k]} · ${L().levelLabels[S.lvl[k] - 1]}</td><td>${S.tot[k] ? Math.round(S.ok[k] / S.tot[k] * 100) : 0}%</td><td>${S.done[k]}</td></tr>`).join("");
-  modal(`<h2>${L().progress}</h2><table><tr><th></th><th>Lvl</th><th>First-try</th><th>Rounds</th></tr>${rows}</table>
+  const rows = SUBJECTS.map(([k]) => `<tr><td>${L()[k]}</td><td title="${L().levelLabels[S.lvl[k] - 1]}">L${S.lvl[k]}</td><td>${S.tot[k] ? Math.round(S.ok[k] / S.tot[k] * 100) : 0}%</td><td>${S.done[k]}</td></tr>`).join("");
+  modal(`<h2>${L().progress}</h2>${panelInsights()}<table><tr><th></th><th>Lvl</th><th>1st try</th><th>Rounds</th></tr>${rows}</table>
   <p>${L().lang}: <button class="btn ${S.lang === "en" ? "green" : "ghost"}" data-lang="en" data-keep="1">EN</button> <button class="btn ${S.lang === "si" ? "green" : "ghost"}" data-lang="si" data-keep="1">සිං</button></p>
   <p><label><input type="checkbox" id="snd" ${S.sound ? "checked" : ""}> ${L().sound}</label> &nbsp; <label><input type="checkbox" id="vc" ${S.voice ? "checked" : ""}> ${L().voice}</label></p>
-  <p>${L().stage}:<br>${L().stages.map((n, i) => `<button class="btn ${i === S.stage ? "green" : "ghost"}" style="font-size:.95rem;min-height:44px;margin:2px" data-stage="${i}" data-keep="1">${n}</button>`).join("")}</p><p><small>${L().disclaimer}</small></p><p><small>${L().privacy}</small></p><p><small>v${BUILD}</small></p><p><button class="btn orange" data-act="reset" style="font-size:1rem;min-height:44px">${L().reset}</button> <button class="btn" data-act="close">${L().close}</button></p>`);
+  <p><small>${[1, 2, 3, 4, 5].map(i => `L${i} = ${L().levelLabels[i - 1]}`).join(" · ")}</small></p><p>${L().stage}:<br>${L().stages.map((n, i) => `<button class="btn ${i === S.stage ? "green" : "ghost"}" style="font-size:.95rem;min-height:44px;margin:2px" data-stage="${i}" data-keep="1">${n}</button>`).join("")}</p><p><small>${L().disclaimer}</small></p><p><small>${L().privacy}</small></p><p><small>v${BUILD}</small></p><p><button class="btn orange" data-act="reset" style="font-size:1rem;min-height:44px">${L().reset}</button> <button class="btn" data-act="close">${L().close}</button></p>`);
 }
 function render() { if (!S.name) viewSetup(); else viewHome(); }
 
@@ -229,6 +246,7 @@ document.addEventListener("click", e => {
   if (d.av) { keepName(); S.avatar = d.av; save(); viewSetup(); }
   else if (d.lang) { S.lang = d.lang; document.documentElement.lang = d.lang; save(); if (d.keep) { parentPanel(); } else { keepName(); render(); } }
   else if (d.stage !== undefined) { S.stage = +d.stage; KEYS.forEach(k => S.lvl[k] = S.stage + 1); save(); if (d.keep) parentPanel(); else viewSetup(); }
+  else if (d.focus) { const [k, t] = d.focus.split("|"); startRound(k, t); }
   else if (d.play) startRound(d.play);
   else if (d.opt !== undefined) answer(+d.opt, t);
   else if (d.card !== undefined) flipCard(+d.card);

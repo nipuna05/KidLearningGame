@@ -245,3 +245,19 @@ function memoryPairs(level, lang) {
   if (level === 4) { const used = new Set(), out = []; while (out.length < 8) { const a = rnd(2, 9), b = rnd(3, 9), p = a * b; if (!used.has(p)) { used.add(p); out.push([`${a} × ${b}`, String(p)]); } } return out; }
   return shuffle([["1/2","0.5"],["1/4","0.25"],["3/4","0.75"],["1/5","0.2"],["1/10","0.1"],["2/5","0.4"],["1/8","0.125"],["3/10","0.3"]]).slice(0, 8);
 }
+
+
+// ---------- Topic classifier (for progress tracking: which area is the weakest) ----------
+function topicOf(k, q, L) {
+  const t = q.text || "", b = String(q.big || "");
+  if (k === "math") {
+    if (q.lang === "en-US" && !b && t.length > 25) return "wordproblem";
+    if (t === L.qTime) return "time"; if (t === L.qSides) return "shapes"; if (t === L.qCount) return "counting"; if (t === L.qHund || t === L.qRound) return "place"; if (t === L.qPeri) return "perimeter";
+    if (/\d\/\d|½|¾/.test(b)) return "fractions"; if (/\d\.\d/.test(b)) return "decimals"; if (b.includes("÷")) return "division"; if (b.includes("×")) return "multiplication"; if (b.includes("−")) return "subtraction"; if (b.includes("+")) return "addition"; return "maths_other";
+  }
+  if (k === "reading") { if (q.passage) return "comprehension"; if (t === L.qFirst || t === L.qMissing) return "letters"; if (t === L.qOpp) return "opposites"; if (typeof L.qCat === "string" && t.startsWith(L.qCat)) return "categories"; return "words"; }
+  if (k === "english") { if (q.passage) return "comprehension"; if (t === L.qGram) return "grammar"; if (t === L.qListen) return "listening"; if (t === L.qSpell) return "spelling"; return "vocabulary"; }
+  if (k === "science") return "science"; if (k === "world") return "geography";
+  if (k === "logic") { if (t === L.qNext) return "patterns"; if (t === L.qOdd) return "oddone"; if (t === L.qMore || t === L.qBigger) return "comparing"; if (t === L.qAna) return "analogies"; if (/riddle/i.test(t)) return "riddles"; return "balance"; }
+  return k;
+}
