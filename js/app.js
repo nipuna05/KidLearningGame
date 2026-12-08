@@ -1,4 +1,5 @@
 // Pip's Learning Adventure — all state is stored locally (localStorage). No network, no tracking.
+const BUILD = "6";
 const KEY = window.PIP_KEY || "pip-adventure-v1", ROUND = 5, BREAK_MS = 15 * 60 * 1000;
 const SUBJECTS = [["math","i-math","🔢"],["reading","i-read","📚"],["english","i-eng","🗣️"],["science","i-sci","🔬"],["world","i-world","🌍"],["logic","i-logic","🧩"],["memory","i-mem","🃏"],["trace","i-trace","✏️"]];
 const KEYS = SUBJECTS.map(x => x[0]), MAXLVL = 5;
@@ -50,12 +51,18 @@ function topbar(back) {
 }
 function rank() { const n = S.stars; return n < 40 ? 0 : n < 150 ? 1 : 2; }
 
+let setupStep = 1, setupName = "";
+function keepName() { const e = $("#nm"); if (e) setupName = e.value; }
 function viewSetup() {
-  app.innerHTML = `<h1>${L().title}</h1>${mascot("4.5rem")}<div style="text-align:center"><h2>${L().whatName}</h2>
-  <input id="nm" type="text" maxlength="14" autocomplete="off"><h2>${L().stage}</h2><div style="display:grid;gap:8px;max-width:420px;margin:0 auto">${L().stages.map((n, i) => `<button class="btn ${i === S.stage ? "green" : "ghost"}" style="font-size:1rem;min-height:46px;padding:8px 16px" data-stage="${i}">${n}</button>`).join("")}</div><small>${L().stageHelp}</small><h2>${L().pickFriend}</h2>
+  if (setupStep === 1) app.innerHTML = `<h1 style="font-size:1.7rem">${L().title}</h1>${mascot("4.5rem")}<div style="text-align:center">
+  <p><button class="btn ${S.lang === "en" ? "green" : "ghost"}" style="font-size:1rem;min-height:44px;padding:8px 18px" data-lang="en">English</button> <button class="btn ${S.lang === "si" ? "green" : "ghost"}" style="font-size:1rem;min-height:44px;padding:8px 18px" data-lang="si">සිංහල</button></p>
+  <h2>${L().whatName}</h2><input id="nm" type="text" maxlength="14" autocomplete="off"><h2>${L().pickFriend}</h2>
   <div class="avatars">${AVATARS.map(a => `<button data-av="${a}" class="${a === S.avatar ? "sel" : ""}">${a}</button>`).join("")}</div>
-  <p><button class="btn ${S.lang === "en" ? "green" : "ghost"}" data-lang="en">English</button> <button class="btn ${S.lang === "si" ? "green" : "ghost"}" data-lang="si">සිංහල</button></p>
-  <div class="sticky-cta"><button class="btn orange" data-act="start">${L().letsGo} 🚀</button></div></div>`;
+  <div class="sticky-cta"><button class="btn orange" data-act="next">${L().next} ➜</button></div></div><small class="build">v${BUILD}</small>`;
+  else app.innerHTML = `<h1 style="font-size:1.7rem">${L().title}</h1>${mascot("4rem")}<div style="text-align:center"><h2>${L().stage}</h2>
+  <div style="display:grid;gap:10px;max-width:420px;margin:0 auto">${L().stages.map((n, i) => `<button class="btn ${i === S.stage ? "green" : "ghost"}" style="font-size:1.05rem;min-height:54px;padding:8px 16px" data-stage="${i}">${n}</button>`).join("")}</div>
+  <small>${L().stageHelp}</small><div class="sticky-cta"><button class="btn ghost" data-act="back" aria-label="back">⬅</button> <button class="btn orange" data-act="start">${L().letsGo} 🚀</button></div></div><small class="build">v${BUILD}</small>`;
+  const e = $("#nm"); if (e) e.value = setupName;
 }
 const GOAL = 3;
 function goalCount() { return S.goalDay === today() ? S.goalCount : 0; }
@@ -211,7 +218,7 @@ function parentPanel() {
   modal(`<h2>${L().progress}</h2><table><tr><th></th><th>Lvl</th><th>First-try</th><th>Rounds</th></tr>${rows}</table>
   <p>${L().lang}: <button class="btn ${S.lang === "en" ? "green" : "ghost"}" data-lang="en" data-keep="1">EN</button> <button class="btn ${S.lang === "si" ? "green" : "ghost"}" data-lang="si" data-keep="1">සිං</button></p>
   <p><label><input type="checkbox" id="snd" ${S.sound ? "checked" : ""}> ${L().sound}</label> &nbsp; <label><input type="checkbox" id="vc" ${S.voice ? "checked" : ""}> ${L().voice}</label></p>
-  <p>${L().stage}:<br>${L().stages.map((n, i) => `<button class="btn ${i === S.stage ? "green" : "ghost"}" style="font-size:.95rem;min-height:44px;margin:2px" data-stage="${i}" data-keep="1">${n}</button>`).join("")}</p><p><small>${L().disclaimer}</small></p><p><small>${L().privacy}</small></p><p><button class="btn orange" data-act="reset" style="font-size:1rem;min-height:44px">${L().reset}</button> <button class="btn" data-act="close">${L().close}</button></p>`);
+  <p>${L().stage}:<br>${L().stages.map((n, i) => `<button class="btn ${i === S.stage ? "green" : "ghost"}" style="font-size:.95rem;min-height:44px;margin:2px" data-stage="${i}" data-keep="1">${n}</button>`).join("")}</p><p><small>${L().disclaimer}</small></p><p><small>${L().privacy}</small></p><p><small>v${BUILD}</small></p><p><button class="btn orange" data-act="reset" style="font-size:1rem;min-height:44px">${L().reset}</button> <button class="btn" data-act="close">${L().close}</button></p>`);
 }
 function render() { if (!S.name) viewSetup(); else viewHome(); }
 
@@ -219,21 +226,22 @@ function render() { if (!S.name) viewSetup(); else viewHome(); }
 document.addEventListener("click", e => {
   const t = e.target.closest("button, input"); if (!t) return; if (t.tagName === "BUTTON") sfx.tap();
   const d = t.dataset;
-  if (d.av) { S.avatar = d.av; save(); const nm = $("#nm").value; viewSetup(); $("#nm").value = nm; }
-  else if (d.lang) { S.lang = d.lang; document.documentElement.lang = d.lang; save(); if (d.keep) { parentPanel(); } else { const nm = $("#nm") && $("#nm").value; render(); if (nm) $("#nm").value = nm; } }
-  else if (d.stage !== undefined) { S.stage = +d.stage; KEYS.forEach(k => S.lvl[k] = S.stage + 1); save(); if (d.keep) parentPanel(); else { const nm = $("#nm").value; viewSetup(); $("#nm").value = nm; } }
+  if (d.av) { keepName(); S.avatar = d.av; save(); viewSetup(); }
+  else if (d.lang) { S.lang = d.lang; document.documentElement.lang = d.lang; save(); if (d.keep) { parentPanel(); } else { keepName(); render(); } }
+  else if (d.stage !== undefined) { S.stage = +d.stage; KEYS.forEach(k => S.lvl[k] = S.stage + 1); save(); if (d.keep) parentPanel(); else viewSetup(); }
   else if (d.play) startRound(d.play);
   else if (d.opt !== undefined) answer(+d.opt, t);
   else if (d.card !== undefined) flipCard(+d.card);
   else if (d.buy) { const p = SHOP.find(x => x[0] === d.buy)[1]; if (S.stars >= p) { S.stars -= p; S.hats.push(d.buy); S.hat = d.buy; save(); confetti(20); sfx.win(); viewShop(); } }
   else if (d.wear) { S.hat = d.wear; save(); viewShop(); }
   else if (d.act) ({
-    start() { const v = $("#nm").value.trim(); if (!v) { $("#nm").focus(); return; } S.name = v; save(); viewHome(); },
+    start() { keepName(); const v = setupName.trim(); if (!v) { setupStep = 1; viewSetup(); $("#nm").focus(); return; } S.name = v; save(); viewHome(); },
+    next() { keepName(); if (!setupName.trim()) { $("#nm").focus(); return; } setupStep = 2; viewSetup(); }, back() { setupStep = 1; viewSetup(); },
     home() { R = null; viewHome(); }, tclear: traceClear, tskip: nextTrace, speak() { say(R && R.q ? (R.q.say || R.q.text) : "", R && R.q && R.q.lang); }, stickers: viewStickers, shop: viewShop, parents,
     daily() { const n = rnd(3, 8); S.stars += n; S.dailyDay = today(); save(); confetti(60); sfx.win(); modal(`<div class="em">🎁</div><h2>${L().dailyGot(n)}</h2><p>${L().dailyDone}</p><button class="btn green" data-act="close">${L().ok}</button>`); },
     close() { closeModal(); if (!R) viewHome(); },
     gateok() { if ($("#gate").value.trim() === d.v) parentPanel(); else { $("#gate").value = ""; $("#gate").placeholder = L().wrong; } },
-    reset() { if (confirm(L().resetSure)) { const lang = S.lang; S = Object.assign(defaults(), { lang }); localStorage.removeItem(SEEN_KEY); Object.keys(SEEN).forEach(k => SEEN[k].length = 0); save(); closeModal(); render(); } }
+    reset() { if (confirm(L().resetSure)) { const lang = S.lang; S = Object.assign(defaults(), { lang }); localStorage.removeItem(SEEN_KEY); Object.keys(SEEN).forEach(k => SEEN[k].length = 0); save(); closeModal(); setupStep = 1; setupName = ""; render(); } }
   })[d.act]?.();
 });
 document.addEventListener("change", e => { if (e.target.id === "snd") S.sound = e.target.checked; if (e.target.id === "vc") S.voice = e.target.checked; save(); });
