@@ -20,6 +20,7 @@ const I18N = {
     progress: "Progress", lang: "Language", sound: "Sound", voice: "Read aloud", reset: "Erase all progress", resetSure: "Erase everything? This cannot be undone.",
     close: "Close", privacy: "Privacy: nothing leaves this device. No accounts, no ads, no tracking.",
     // question prompts
+    day1: "day", goalTitle: "Today's goal", goalText: (n, t) => `${n} of ${t} rounds`, goalDone: "Goal complete! +5 bonus stars", cont: "Continue", lvl: "Lv",
     english: "English", world: "World", stage: "Choose your stage", stageHelp: "You can change this later in the Parents corner.",
     stages: ["Little learner · age 4–5 · Foundation", "Age 6–7 · Stage 1–2 · Starters", "Age 7–8 · Stage 3–4 · Movers", "Age 9–10 · Stage 5–6 · Flyers"],
     levelLabels: ["Foundation · Pre-A1", "Stage 1–2 · Starters", "Stage 3–4 · Movers", "Stage 5 · Flyers", "Stage 6 · A2+"],
@@ -49,6 +50,7 @@ const I18N = {
     gate: "වැඩිහිටියන්ට පමණි", gateQ: (a, b) => `${a} × ${b} කීයද?`, wrong: "නැහැ.",
     progress: "ප්‍රගතිය", lang: "භාෂාව", sound: "ශබ්දය", voice: "හඬින් කියවන්න", reset: "සියලු දත්ත මකන්න", resetSure: "සියල්ල මකන්නද? ආපසු ගන්න බැහැ.",
     close: "වසන්න", privacy: "රහස්‍යතාව: කිසිවක් මෙම උපාංගයෙන් පිට නොයයි. ගිණුම්, දැන්වීම් හෝ ලුහුබැඳීම් නැත.",
+    day1: "දින", goalTitle: "අද ඉලක්කය", goalText: (n, t) => `වට ${t} න් ${n}`, goalDone: "ඉලක්කය සම්පූර්ණයි! බෝනස් තරු 5ක්", cont: "ඉදිරියට", lvl: "මට්ටම",
     english: "ඉංග්‍රීසි", world: "ලෝකය", stage: "ඔබේ මට්ටම තෝරන්න", stageHelp: "මෙය පසුව දෙමාපිය කොටසින් වෙනස් කළ හැක.",
     stages: ["කුඩා ඉගෙනුම්කරු · වයස 4–5 · පදනම", "වයස 6–7 · 1–2 ශ්‍රේණිය · Starters", "වයස 7–8 · 3–4 ශ්‍රේණිය · Movers", "වයස 9–10 · 5–6 ශ්‍රේණිය · Flyers"],
     levelLabels: ["පදනම · Pre-A1", "1–2 ශ්‍රේණිය · Starters", "3–4 ශ්‍රේණිය · Movers", "5 ශ්‍රේණිය · Flyers", "6 ශ්‍රේණිය · A2+"],

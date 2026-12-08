@@ -53,3 +53,20 @@ input[type=text]{font:inherit;font-size:1.6rem;padding:12px 18px;border-radius:9
 table{width:100%;border-collapse:collapse;text-align:left}td,th{padding:6px;border-bottom:1px solid #eee}
 @media(min-width:700px){.opts{grid-template-columns:repeat(4,1fr)}.map{grid-template-columns:repeat(3,1fr)}}
 @media(prefers-reduced-motion:reduce){*{animation:none!important;transition:none!important}}
+
+.hero{position:relative;display:flex;align-items:center;justify-content:center;gap:14px;margin:6px 0;min-height:130px}
+.hero .bubble{margin:0;text-align:left;position:relative;flex:0 1 420px}
+.hero .bubble::before{content:"";position:absolute;left:-12px;top:50%;margin-top:-10px;border:10px solid transparent;border-right-color:#fff;border-left:0}
+.cloud{position:absolute;font-size:2.6rem;opacity:.9;animation:drift 18s linear infinite}
+.c1{top:-6px;left:4%}.c2{top:30px;right:6%;animation-duration:26s;font-size:2rem}
+@keyframes drift{50%{transform:translateX(30px)}}
+.goal{background:#fff;border-radius:var(--r);padding:10px 16px;max-width:520px;margin:8px auto;box-shadow:0 4px 0 rgba(0,0,0,.1);text-align:center}
+.goal .bar{margin:6px 0}
+.cta{display:flex;gap:12px;justify-content:center;flex-wrap:wrap;margin:10px 0}
+.pulse{animation:pulse 1.4s ease-in-out infinite}
+@keyframes pulse{50%{transform:scale(1.06)}}
+.map{gap:18px}
+.island{gap:6px;min-height:170px}
+.lvbadge{background:rgba(255,255,255,.25);border-radius:999px;padding:2px 12px;font-size:.95rem;font-weight:700}
+.seg{display:flex;gap:5px}.seg i{width:22px;height:10px;border-radius:6px;background:rgba(255,255,255,.35)}.seg i.on{background:#fff}
+@media(max-width:520px){.hero{flex-direction:column;gap:4px}.hero .bubble::before{display:none}.hero .bubble{text-align:center}.island{min-height:150px;font-size:1.3rem}.island .em{font-size:3rem}}

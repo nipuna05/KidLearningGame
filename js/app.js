@@ -7,7 +7,7 @@ const STICKERS = ["🦄","🐉","🚀","🛸","🦖","🐙","🦋","🐬","🌈"
 const SHOP = [["🎩",15],["👑",30],["🎓",20],["🧢",15],["🕶️",25],["🎀",15],["🪖",35],["🌟",50]];
 const AVATARS = ["🦊","🐼","🐯","🐰","🐸","🦁"];
 const defaults = () => ({ name: "", avatar: "🦊", lang: "en", sound: true, voice: true, stars: 0, hat: "", hats: [], stickers: [], streak: 0, lastDay: "", dailyDay: "",
-  stage: 0, lvl: zero(1), done: zero(0), ok: zero(0), tot: zero(0) });
+  stage: 0, last: "", goalDay: "", goalCount: 0, goalPaid: false, lvl: zero(1), done: zero(0), ok: zero(0), tot: zero(0) });
 let S = Object.assign(defaults(), JSON.parse(localStorage.getItem(KEY) || "{}"));
 ["lvl","done","ok","tot"].forEach(f => { S[f] = Object.assign(zero(f === "lvl" ? 1 : 0), S[f]); });
 const save = () => localStorage.setItem(KEY, JSON.stringify(S));
@@ -45,7 +45,7 @@ function touchDay() {
 function mascot(size) { return `<div class="mascot" style="${size ? `font-size:${size}` : ""}">${S.hat ? `<span class="hat">${S.hat}</span>` : ""}${S.avatar}</div>`; }
 function topbar(back) {
   return `<div class="top">${back ? `<button class="icon-btn" data-act="home" aria-label="${L().home}">🏠</button>` : `<button class="icon-btn" data-act="parents" aria-label="${L().parents}">👪</button>`}
-  <span class="pill">⭐ ${S.stars}</span><span class="pill">🔥 ${S.streak} ${L().streak}</span></div>`;
+  <span class="pill">⭐ ${S.stars}</span><span class="pill">🔥 ${S.streak} ${S.streak === 1 ? L().day1 : L().streak}</span></div>`;
 }
 function rank() { const n = S.stars; return n < 40 ? 0 : n < 150 ? 1 : 2; }
 
@@ -56,12 +56,19 @@ function viewSetup() {
   <p><button class="btn ${S.lang === "en" ? "green" : "ghost"}" data-lang="en">English</button> <button class="btn ${S.lang === "si" ? "green" : "ghost"}" data-lang="si">සිංහල</button></p>
   <button class="btn orange" data-act="start">${L().letsGo} 🚀</button></div>`;
 }
+const GOAL = 3;
+function goalCount() { return S.goalDay === today() ? S.goalCount : 0; }
 function viewHome() {
   touchDay();
-  const claimed = S.dailyDay === today();
-  app.innerHTML = `${topbar(false)}${mascot()}<div class="bubble">${L().hello(S.name || "")} <small>· ${L().levelName[rank()]}</small></div>
-  ${claimed ? "" : `<p style="text-align:center"><button class="btn orange" data-act="daily">🎁 ${L().daily}</button></p>`}
-  <div class="map">${SUBJECTS.map(([k, cls, em]) => `<button class="island ${cls}" data-play="${k}"><span class="em">${em}</span>${L()[k]}<small>${"●".repeat(S.lvl[k])}${"○".repeat(MAXLVL - S.lvl[k])}</small></button>`).join("")}</div>
+  const claimed = S.dailyDay === today(), gc = Math.min(goalCount(), GOAL), last = SUBJECTS.find(x => x[0] === S.last);
+  app.innerHTML = `${topbar(false)}
+  <div class="hero"><span class="cloud c1">☁️</span><span class="cloud c2">☁️</span>${mascot("6rem")}
+    <div class="bubble">${L().hello(S.name || "")}<br><small>${L().levelName[rank()]}</small></div></div>
+  <div class="goal"><b>🎯 ${L().goalTitle}</b><div class="bar"><i style="width:${gc / GOAL * 100}%"></i></div><small>${L().goalText(gc, GOAL)} ${gc >= GOAL ? "✅" : ""}</small></div>
+  <div class="cta">${claimed ? "" : `<button class="btn orange pulse" data-act="daily">🎁 ${L().daily}</button>`}${last ? `<button class="btn green" data-play="${last[0]}">▶ ${L().cont}: ${last[2]} ${L()[last[0]]}</button>` : ""}</div>
+  <div class="map">${SUBJECTS.map(([k, cls, em]) => `<button class="island ${cls}" data-play="${k}"><span class="em">${em}</span>${L()[k]}
+    <span class="lvbadge">${L().lvl} ${S.lvl[k]} · ${L().levelLabels[S.lvl[k] - 1].split("·").pop().trim()}</span>
+    <span class="seg">${[1, 2, 3, 4, 5].map(i => `<i class="${i <= S.lvl[k] ? "on" : ""}"></i>`).join("")}</span></button>`).join("")}</div>
   <p style="text-align:center"><button class="btn ghost" data-act="stickers">🎟️ ${L().stickers} ${S.stickers.length}/${STICKERS.length}</button> <button class="btn ghost" data-act="shop">🛍️ ${L().shop}</button></p>`;
   say(L().hello(S.name || ""));
 }
@@ -91,13 +98,15 @@ function answer(i, btn) {
 function nextAfter(ms) { setTimeout(() => { R.i++; R.wrong = 0; if (R.i >= ROUND) return endRound(); R.q = newQuestion(); viewQuestion(); }, ms); }
 function endRound() {
   const k = R.k, acc = R.ok / ROUND; let up = false;
-  S.done[k]++; S.ok[k] += R.ok; S.tot[k] += ROUND;
+  S.done[k]++; S.ok[k] += R.ok; S.tot[k] += ROUND; S.last = k;
+  if (S.goalDay !== today()) { S.goalDay = today(); S.goalCount = 0; S.goalPaid = false; } S.goalCount++;
+  let goalMsg = ""; if (S.goalCount >= GOAL && !S.goalPaid) { S.goalPaid = true; S.stars += 5; goalMsg = `<div>🎯 ${L().goalDone}</div>`; }
   if (acc >= .8 && S.lvl[k] < MAXLVL) { S.lvl[k]++; up = true; } else if (acc < .4 && S.lvl[k] > 1) S.lvl[k]--;
   let bonus = R.stars; S.stars += bonus;
   const free = STICKERS.filter(s => !S.stickers.includes(s)); let sticker = pick(free.length ? free : STICKERS), dup = !free.length;
   if (dup) { S.stars += 2; } else S.stickers.push(sticker);
   save(); sfx.win(); confetti(60);
-  app.innerHTML = `${topbar(true)}<h1>${L().roundDone}</h1>${mascot("6rem")}<div class="bubble">${L().earned(bonus)}<div class="stars">${"⭐".repeat(Math.min(15, bonus))}</div>${up ? `<div>🆙 ${L().levelUp}</div>` : ""}</div>
+  app.innerHTML = `${topbar(true)}<h1>${L().roundDone}</h1>${mascot("6rem")}<div class="bubble">${L().earned(bonus)}<div class="stars">${"⭐".repeat(Math.min(15, bonus))}</div>${up ? `<div>🆙 ${L().levelUp}</div>` : ""}${goalMsg}</div>
   <div class="qcard"><div>${dup ? L().dupSticker : L().newSticker}</div><div class="qbig">${sticker}</div></div>
   <p style="text-align:center"><button class="btn green" data-play="${k}">${L().again}</button> <button class="btn ghost" data-act="home">${L().home}</button></p>`;
   say(pick(L().great)); R = null;
