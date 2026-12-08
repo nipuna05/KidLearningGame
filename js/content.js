@@ -185,3 +185,50 @@ GEN.logic = (level, L, lang) => {
   }
   return _logic(Math.min(level, 3), L, lang);
 };
+
+// ---------- Endless variety: word problems, new puzzle types, no-repeat memory ----------
+const NAMES = ["Mia","Ravi","Amara","Liam","Aiko","Sofia","Kasun","Nimal","Zara","Omar","Lena","Tariq"];
+const THINGS = ["apples","stickers","marbles","books","oranges","pencils","cards","shells"];
+function wordProblem(level) {
+  const n = pick(NAMES), n2 = pick(NAMES.filter(x => x !== n)), th = pick(THINGS), T = [];
+  if (level <= 3) T.push(() => { const a = rnd(3, 12), b = rnd(2, 8); return [`${n} has ${a} ${th}. ${n2} gives ${n} ${b} more. How many ${th} does ${n} have now?`, a + b, 0, 30]; },
+    () => { const a = rnd(9, 20), b = rnd(2, 8); return [`${n} had ${a} ${th} and gave ${b} to ${n2}. How many are left?`, a - b, 0, 30]; });
+  if (level >= 3) T.push(() => { const a = rnd(2, 6), b = rnd(3, 9); return [`There are ${a} bags with ${b} ${th} in each bag. How many ${th} are there in all?`, a * b, 1, 80]; });
+  if (level >= 4) T.push(() => { const a = rnd(3, 8), b = rnd(3, 9); return [`${a * b} ${th} are shared equally among ${a} friends. How many does each friend get?`, b, 1, 20]; },
+    () => { const a = rnd(4, 9), b = rnd(3, 9); return [`A box holds ${a} ${th}. How many boxes are needed for ${a * b} ${th}?`, b, 1, 20]; },
+    () => { const a = rnd(100, 400), b = rnd(20, 90); return [`A shop has ${a} ${th} and sells ${b}. How many are left?`, a - b, 0, 500]; });
+  if (level >= 5) T.push(() => { const a = rnd(12, 25), b = rnd(4, 9); return [`${n} reads ${a} pages every day. How many pages does ${n} read in ${b} days?`, a * b, 1, 300]; },
+    () => { const w = rnd(5, 12), h = rnd(3, 8); return [`A garden is ${w} m long and ${h} m wide. What is the distance all the way around it (perimeter) in metres?`, 2 * (w + h), 1, 60]; },
+    () => { const k = rnd(2, 9) * 4; return [`A pack has ${k} ${th}. ${n} uses ¾ of them. How many does ${n} use?`, k * 3 / 4, 1, 60]; });
+  const [t, ans, lo, hi] = pick(T)(); return EN(mc(t, "", ans, near(ans, lo, hi, 3).concat([ans + 10, ans + 1]), t));
+}
+function logicExtra(level, L) {
+  const t = rnd(1, 4);
+  if (t === 1) { const a = rnd(2, 9 + level * 3), b = rnd(2, 9), k = rnd(1, level >= 3 ? 4 : 3);
+    const q = k === 1 ? [`I am ${b} more than ${a}.`, a + b] : k === 2 ? [`I am double ${a}.`, a * 2] : k === 3 ? [`I am ${a} less than ${a + b}.`, b] : [`I am half of ${a * 2}.`, a];
+    return EN(mc("Number riddle: what number am I?", q[0], q[1], near(q[1], 0, 80, 3), q[0] + " What number am I?")); }
+  if (t === 2) { const odd = level >= 3 ? rnd(0, 1) : 1, m = level >= 3 ? 5 : 2, base = rnd(1, 9) * m, nums = [0, 1, 2].map(i => base + (i + 1) * m * rnd(1, 3) * 2 / (m === 2 ? 1 : 1));
+    const set = new Set(); while (set.size < 3) set.add(m * rnd(1, 15)); const rest = [...set], odd1 = level >= 3 ? rnd(1, 80) : 2 * rnd(0, 20) + 1; const bad = level >= 3 && odd1 % 5 === 0 ? odd1 + 1 : odd1;
+    return mc(L.qOdd, level >= 3 ? "multiples of 5" : "even numbers", bad, rest, ""); }
+  if (t === 3) { const st = rnd(2, 3 + level), a = rnd(1, 20), i = rnd(1, 3), seq = [0, 1, 2, 3, 4].map(k => a + k * st), ans = seq[i], shown = seq.map((v, k) => k === i ? "❓" : v).join(", ");
+    return mc(L.qNext, shown, ans, near(ans, 0, 200, 3).concat([ans + st, ans - st]).filter(x => x !== ans)); }
+  const e1 = pick(["🍎", "🍪", "🐟"]), e2 = pick(["🍌", "🎈", "⭐"]), x = rnd(2, 4 + level), y = rnd(1, 4 + level);
+  return mc(L.qAdd, `${e1}+${e1} = ${2 * x}  ·  ${e1}+${e2} = ${x + y}  ·  ${e2} = ?`, y, near(y, 0, 20, 3).concat([x, x + y]).filter(v => v !== y));
+}
+const _m = GEN.math, _l = GEN.logic;
+GEN.math = (level, L, lang) => level >= 2 && Math.random() < .3 ? wordProblem(level) : _m(level, L, lang);
+GEN.logic = (level, L, lang) => level >= 1 && Math.random() < .4 ? logicExtra(level, L) : _l(level, L, lang);
+
+// Remember recent questions so a child does not see the same one again until the bank is used up.
+const SEEN = (() => { try { return JSON.parse(localStorage.getItem("pip-seen") || "{}"); } catch (e) { return {}; } })();
+Object.keys(GEN).forEach(k => {
+  const g = GEN[k];
+  GEN[k] = (level, L, lang) => {
+    const seen = SEEN[k] || (SEEN[k] = []); let q, key, tries = 0;
+    do { q = g(level, L, lang); key = [q.text, q.big, q.passage || "", q.options[q.answer]].join("|"); } while (seen.includes(key) && ++tries < 40);
+    if (seen.includes(key)) seen.length = 0;
+    seen.push(key); if (seen.length > 150) seen.shift();
+    try { localStorage.setItem("pip-seen", JSON.stringify(SEEN)); } catch (e) {}
+    return q;
+  };
+});
