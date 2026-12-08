@@ -26,7 +26,7 @@ This is an independent project. It follows commonly taught topics and is **not**
 Privacy: everything stays on the device (localStorage). No accounts, ads or tracking.
 
 ## Known limits
-English-subject content, new science questions and World questions are English only (the Sinhala UI wraps them with Sinhala instructions and the voice switches to English). Sinhala text needs native-speaker review. Content should be checked by a teacher against your syllabus.
+English-subject content is English only. Science and World questions have Sinhala translations (a few fall back to English). **The Sinhala translations were machine-written and need review by a native speaker or teacher before classroom use.** Sinhala text needs native-speaker review. Content should be checked by a teacher against your syllabus.
 
 ## Devices
 Web version first: works in any modern desktop or mobile browser, with touch-friendly controls (large tap targets, no double-tap zoom, finger tracing, light vibration feedback where supported) and layouts for phones, tablets and landscape. It can be added to a phone's home screen as a web app. A packaged mobile app is planned for later.

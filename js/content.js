@@ -73,6 +73,8 @@ const GEN = {
   }
 };
 
+// Sinhala translations keyed by the exact English question text: { "English question": [siQuestion, siCorrect, [siWrong1, siWrong2]] }
+const SI_TR = {};
 const EN = q => { q.lang = "en-US"; return q; };
 const lv = (bank, level) => { const p = bank.filter(x => x[0] === level); return pick(p.length ? p : bank.filter(x => Math.abs(x[0] - level) <= 1)); };
 
@@ -149,7 +151,7 @@ const fv = f => { const [a, b] = f.split("/"); return a / b; };
 const ANA = [["Bird : Nest :: Bee : ?","Hive",["Tree","Cave","Pond"]],["Hand : Glove :: Foot : ?","Sock",["Hat","Ring","Scarf"]],["Cow : Milk :: Hen : ?","Egg",["Wool","Honey","Meat"]],["Day : Night :: Up : ?","Down",["Left","Over","High"]],["Cat : Kitten :: Dog : ?","Puppy",["Cub","Calf","Lamb"]],["Eye : See :: Ear : ?","Hear",["Smell","Taste","Touch"]]];
 function sci(level, lang, L) {
   const si = lang === "si", old = SCI.filter(q => q[0] === level), neu = SCI2.filter(q => q[0] === level);
-  if (neu.length && (level > 3 || !old.length || Math.random() < .5)) { const q = pick(neu); return EN(mc(q[1], q[2], q[3], q[4], q[1])); }
+  if (neu.length && (level > 3 || !old.length || Math.random() < .5)) { const q = pick(neu), tr = si && SI_TR[q[1]]; return tr ? mc(tr[0], q[2], tr[1], tr[2], tr[0]) : EN(mc(q[1], q[2], q[3], q[4], q[1])); }
   const q = pick(old), i = si ? 1 : 0; return mc(q[1 + i], q[3], q[4 + i], q[6 + i], q[1 + i]);
 }
 GEN.math = function (level, L) {
@@ -174,7 +176,7 @@ const _reading = GEN.reading;
 GEN.reading = (level, L, lang) => level >= 4 ? passage(level) : _reading(Math.min(level, 3), L, lang);
 GEN.science = (level, L, lang) => sci(level, lang, L);
 GEN.english = (level, L) => english(level, L);
-GEN.world = (level, L, lang) => { const q = lv(WORLD, level); return EN(mc(q[1], q[2], q[3], q[4], q[1])); };
+GEN.world = (level, L, lang) => { const q = lv(WORLD, level), tr = lang === "si" && SI_TR[q[1]]; return tr ? mc(tr[0], q[2], tr[1], tr[2], tr[0]) : EN(mc(q[1], q[2], q[3], q[4], q[1])); };
 const _logic = GEN.logic;
 GEN.logic = (level, L, lang) => {
   const t = rnd(1, level >= 2 ? 6 : 4);
