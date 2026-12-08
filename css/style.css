@@ -18,7 +18,7 @@ h1,h2{margin:.3em 0;text-align:center}
 .island{border-radius:var(--r);padding:18px 10px;text-align:center;color:#fff;font-weight:800;font-size:1.5rem;box-shadow:0 8px 0 rgba(0,0,0,.2);min-height:150px;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:4px}
 .island:active{transform:translateY(4px)}
 .island .em{font-size:3.6rem}.island small{font-size:1rem;opacity:.95}
-.i-math{background:var(--blue)}.i-read{background:var(--pink)}.i-sci{background:var(--green)}.i-logic{background:var(--purple)}
+.i-math{background:var(--blue)}.i-read{background:var(--pink)}.i-sci{background:var(--green)}.i-logic{background:var(--purple)}.i-eng{background:var(--orange)}.i-world{background:#13a8a8}
 .bar{background:#fff;border-radius:999px;height:20px;overflow:hidden;box-shadow:inset 0 2px 0 rgba(0,0,0,.1)}
 .bar>i{display:block;height:100%;background:linear-gradient(90deg,var(--sun),var(--orange));transition:width .4s}
 .qcard{background:var(--card);border-radius:var(--r);padding:18px;margin:14px 0;text-align:center;box-shadow:0 6px 0 rgba(0,0,0,.12)}
@@ -41,7 +41,7 @@ h1,h2{margin:.3em 0;text-align:center}
 .item button[disabled]{background:#bbb}
 #overlay{position:fixed;inset:0;background:rgba(43,45,66,.6);display:flex;align-items:center;justify-content:center;z-index:50;padding:16px}
 #overlay[hidden]{display:none}
-.modal{background:#fff;border-radius:var(--r);padding:22px;max-width:460px;width:100%;text-align:center;max-height:90vh;overflow:auto}
+.modal{font-size:1rem;background:#fff;border-radius:var(--r);padding:22px;max-width:460px;width:100%;text-align:center;max-height:90vh;overflow:auto}
 .modal .em{font-size:4rem}
 #confetti{position:fixed;inset:0;pointer-events:none;z-index:60;overflow:hidden}
 #confetti span{position:absolute;top:-30px;font-size:1.8rem;animation:fall 2.2s linear forwards}
@@ -51,5 +51,5 @@ input[type=text]{font:inherit;font-size:1.6rem;padding:12px 18px;border-radius:9
 .avatars button{font-size:2.4rem;background:#fff;border-radius:50%;width:70px;height:70px;border:4px solid transparent}
 .avatars button.sel{border-color:var(--orange)}
 table{width:100%;border-collapse:collapse;text-align:left}td,th{padding:6px;border-bottom:1px solid #eee}
-@media(min-width:700px){.opts{grid-template-columns:repeat(4,1fr)}.map{grid-template-columns:repeat(4,1fr)}}
+@media(min-width:700px){.opts{grid-template-columns:repeat(4,1fr)}.map{grid-template-columns:repeat(3,1fr)}}
 @media(prefers-reduced-motion:reduce){*{animation:none!important;transition:none!important}}

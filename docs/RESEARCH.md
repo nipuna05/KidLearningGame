@@ -37,3 +37,8 @@ Method: two web searches plus established child-UX practice. I did not read ever
 - Test with real children aged 4–9 (see the age bands in NN/g: 3–5, 6–8, 9–12), then tune level thresholds.
 - Ideas: more languages (Hindi, Arabic with RTL, Spanish), more mini-games (drag-and-drop, memory match), curriculum alignment, a parent weekly summary, PWA icons/manifest.
 - Compliance: because nothing is collected, COPPA/GDPR-K exposure is minimal, but confirm with a legal review before adding any analytics or accounts.
+
+## Update: curriculum alignment (v2)
+- Added Cambridge Primary-style progression (Foundation, Stage 1–6) and Young Learners English steps (Starters = Pre-A1, Movers = A1, Flyers = A2) as a 5-level ladder across all subjects, plus a stage picker so a child starts at the right level.
+- New islands: **English** (grammar, vocabulary, spelling, synonyms/antonyms, listening, comprehension) for ESL and general-English learners, and **World** (geography, capitals, global awareness) for international-school learners.
+- Question content is written from common primary-curriculum topics, not copied from any exam material. It has not been reviewed by a teacher or checked against an official syllabus: do that before using it for assessment. *(unverified alignment)*

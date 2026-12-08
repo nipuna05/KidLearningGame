@@ -1,12 +1,15 @@
 // Pip's Learning Adventure — all state is stored locally (localStorage). No network, no tracking.
 const KEY = "pip-adventure-v1", ROUND = 5, BREAK_MS = 15 * 60 * 1000;
-const SUBJECTS = [["math","i-math","🔢"],["reading","i-read","📚"],["science","i-sci","🔬"],["logic","i-logic","🧩"]];
+const SUBJECTS = [["math","i-math","🔢"],["reading","i-read","📚"],["english","i-eng","🗣️"],["science","i-sci","🔬"],["world","i-world","🌍"],["logic","i-logic","🧩"]];
+const KEYS = SUBJECTS.map(x => x[0]), MAXLVL = 5;
+const zero = v => Object.fromEntries(KEYS.map(k => [k, v]));
 const STICKERS = ["🦄","🐉","🚀","🛸","🦖","🐙","🦋","🐬","🌈","🏆","🎨","🎸","🧸","🍭","🍕","🍦","🛼","⚡","🔮","👑","🦁","🐼","🐧","🌋"];
 const SHOP = [["🎩",15],["👑",30],["🎓",20],["🧢",15],["🕶️",25],["🎀",15],["🪖",35],["🌟",50]];
 const AVATARS = ["🦊","🐼","🐯","🐰","🐸","🦁"];
 const defaults = () => ({ name: "", avatar: "🦊", lang: "en", sound: true, voice: true, stars: 0, hat: "", hats: [], stickers: [], streak: 0, lastDay: "", dailyDay: "",
-  lvl: { math: 1, reading: 1, science: 1, logic: 1 }, done: { math: 0, reading: 0, science: 0, logic: 0 }, ok: { math: 0, reading: 0, science: 0, logic: 0 }, tot: { math: 0, reading: 0, science: 0, logic: 0 } });
+  stage: 0, lvl: zero(1), done: zero(0), ok: zero(0), tot: zero(0) });
 let S = Object.assign(defaults(), JSON.parse(localStorage.getItem(KEY) || "{}"));
+["lvl","done","ok","tot"].forEach(f => { S[f] = Object.assign(zero(f === "lvl" ? 1 : 0), S[f]); });
 const save = () => localStorage.setItem(KEY, JSON.stringify(S));
 const L = () => I18N[S.lang] || I18N.en;
 const $ = s => document.querySelector(s), app = $("#app"), ov = $("#overlay");
@@ -22,9 +25,9 @@ function tone(freqs, dur = .12, type = "triangle") {
   } catch (e) {}
 }
 const sfx = { good: () => tone([523, 659, 784]), bad: () => tone([330, 262], .18, "sine"), win: () => tone([523, 659, 784, 1047], .15), tap: () => tone([440], .05) };
-function say(text) {
+function say(text, lang) {
   if (!S.voice || !text || !("speechSynthesis" in window)) return;
-  try { speechSynthesis.cancel(); const u = new SpeechSynthesisUtterance(text); u.lang = L()._speech; u.rate = .85; speechSynthesis.speak(u); } catch (e) {}
+  try { speechSynthesis.cancel(); const u = new SpeechSynthesisUtterance(text); u.lang = lang || L()._speech; u.rate = .85; speechSynthesis.speak(u); } catch (e) {}
 }
 function confetti(n = 40) {
   const c = $("#confetti"); const em = ["🎉","⭐","✨","🎈","💖","🌟"];
@@ -48,7 +51,7 @@ function rank() { const n = S.stars; return n < 40 ? 0 : n < 150 ? 1 : 2; }
 
 function viewSetup() {
   app.innerHTML = `<h1>${L().title}</h1>${mascot()}<div style="text-align:center"><h2>${L().whatName}</h2>
-  <input id="nm" type="text" maxlength="14" autocomplete="off"><h2>${L().pickFriend}</h2>
+  <input id="nm" type="text" maxlength="14" autocomplete="off"><h2>${L().stage}</h2><div style="display:grid;gap:8px;max-width:420px;margin:0 auto">${L().stages.map((n, i) => `<button class="btn ${i === S.stage ? "green" : "ghost"}" style="font-size:1.1rem;min-height:52px" data-stage="${i}">${n}</button>`).join("")}</div><small>${L().stageHelp}</small><h2>${L().pickFriend}</h2>
   <div class="avatars">${AVATARS.map(a => `<button data-av="${a}" class="${a === S.avatar ? "sel" : ""}">${a}</button>`).join("")}</div>
   <p><button class="btn ${S.lang === "en" ? "green" : "ghost"}" data-lang="en">English</button> <button class="btn ${S.lang === "si" ? "green" : "ghost"}" data-lang="si">සිංහල</button></p>
   <button class="btn orange" data-act="start">${L().letsGo} 🚀</button></div>`;
@@ -58,7 +61,7 @@ function viewHome() {
   const claimed = S.dailyDay === today();
   app.innerHTML = `${topbar(false)}${mascot()}<div class="bubble">${L().hello(S.name || "")} <small>· ${L().levelName[rank()]}</small></div>
   ${claimed ? "" : `<p style="text-align:center"><button class="btn orange" data-act="daily">🎁 ${L().daily}</button></p>`}
-  <div class="map">${SUBJECTS.map(([k, cls, em]) => `<button class="island ${cls}" data-play="${k}"><span class="em">${em}</span>${L()[k]}<small>${"⭐".repeat(S.lvl[k])}${"☆".repeat(3 - S.lvl[k])}</small></button>`).join("")}</div>
+  <div class="map">${SUBJECTS.map(([k, cls, em]) => `<button class="island ${cls}" data-play="${k}"><span class="em">${em}</span>${L()[k]}<small>${"●".repeat(S.lvl[k])}${"○".repeat(MAXLVL - S.lvl[k])}</small></button>`).join("")}</div>
   <p style="text-align:center"><button class="btn ghost" data-act="stickers">🎟️ ${L().stickers} ${S.stickers.length}/${STICKERS.length}</button> <button class="btn ghost" data-act="shop">🛍️ ${L().shop}</button></p>`;
   say(L().hello(S.name || ""));
 }
@@ -69,9 +72,9 @@ function viewQuestion() {
   app.innerHTML = `${topbar(true)}<div class="bar" style="margin:12px 0"><i style="width:${R.i / ROUND * 100}%"></i></div>
   <div style="text-align:center;font-weight:700">${L().question(R.i + 1, ROUND)} ${R.combo > 1 ? "· " + L().combo(R.combo) : ""}</div>
   ${mascot("3.4rem")}
-  <div class="qcard"><div class="qtext">${q.text}</div>${q.big ? `<div class="qbig">${q.big}</div>` : ""}<button class="icon-btn" data-act="speak" aria-label="read">🔊</button></div>
-  <div class="opts">${q.options.map((o, i) => `<button class="opt" data-opt="${i}">${o}</button>`).join("")}</div><div id="fb" class="bubble" style="visibility:hidden">.</div>`;
-  say(q.say || q.text);
+  <div class="qcard"><div class="qtext">${q.text}</div>${q.passage ? `<p style="font-size:1.25rem;text-align:left;background:#fff8dc;padding:10px;border-radius:14px">${q.passage}</p>` : ""}${q.big ? `<div class="qbig">${q.big}</div>` : ""}<button class="icon-btn" data-act="speak" aria-label="read">🔊</button></div>
+  <div class="opts">${q.options.map((o, i) => `<button class="opt" data-opt="${i}" ${String(o).length > 11 ? `style="font-size:${String(o).length > 20 ? 1.1 : 1.5}rem"` : ""}>${o}</button>`).join("")}</div><div id="fb" class="bubble" style="visibility:hidden">.</div>`;
+  say(q.say || q.text, q.lang);
 }
 function answer(i, btn) {
   const q = R.q, fb = $("#fb"); fb.style.visibility = "visible";
@@ -89,7 +92,7 @@ function nextAfter(ms) { setTimeout(() => { R.i++; R.wrong = 0; if (R.i >= ROUND
 function endRound() {
   const k = R.k, acc = R.ok / ROUND; let up = false;
   S.done[k]++; S.ok[k] += R.ok; S.tot[k] += ROUND;
-  if (acc >= .8 && S.lvl[k] < 3) { S.lvl[k]++; up = true; } else if (acc < .4 && S.lvl[k] > 1) S.lvl[k]--;
+  if (acc >= .8 && S.lvl[k] < MAXLVL) { S.lvl[k]++; up = true; } else if (acc < .4 && S.lvl[k] > 1) S.lvl[k]--;
   let bonus = R.stars; S.stars += bonus;
   const free = STICKERS.filter(s => !S.stickers.includes(s)); let sticker = pick(free.length ? free : STICKERS), dup = !free.length;
   if (dup) { S.stars += 2; } else S.stickers.push(sticker);
@@ -114,11 +117,11 @@ function parents() {
   modal(`<h2>👪 ${L().gate}</h2><p>${L().gateQ(a, b)}</p><input id="gate" type="text" inputmode="numeric"><p><button class="btn" data-act="gateok" data-v="${a * b}">${L().ok}</button> <button class="btn ghost" data-act="close">${L().close}</button></p>`);
 }
 function parentPanel() {
-  const rows = SUBJECTS.map(([k]) => `<tr><td>${L()[k]}</td><td>L${S.lvl[k]}</td><td>${S.tot[k] ? Math.round(S.ok[k] / S.tot[k] * 100) : 0}%</td><td>${S.done[k]}</td></tr>`).join("");
+  const rows = SUBJECTS.map(([k]) => `<tr><td>${L()[k]}</td><td>L${S.lvl[k]} · ${L().levelLabels[S.lvl[k] - 1]}</td><td>${S.tot[k] ? Math.round(S.ok[k] / S.tot[k] * 100) : 0}%</td><td>${S.done[k]}</td></tr>`).join("");
   modal(`<h2>${L().progress}</h2><table><tr><th></th><th>Lvl</th><th>First-try</th><th>Rounds</th></tr>${rows}</table>
   <p>${L().lang}: <button class="btn ${S.lang === "en" ? "green" : "ghost"}" data-lang="en" data-keep="1">EN</button> <button class="btn ${S.lang === "si" ? "green" : "ghost"}" data-lang="si" data-keep="1">සිං</button></p>
   <p><label><input type="checkbox" id="snd" ${S.sound ? "checked" : ""}> ${L().sound}</label> &nbsp; <label><input type="checkbox" id="vc" ${S.voice ? "checked" : ""}> ${L().voice}</label></p>
-  <p><small>${L().privacy}</small></p><p><button class="btn orange" data-act="reset" style="font-size:1rem;min-height:44px">${L().reset}</button> <button class="btn" data-act="close">${L().close}</button></p>`);
+  <p>${L().stage}:<br>${L().stages.map((n, i) => `<button class="btn ${i === S.stage ? "green" : "ghost"}" style="font-size:.95rem;min-height:44px;margin:2px" data-stage="${i}" data-keep="1">${n}</button>`).join("")}</p><p><small>${L().disclaimer}</small></p><p><small>${L().privacy}</small></p><p><button class="btn orange" data-act="reset" style="font-size:1rem;min-height:44px">${L().reset}</button> <button class="btn" data-act="close">${L().close}</button></p>`);
 }
 function render() { if (!S.name) viewSetup(); else viewHome(); }
 
@@ -128,13 +131,14 @@ document.addEventListener("click", e => {
   const d = t.dataset;
   if (d.av) { S.avatar = d.av; save(); const nm = $("#nm").value; viewSetup(); $("#nm").value = nm; }
   else if (d.lang) { S.lang = d.lang; document.documentElement.lang = d.lang; save(); if (d.keep) { parentPanel(); } else { const nm = $("#nm") && $("#nm").value; render(); if (nm) $("#nm").value = nm; } }
+  else if (d.stage !== undefined) { S.stage = +d.stage; KEYS.forEach(k => S.lvl[k] = S.stage + 1); save(); if (d.keep) parentPanel(); else { const nm = $("#nm").value; viewSetup(); $("#nm").value = nm; } }
   else if (d.play) startRound(d.play);
   else if (d.opt !== undefined) answer(+d.opt, t);
   else if (d.buy) { const p = SHOP.find(x => x[0] === d.buy)[1]; if (S.stars >= p) { S.stars -= p; S.hats.push(d.buy); S.hat = d.buy; save(); confetti(20); sfx.win(); viewShop(); } }
   else if (d.wear) { S.hat = d.wear; save(); viewShop(); }
   else if (d.act) ({
     start() { const v = $("#nm").value.trim(); if (!v) { $("#nm").focus(); return; } S.name = v; save(); viewHome(); },
-    home() { R = null; viewHome(); }, speak() { say(R && R.q ? (R.q.say || R.q.text) : ""); }, stickers: viewStickers, shop: viewShop, parents,
+    home() { R = null; viewHome(); }, speak() { say(R && R.q ? (R.q.say || R.q.text) : "", R && R.q && R.q.lang); }, stickers: viewStickers, shop: viewShop, parents,
     daily() { const n = rnd(3, 8); S.stars += n; S.dailyDay = today(); save(); confetti(60); sfx.win(); modal(`<div class="em">🎁</div><h2>${L().dailyGot(n)}</h2><p>${L().dailyDone}</p><button class="btn green" data-act="close">${L().ok}</button>`); },
     close() { closeModal(); if (!R) viewHome(); },
     gateok() { if ($("#gate").value.trim() === d.v) parentPanel(); else { $("#gate").value = ""; $("#gate").placeholder = L().wrong; } },

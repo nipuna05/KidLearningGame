@@ -1,9 +1,29 @@
 # Pip's Learning Adventure
 
-A browser game for children aged 4–9: Maths, Reading, Science and Puzzles, with adaptive difficulty, rewards and a friendly companion. English and Sinhala.
+A browser game for children aged 4–10: Maths, Reading, English, Science, World and Puzzles, with adaptive difficulty, rewards and a friendly companion. UI in English and Sinhala.
 
-**Run:** open `index.html`, or serve the folder (`python -m http.server`) and visit http://localhost:8000. No build step, no dependencies.
+**Play online:** https://nipuna05.github.io/KidLearningGame/
+**Run locally:** open `index.html`, or `python -m http.server` and visit http://localhost:8000. No build step, no dependencies.
 
-**Files:** `js/i18n.js` (text/translations), `js/content.js` (question generators and banks), `js/app.js` (game, rewards, storage), `docs/RESEARCH.md` (research and design rationale).
+## Who it is for
+- **International-school and Cambridge Primary-style students**: 5 levels per subject mapped to Foundation, Stage 1–2, 3–4, 5 and 6 topics (times tables, division, place value, rounding, fractions, perimeter, decimals; science strands; geography and capitals).
+- **English learners (Young Learners style, Pre-A1 to A2) and general English students**: grammar, vocabulary, spelling, synonyms/antonyms, minimal-pair and time listening, short reading passages.
+- **General learners**: the stage picker sets the starting level; the game then adapts per subject (80%+ first-try moves up, under 40% eases off).
 
-Privacy: everything stays on the device (localStorage).
+| Level | Stage | English step |
+|---|---|---|
+| 1 | Foundation (4–5) | Pre-A1 |
+| 2 | Stage 1–2 (6–7) | Starters |
+| 3 | Stage 3–4 (7–8) | Movers |
+| 4 | Stage 5 (9) | Flyers |
+| 5 | Stage 6 (10) | A2+ |
+
+This is an independent project. It follows commonly taught topics and is **not** an official or endorsed Cambridge product.
+
+## Files
+`js/i18n.js` text/translations · `js/content.js` question banks and generators · `js/app.js` game, rewards, storage · `docs/RESEARCH.md` research and design rationale.
+
+Privacy: everything stays on the device (localStorage). No accounts, ads or tracking.
+
+## Known limits
+English-subject content, new science questions and World questions are English only (the Sinhala UI wraps them with Sinhala instructions and the voice switches to English). Sinhala text needs native-speaker review. Content should be checked by a teacher against your syllabus.

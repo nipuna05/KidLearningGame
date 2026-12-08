@@ -20,6 +20,12 @@ const I18N = {
     progress: "Progress", lang: "Language", sound: "Sound", voice: "Read aloud", reset: "Erase all progress", resetSure: "Erase everything? This cannot be undone.",
     close: "Close", privacy: "Privacy: nothing leaves this device. No accounts, no ads, no tracking.",
     // question prompts
+    english: "English", world: "World", stage: "Choose your stage", stageHelp: "You can change this later in the Parents corner.",
+    stages: ["Little learner · age 4–5 · Foundation", "Age 6–7 · Stage 1–2 · Starters", "Age 7–8 · Stage 3–4 · Movers", "Age 9–10 · Stage 5–6 · Flyers"],
+    levelLabels: ["Foundation · Pre-A1", "Stage 1–2 · Starters", "Stage 3–4 · Movers", "Stage 5 · Flyers", "Stage 6 · A2+"],
+    disclaimer: "Levels follow the topics commonly taught in Cambridge Primary-style and international-school programmes and the Young Learners English steps (Pre-A1 to A2). This is an independent game, not an official or endorsed Cambridge product.",
+    qGram: "Choose the best word.", qListen: "Listen. Which one did you hear?", qSpell: "Which spelling is correct?", qSame: w => `Which word means the same as “${w}”?`, qOppW: w => `Which word is the opposite of “${w}”?`,
+    qTime: "What time is it?", qSides: "How many sides?", qRound: "Round to the nearest 10", qHund: "Which digit is in the hundreds place?", qPeri: "What is the perimeter?", qAna: "Complete the pattern",
     qCount: "How many?", qAdd: "What is the answer?", qFirst: "Which letter does this start with?", qPic: "Which word matches the picture?",
     qMissing: "Which letter is missing?", qOpp: "Pick the opposite!", qNext: "What comes next?", qOdd: "Which one does not belong?", qBigger: "Which is bigger?", qMore: "Which group has more?",
     qSci: "Science time!", qCat: "Which one is a"
@@ -43,6 +49,12 @@ const I18N = {
     gate: "වැඩිහිටියන්ට පමණි", gateQ: (a, b) => `${a} × ${b} කීයද?`, wrong: "නැහැ.",
     progress: "ප්‍රගතිය", lang: "භාෂාව", sound: "ශබ්දය", voice: "හඬින් කියවන්න", reset: "සියලු දත්ත මකන්න", resetSure: "සියල්ල මකන්නද? ආපසු ගන්න බැහැ.",
     close: "වසන්න", privacy: "රහස්‍යතාව: කිසිවක් මෙම උපාංගයෙන් පිට නොයයි. ගිණුම්, දැන්වීම් හෝ ලුහුබැඳීම් නැත.",
+    english: "ඉංග්‍රීසි", world: "ලෝකය", stage: "ඔබේ මට්ටම තෝරන්න", stageHelp: "මෙය පසුව දෙමාපිය කොටසින් වෙනස් කළ හැක.",
+    stages: ["කුඩා ඉගෙනුම්කරු · වයස 4–5 · පදනම", "වයස 6–7 · 1–2 ශ්‍රේණිය · Starters", "වයස 7–8 · 3–4 ශ්‍රේණිය · Movers", "වයස 9–10 · 5–6 ශ්‍රේණිය · Flyers"],
+    levelLabels: ["පදනම · Pre-A1", "1–2 ශ්‍රේණිය · Starters", "3–4 ශ්‍රේණිය · Movers", "5 ශ්‍රේණිය · Flyers", "6 ශ්‍රේණිය · A2+"],
+    disclaimer: "මට්ටම් Cambridge Primary ආකාරයේ සහ ජාත්‍යන්තර පාසල් වැඩසටහන් වල සාමාන්‍යයෙන් උගන්වන මාතෘකා සහ Young Learners English පියවර (Pre-A1 සිට A2) අනුගමනය කරයි. මෙය ස්වාධීන ක්‍රීඩාවකි; නිල හෝ අනුමත Cambridge නිෂ්පාදනයක් නොවේ.",
+    qGram: "හොඳම වචනය තෝරන්න.", qListen: "සවන් දෙන්න. ඔබට ඇසුණේ කුමක්ද?", qSpell: "නිවැරදි අක්ෂර වින්‍යාසය කුමක්ද?", qSame: w => `“${w}” හා සමාන අර්ථය ඇති වචනය?`, qOppW: w => `“${w}” ට ප්‍රතිවිරුද්ධ වචනය?`,
+    qTime: "වේලාව කීයද?", qSides: "පැති කීයක්ද?", qRound: "ආසන්නම දහයට වටයන්න", qHund: "සිය ගණන් ස්ථානයේ ඇති ඉලක්කම කුමක්ද?", qPeri: "පරිමිතිය කීයද?", qAna: "රටාව සම්පූර්ණ කරන්න",
     qCount: "කීයද?", qAdd: "පිළිතුර කීයද?", qFirst: "මෙය ආරම්භ වන්නේ කුමන අකුරෙන්ද?", qPic: "පින්තූරයට ගැලපෙන වචනය කුමක්ද?",
     qMissing: "අඩුවෙන ඉංග්‍රීසි අකුර කුමක්ද?", qOpp: "ප්‍රතිවිරුද්ධය තෝරන්න!", qNext: "ඊළඟට එන්නේ කුමක්ද?", qOdd: "කුමක්ද වෙනස්?", qBigger: "විශාල එක කුමක්ද?", qMore: "වැඩිපුර ඇත්තේ කුමන කණ්ඩායමේද?",
     qSci: "විද්‍යා වේලාව!", qCat: "මේවායින් අයත් වන්නේ"
