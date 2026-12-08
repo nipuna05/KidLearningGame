@@ -1,6 +1,6 @@
 // Pip's Learning Adventure — all state is stored locally (localStorage). No network, no tracking.
 const KEY = "pip-adventure-v1", ROUND = 5, BREAK_MS = 15 * 60 * 1000;
-const SUBJECTS = [["math","i-math","🔢"],["reading","i-read","📚"],["english","i-eng","🗣️"],["science","i-sci","🔬"],["world","i-world","🌍"],["logic","i-logic","🧩"]];
+const SUBJECTS = [["math","i-math","🔢"],["reading","i-read","📚"],["english","i-eng","🗣️"],["science","i-sci","🔬"],["world","i-world","🌍"],["logic","i-logic","🧩"],["memory","i-mem","🃏"]];
 const KEYS = SUBJECTS.map(x => x[0]), MAXLVL = 5;
 const zero = v => Object.fromEntries(KEYS.map(k => [k, v]));
 const STICKERS = ["🦄","🐉","🚀","🛸","🦖","🐙","🦋","🐬","🌈","🏆","🎨","🎸","🧸","🍭","🍕","🍦","🛼","⚡","🔮","👑","🦁","🐼","🐧","🌋"];
@@ -66,14 +66,35 @@ function viewHome() {
     <div class="bubble">${L().hello(S.name || "")}<br><small>${L().levelName[rank()]}</small></div></div>
   <div class="goal"><b>🎯 ${L().goalTitle}</b><div class="bar"><i style="width:${gc / GOAL * 100}%"></i></div><small>${L().goalText(gc, GOAL)} ${gc >= GOAL ? "✅" : ""}</small></div>
   <div class="cta">${claimed ? "" : `<button class="btn orange pulse" data-act="daily">🎁 ${L().daily}</button>`}${last ? `<button class="btn green" data-play="${last[0]}">▶ ${L().cont}: ${last[2]} ${L()[last[0]]}</button>` : ""}</div>
-  <div class="map">${SUBJECTS.map(([k, cls, em]) => `<button class="island ${cls}" data-play="${k}"><span class="em">${em}</span>${L()[k]}
+  <div class="map">${SUBJECTS.map(([k, cls, em]) => `<button class="island ${cls}${k === "memory" ? " wide" : ""}" data-play="${k}"><span class="em">${em}</span>${L()[k]}
     <span class="lvbadge">${L().lvl} ${S.lvl[k]} · ${L().levelLabels[S.lvl[k] - 1].split("·").pop().trim()}</span>
     <span class="seg">${[1, 2, 3, 4, 5].map(i => `<i class="${i <= S.lvl[k] ? "on" : ""}"></i>`).join("")}</span></button>`).join("")}</div>
   <p style="text-align:center"><button class="btn ghost" data-act="stickers">🎟️ ${L().stickers} ${S.stickers.length}/${STICKERS.length}</button> <button class="btn ghost" data-act="shop">🛍️ ${L().shop}</button></p>`;
   say(L().hello(S.name || ""));
 }
+function startMemory() {
+  const pairs = memoryPairs(S.lvl.memory, S.lang);
+  R = { k: "memory", pairs: pairs.length, cards: shuffle(pairs.flatMap((p, i) => [{ p: i, f: p[0] }, { p: i, f: p[1] }])), up: [], done: new Set(), moves: 0, lock: false, stars: 0, ok: 0 };
+  app.innerHTML = `${topbar(true)}<h2>🃏 ${L().memory}</h2>${mascot("3.4rem")}<div class="bubble">${L().memHelp} <b>${L().moves}: <span id="mv">0</span></b></div><div id="mgrid" class="mgrid"></div>`;
+  paintMemory(); say(L().memHelp);
+}
+function paintMemory() {
+  $("#mgrid").innerHTML = R.cards.map((c, i) => { const open = R.up.includes(i) || R.done.has(c.p); const f = String(c.f);
+    return `<button class="mcard${open ? " open" : ""}${R.done.has(c.p) ? " ok" : ""}" data-card="${i}" ${f.length > 5 ? `style="font-size:${f.length > 8 ? 1 : 1.3}rem"` : ""}>${open ? f : "❓"}</button>`; }).join("");
+  $("#mv").textContent = R.moves;
+}
+function flipCard(i) {
+  if (!R || R.k !== "memory" || R.lock || R.up.includes(i) || R.done.has(R.cards[i].p)) return;
+  R.up.push(i); paintMemory(); sfx.tap();
+  if (R.up.length < 2) return;
+  R.moves++; const [a, b] = R.up.map(x => R.cards[x]);
+  if (a.p === b.p) { R.done.add(a.p); R.up = []; sfx.good(); paintMemory();
+    if (R.done.size === R.pairs) { const eff = R.pairs / Math.max(R.moves, R.pairs); R.ok = Math.round(eff * ROUND); R.stars = 3 + Math.round(eff * R.pairs * 1.5); setTimeout(endRound, 900); } }
+  else { R.lock = true; sfx.bad(); setTimeout(() => { R.up = []; R.lock = false; paintMemory(); }, 900); }
+}
 function newQuestion() { return GEN[R.k](S.lvl[R.k], L(), S.lang); }
-function startRound(k) { R = { k, i: 0, stars: 0, ok: 0, combo: 0, wrong: 0, q: null }; R.q = newQuestion(); viewQuestion(); }
+function startRound(k) {
+  if (k === "memory") return startMemory(); R = { k, i: 0, stars: 0, ok: 0, combo: 0, wrong: 0, q: null }; R.q = newQuestion(); viewQuestion(); }
 function viewQuestion() {
   const q = R.q;
   app.innerHTML = `${topbar(true)}<div class="bar" style="margin:12px 0"><i style="width:${R.i / ROUND * 100}%"></i></div>
@@ -143,6 +164,7 @@ document.addEventListener("click", e => {
   else if (d.stage !== undefined) { S.stage = +d.stage; KEYS.forEach(k => S.lvl[k] = S.stage + 1); save(); if (d.keep) parentPanel(); else { const nm = $("#nm").value; viewSetup(); $("#nm").value = nm; } }
   else if (d.play) startRound(d.play);
   else if (d.opt !== undefined) answer(+d.opt, t);
+  else if (d.card !== undefined) flipCard(+d.card);
   else if (d.buy) { const p = SHOP.find(x => x[0] === d.buy)[1]; if (S.stars >= p) { S.stars -= p; S.hats.push(d.buy); S.hat = d.buy; save(); confetti(20); sfx.win(); viewShop(); } }
   else if (d.wear) { S.hat = d.wear; save(); viewShop(); }
   else if (d.act) ({

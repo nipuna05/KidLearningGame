@@ -18,7 +18,7 @@ h1,h2{margin:.3em 0;text-align:center}
 .island{border-radius:var(--r);padding:18px 10px;text-align:center;color:#fff;font-weight:800;font-size:1.5rem;box-shadow:0 8px 0 rgba(0,0,0,.2);min-height:150px;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:4px}
 .island:active{transform:translateY(4px)}
 .island .em{font-size:3.6rem}.island small{font-size:1rem;opacity:.95}
-.i-math{background:var(--blue)}.i-read{background:var(--pink)}.i-sci{background:var(--green)}.i-logic{background:var(--purple)}.i-eng{background:var(--orange)}.i-world{background:#13a8a8}
+.i-math{background:var(--blue)}.i-read{background:var(--pink)}.i-sci{background:var(--green)}.i-mem{background:#e4572e}.i-logic{background:var(--purple)}.i-eng{background:var(--orange)}.i-world{background:#13a8a8}
 .bar{background:#fff;border-radius:999px;height:20px;overflow:hidden;box-shadow:inset 0 2px 0 rgba(0,0,0,.1)}
 .bar>i{display:block;height:100%;background:linear-gradient(90deg,var(--sun),var(--orange));transition:width .4s}
 .qcard{background:var(--card);border-radius:var(--r);padding:18px;margin:14px 0;text-align:center;box-shadow:0 6px 0 rgba(0,0,0,.12)}
@@ -70,3 +70,9 @@ table{width:100%;border-collapse:collapse;text-align:left}td,th{padding:6px;bord
 .lvbadge{background:rgba(255,255,255,.25);border-radius:999px;padding:2px 12px;font-size:.95rem;font-weight:700}
 .seg{display:flex;gap:5px}.seg i{width:22px;height:10px;border-radius:6px;background:rgba(255,255,255,.35)}.seg i.on{background:#fff}
 @media(max-width:520px){.hero{flex-direction:column;gap:4px}.hero .bubble::before{display:none}.hero .bubble{text-align:center}.island{min-height:150px;font-size:1.3rem}.island .em{font-size:3rem}}
+
+.island.wide{grid-column:1/-1;min-height:120px;flex-direction:row;gap:18px;flex-wrap:wrap}
+.mgrid{display:grid;grid-template-columns:repeat(4,1fr);gap:10px;margin:12px 0}
+.mcard{min-height:86px;border-radius:18px;background:var(--purple);color:#fff;font-size:2.2rem;font-weight:800;box-shadow:0 5px 0 rgba(0,0,0,.2);padding:4px;word-break:break-word}
+.mcard.open{background:#fff;color:var(--ink);animation:pop .3s}.mcard.ok{background:#b9f6ca}
+@media(min-width:700px){.mgrid{max-width:560px;margin:12px auto}.mcard{min-height:100px}}
