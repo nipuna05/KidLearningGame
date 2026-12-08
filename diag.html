@@ -1,0 +1,23 @@
+<!DOCTYPE html>
+<html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1"><meta name="color-scheme" content="light only">
+<title>Pip diagnostics</title>
+<style>body{font:15px/1.5 system-ui,sans-serif;margin:0;padding:14px;background:#fff;color:#111}h1{font-size:1.2rem;margin:0 0 8px}table{width:100%;border-collapse:collapse}td{padding:5px 4px;border-bottom:1px solid #ddd;vertical-align:top;word-break:break-word}.ok{color:#0a7d2c;font-weight:700}.no{color:#c00;font-weight:700}#probe{background:#fff;color:#000;border:1px solid #999;padding:6px;margin:8px 0}</style></head>
+<body><h1>Pip's Learning Adventure — diagnostics</h1>
+<p>Take a screenshot of this whole page and send it. Then scroll with ONE finger and tell me if it moves.</p>
+<div id="probe">White box with black text (if this looks dark or inverted, the browser is forcing dark mode)</div>
+<table id="t"></table><p style="height:900px;background:linear-gradient(#eef,#fee)">Scroll test area: keep scrolling down with one finger ↓</p><p id="end"><b>You reached the bottom.</b></p>
+<script>
+const rows = [], css = (n, q) => rows.push([n, CSS.supports(q.split("|")[0], q.split("|")[1]) ]);
+const add = (n, v, ok) => rows.push([n, v, ok]);
+add("Build", "diag v7"); add("User agent", navigator.userAgent); add("Screen / window", `${screen.width}×${screen.height} · window ${innerWidth}×${innerHeight} · pixel ratio ${devicePixelRatio}`);
+add("Touch points", navigator.maxTouchPoints); add("Standalone app mode", matchMedia("(display-mode: standalone)").matches ? "yes" : "no");
+add("Service worker", "serviceWorker" in navigator ? "supported" : "NOT supported", "serviceWorker" in navigator);
+add("Prefers dark scheme", matchMedia("(prefers-color-scheme: dark)").matches ? "yes" : "no");
+const p = getComputedStyle(document.getElementById("probe")); add("Probe box colours (should be white / black)", `${p.backgroundColor} / ${p.color}`, p.backgroundColor === "rgb(255, 255, 255)");
+[["clamp()", "width", "clamp(1px,2vw,3px)"], ["max()", "padding", "max(1px,2px)"], ["aspect-ratio", "aspect-ratio", "1"], ["inset", "inset", "0"], ["dvh unit", "height", "100dvh"], ["overflow:clip", "overflow-x", "clip"], ["env() safe area", "padding", "env(safe-area-inset-top)"], ["touch-action:manipulation", "touch-action", "manipulation"], ["color-scheme", "color-scheme", "light"]].forEach(([n, a, b]) => add("CSS " + n, CSS.supports(a, b) ? "yes" : "NO", CSS.supports(a, b)));
+add("Pointer events", "PointerEvent" in window ? "yes" : "NO", "PointerEvent" in window); add("localStorage", (() => { try { localStorage.setItem("x", 1); localStorage.removeItem("x"); return "works"; } catch (e) { return "BLOCKED"; } })());
+add("Speech synthesis", "speechSynthesis" in window ? "yes (" + (speechSynthesis.getVoices().length) + " voices)" : "no");
+add("Vibration", navigator.vibrate ? "yes" : "no");
+document.getElementById("t").innerHTML = rows.map(r => `<tr><td>${r[0]}</td><td class="${r[2] === undefined ? "" : r[2] ? "ok" : "no"}">${String(r[1])}</td></tr>`).join("");
+let maxY = 0; addEventListener("scroll", () => { maxY = Math.max(maxY, scrollY); document.getElementById("end").innerHTML = `<b>Scrolled ${Math.round(maxY)}px so far.</b> One-finger scrolling works if this number grows.`; }, { passive: true });
+</script></body></html>
