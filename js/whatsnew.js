@@ -1,6 +1,7 @@
 // "What's new" page. Add the newest entry at the TOP when you release (b = BUILD number as a number).
 // Shown once to players who already used an older version (not on a first install). Same code runs in the web and the app-store version.
 const WHATSNEW = [
+  { b: 42, en: ["🧭 A tidier grown-ups panel with tabs: Progress, Settings, Sound & Pip, More"], si: ["🧭 ටැබ සහිත වඩා පිළිවෙළ ලොකු අයගේ පැනලය: ප්‍රගතිය, සැකසුම්, ශබ්ද සහ පිප්, තවත්"] },
   { b: 41, en: ["👪 Create a parent account: it keeps the kids together and its PIN opens the grown-ups panel"], si: ["👪 දෙමාපිය ගිණුමක් සාදන්න: ළමයින් එකට තබයි, එහි PIN එකෙන් ලොකු අයගේ පැනලය විවෘත වේ"] },
   { b: 38, en: ["🎈 Play as a guest (progress not saved), and 🔒 an optional 4-digit PIN for each player"], si: ["🎈 අමුත්තෙකු ලෙස සෙල්ලම් කරන්න (ප්‍රගතිය සුරැකෙන්නේ නැත), සහ 🔒 එක් එක් ක්‍රීඩකයාට විකල්ප PIN එකක්"] },
   { b: 37, en: ["🗣️ Choose Pip's voice: female, male or any voice on your device (grown-ups panel)"], si: ["🗣️ පිප්ගේ හඬ තෝරන්න: ගැහැණු, පිරිමි හෝ උපාංගයේ ඇති ඕනෑම හඬක් (ලොකු අයගේ පැනලය)"] },

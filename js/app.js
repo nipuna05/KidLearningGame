@@ -1,5 +1,5 @@
 // Pip's Learning Adventure — all state is stored locally (localStorage). No network, no tracking.
-const BUILD = "41";
+const BUILD = "42";
 const KEY = window.PIP_KEY || "pip-adventure-v1", ROUND = 5, BREAK_MS = 15 * 60 * 1000;
 const SUBJECTS = [["math","i-math","🔢"],["reading","i-read","📚"],["english","i-eng","🗣️"],["science","i-sci","🔬"],["world","i-world","🌍"],["logic","i-logic","🧩"],["memory","i-mem","🃏"],["trace","i-trace","✏️"],["spell","i-spell","🐝"]];
 const KEYS = SUBJECTS.map(x => x[0]).concat("custom"), MAXLVL = 5;
@@ -378,20 +378,23 @@ function socialHTML() {
     ["Telegram", "#229ed9", "✈", `https://t.me/share/url?url=${u}&text=${t}`], ["Email", "#ea4335", "✉", `mailto:?subject=${encodeURIComponent("Pip's Learning Adventure")}&body=${t}%20${u}`]];
   return `<h3>${L().shareApp}</h3><div class="soc">${links.map(([n, c, i, h]) => `<a href="${h}" target="_blank" rel="noopener" style="background:${c}" aria-label="${n}"><b>${i}</b><span>${n}</span></a>`).join("")}<button style="background:#7b61ff" data-act="shareapp" aria-label="${L().shareMore}"><b>📤</b><span>${L().shareMore}</span></button><button style="background:#555" data-act="copylink" aria-label="${L().copyLink}"><b>🔗</b><span>${L().copyLink}</span></button></div><small id="sharemsg"></small>`;
 }
+let ppTab = "p";
 function parentPanel() {
   const rows = SUBJECTS.map(([k]) => `<tr><td>${L()[k]}</td><td title="${L().levelLabels[S.lvl[k] - 1]}">L${S.lvl[k]}</td><td>${S.tot[k] ? Math.round(S.ok[k] / S.tot[k] * 100) : 0}%</td><td>${S.done[k]}</td></tr>`).join("");
   const tog = (id, on, label, note) => `<label class="trow"><span>${label}${note ? `<small>${note}</small>` : ""}</span><input type="checkbox" id="${id}" ${on ? "checked" : ""}></label>`;
-  modal(`<div class="pp"><div class="pphead"><h2>👪 ${L().progress}</h2><button class="icon-btn" data-act="close" aria-label="${L().close}">✕</button></div>
-  <section class="psec">${panelInsights()}<table><tr><th></th><th>Lvl</th><th>1st try</th><th>Rounds</th></tr>${rows}</table>
+  const tabs = [["p", "📊", L().tabProgress], ["s", "⚙️", L().tabSettings], ["a", "🔊", L().tabSound], ["m", "🎁", L().tabMore]];
+  modal(`<div class="pp" data-tab="${ppTab}"><div class="pphead"><h2>👪 ${L().parentArea}</h2><button class="icon-btn" data-act="close" aria-label="${L().close}">✕</button></div>
+  <div class="ptabs">${tabs.map(([k, i, t]) => `<button class="ptab${k === ppTab ? " on" : ""}" data-ptab="${k}"><span>${i}</span>${t}</button>`).join("")}</div>
+  <section class="psec" data-t="p"><h3>📊 ${L().progress}${P.ids.length > 1 || S.name ? ` · ${S.avatar} ${esc(S.name)}` : ""}</h3>${panelInsights()}<table><tr><th></th><th>Lvl</th><th>1st try</th><th>Rounds</th></tr>${rows}</table>
   <button class="btn green" data-act="report" style="font-size:1rem;min-height:48px;width:100%;margin-top:10px">🖨️ ${L().printReport}</button></section>
-  <section class="psec"><h3>${L().lang}</h3><div class="prow"><button class="btn ${S.lang === "en" ? "green" : "ghost"}" data-lang="en" data-keep="1">EN</button><button class="btn ${S.lang === "si" ? "green" : "ghost"}" data-lang="si" data-keep="1">සිං</button></div>
+  <section class="psec" data-t="s"><h3>${L().lang}</h3><div class="prow"><button class="btn ${S.lang === "en" ? "green" : "ghost"}" data-lang="en" data-keep="1">EN</button><button class="btn ${S.lang === "si" ? "green" : "ghost"}" data-lang="si" data-keep="1">සිං</button></div>
   <h3>${L().stage}</h3><div class="prow">${L().stages.map((n, i) => `<button class="btn ${i === S.stage ? "green" : "ghost"}" data-stage="${i}" data-keep="1">${n}</button>`).join("")}</div>
   <small>${[1, 2, 3, 4, 5].map(i => `L${i} = ${L().levelLabels[i - 1]}`).join(" · ")}</small></section>
-  <section class="psec">${tog("snd", S.sound, L().sound)}<div class="trow" style="display:block;cursor:default"><span>${L().soundStyle}</span><div class="prow" style="margin:8px 0 2px">${Object.keys(THEMES).map(k => `<button class="btn ${(S.theme || "classic") === k ? "green" : "ghost"}" data-theme="${k}">${L()["th_" + k]}</button>`).join("")}</div></div>${tog("fun", S.fun !== false, L().funSounds)}${tog("vc", S.voice, L().voice)}${S.voice ? voicePickerHTML() : ""}${window.PIP_CHAT_URL ? tog("chat", S.chat, L().chatOpt, L().chatWarn) : ""}${tog("mic", S.mic, L().micOpt, L().micNote)}</section>
-  ${guest ? "" : `<section class="psec"><button class="btn ghost" data-act="pinset" style="width:100%;font-size:1.05rem;min-height:50px">🔒 ${L().pinTitle}${S.pin ? " ✔" : ""}</button></section>`}
-  <section class="psec"><button class="btn green" data-act="cqpanel" style="width:100%;font-size:1.05rem;min-height:50px">✏️ ${L().cqMine}</button><small style="display:block;margin-top:6px">${L().cqHint}</small></section>
-  <section class="psec">${socialHTML()}</section>
-  <section class="psec small"><small>${L().disclaimer}</small><small>${L().privacy} <a href="privacy.html" target="_blank" rel="noopener">${L().privacyLink}</a></small><small>v${BUILD} · <button class="linkbtn" data-act="whatsnew">${L().whatsNew}</button></small></section>
+  <section class="psec" data-t="a"><h3>🔊 ${L().tabSound}</h3>${tog("snd", S.sound, L().sound)}<div class="trow" style="display:block;cursor:default"><span>${L().soundStyle}</span><div class="prow" style="margin:8px 0 2px">${Object.keys(THEMES).map(k => `<button class="btn ${(S.theme || "classic") === k ? "green" : "ghost"}" data-theme="${k}">${L()["th_" + k]}</button>`).join("")}</div></div>${tog("fun", S.fun !== false, L().funSounds)}${tog("vc", S.voice, L().voice)}${S.voice ? voicePickerHTML() : ""}${window.PIP_CHAT_URL ? tog("chat", S.chat, L().chatOpt, L().chatWarn) : ""}${tog("mic", S.mic, L().micOpt, L().micNote)}</section>
+  ${guest ? "" : `<section class="psec" data-t="s"><button class="btn ghost" data-act="pinset" style="width:100%;font-size:1.05rem;min-height:50px">🔒 ${L().pinTitle}${S.pin ? " ✔" : ""}</button></section>`}
+  <section class="psec" data-t="m"><button class="btn green" data-act="cqpanel" style="width:100%;font-size:1.05rem;min-height:50px">✏️ ${L().cqMine}</button><small style="display:block;margin-top:6px">${L().cqHint}</small></section>
+  <section class="psec" data-t="m">${socialHTML()}</section>
+  <section class="psec small" data-t="m"><small>${L().disclaimer}</small><small>${L().privacy} <a href="privacy.html" target="_blank" rel="noopener">${L().privacyLink}</a></small><small>v${BUILD} · <button class="linkbtn" data-act="whatsnew">${L().whatsNew}</button></small></section>
   <div class="prow pfoot"><button class="btn orange" data-act="reset" style="font-size:1rem;min-height:46px">${L().reset}</button>${P.ids.length > 1 ? `<button class="btn ghost" data-act="rmplayer" style="font-size:1rem;min-height:46px">${L().removePlayer}</button>` : ""}<button class="btn" data-act="close" style="font-size:1rem;min-height:46px">${L().close}</button></div></div>`);
 }
 // ---------- what's new (shown once after an update, never on a first install) ----------
@@ -445,6 +448,7 @@ document.addEventListener("click", e => {
   else if (d.lang) { S.lang = d.lang; document.documentElement.lang = d.lang; save(); if (d.keep) { parentPanel(); } else { keepName(); render(); } }
   else if (d.stage !== undefined) { S.stage = +d.stage; KEYS.forEach(k => S.lvl[k] = S.stage + 1); save(); if (d.keep) parentPanel(); else viewSetup(); }
   else if (d.player) { if (readProfile(d.player).pin && (guest || d.player !== P.cur)) viewLock(d.player); else if (d.player !== P.cur || guest) openProfile(d.player); else closeModal(); }
+  else if (d.ptab) { ppTab = d.ptab; const pp = $(".pp"); if (pp) { pp.dataset.tab = ppTab; pp.querySelectorAll(".ptab").forEach(b => b.classList.toggle("on", b.dataset.ptab === ppTab)); pp.scrollTop = 0; const m = $(".modal"); if (m) m.scrollTop = 0; } }
   else if (d.vg) { S.vgender = d.vg === "auto" ? "" : d.vg; S.vname = ""; save(); parentPanel(); say(L().vSample); }
   else if (d.theme) { S.theme = d.theme; save(); parentPanel(); sfx.good(); }
   else if (d.pipq) pipAsk(d.pipq);

@@ -1,5 +1,5 @@
 // Network-first: always try fresh files, fall back to cache when offline.
-const C = "pip-v41", F = ["./", "index.html", "css/style.css", "js/i18n.js", "js/content.js", "js/app.js", "js/pip.js", "js/spell.js", "js/custom.js", "js/whatsnew.js", "js/config.js", "js/bank-science.js", "js/bank-world.js", "js/bank-english.js", "js/si-science.js", "js/si-world.js", "js/si-extra.js", "privacy.html", "manifest.webmanifest", "icon.svg", "icon-192.png", "icon-512.png"];
+const C = "pip-v42", F = ["./", "index.html", "css/style.css", "js/i18n.js", "js/content.js", "js/app.js", "js/pip.js", "js/spell.js", "js/custom.js", "js/whatsnew.js", "js/config.js", "js/bank-science.js", "js/bank-world.js", "js/bank-english.js", "js/si-science.js", "js/si-world.js", "js/si-extra.js", "privacy.html", "manifest.webmanifest", "icon.svg", "icon-192.png", "icon-512.png"];
 self.addEventListener("install", e => { self.skipWaiting(); e.waitUntil(caches.open(C).then(c => c.addAll(F))); });
 self.addEventListener("activate", e => e.waitUntil(caches.keys().then(ks => Promise.all(ks.filter(k => k !== C).map(k => caches.delete(k)))).then(() => self.clients.claim())));
 self.addEventListener("fetch", e => {

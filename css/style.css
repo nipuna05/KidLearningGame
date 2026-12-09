@@ -251,3 +251,12 @@ p>.btn,.sticky-cta>.btn{margin:6px 5px}
 .cqrow{display:flex;align-items:center;gap:8px;padding:6px 0;border-bottom:1px solid #e3eef6}.cqrow:last-child{border:0}.cqrow span{flex:1;min-width:0;overflow-wrap:anywhere}.cqrow .btn{min-height:40px;padding:4px 10px;font-size:1rem;margin:0}
 
 .guestbar{background:#fff3cd;color:#7a5b00;border-radius:14px;padding:6px 12px;margin:0 0 8px;font-size:.9rem;text-align:center}
+
+.pp .pphead{position:sticky;top:-14px;background:#fff;z-index:3;padding-top:4px}
+.ptabs{display:grid;grid-template-columns:repeat(4,1fr);gap:6px;position:sticky;top:42px;background:#fff;z-index:3;padding:6px 0 8px;border-bottom:2px solid #e3eef6;margin-bottom:6px}
+.ptab{border:0;border-radius:14px;background:#eef6fc;color:#2b3a55;font:inherit;font-weight:700;font-size:.78rem;padding:6px 2px;min-height:52px;display:flex;flex-direction:column;align-items:center;gap:2px;cursor:pointer}
+.ptab span{font-size:1.25rem;line-height:1}
+.ptab.on{background:#ff9f43;color:#fff;box-shadow:0 3px 0 #d9822b}
+.pp[data-tab="p"] section[data-t]:not([data-t="p"]),.pp[data-tab="s"] section[data-t]:not([data-t="s"]),.pp[data-tab="a"] section[data-t]:not([data-t="a"]),.pp[data-tab="m"] section[data-t]:not([data-t="m"]){display:none}
+.psec{box-shadow:0 1px 0 #dbe9f3}
+.psec h3{display:flex;align-items:center;gap:6px}
