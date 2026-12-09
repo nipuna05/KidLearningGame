@@ -171,13 +171,35 @@ function pipSay(rep) {
   say(rep.speak || rep.text, rep.lang || undefined);
   if (rep.act && rep.act.play) setTimeout(() => { closeModal(); startRound(rep.act.play); }, 900);
 }
-function pipHandle(text) { pipLog.push({ who: "me", text }); pipSay(pipReply(pipIntent(text))); }
+const chatOn = () => !!(S.chat && window.PIP_CHAT_URL);
+let pipHist = [], pipBusy = false;
+async function pipAI(text) {
+  if (pipBusy) return; pipBusy = true;
+  pipHist.push({ role: "user", content: text }); pipHist = pipHist.slice(-6);
+  pipLog.push({ who: "pip", text: "…" }); pipPaint();
+  let reply = "";
+  try {
+    const ctl = new AbortController(), tm = setTimeout(() => ctl.abort(), 15000);
+    const r = await fetch(window.PIP_CHAT_URL, { method: "POST", headers: { "Content-Type": "application/json" }, body: JSON.stringify({ messages: pipHist, lang: S.lang }), signal: ctl.signal });
+    clearTimeout(tm); const d = await r.json(); reply = r.ok && d.reply ? String(d.reply) : "";
+  } catch (e) {}
+  pipLog.pop(); pipBusy = false;
+  if (!reply) { pipHist.pop(); return pipSay({ text: L().chatFail }); }
+  pipHist.push({ role: "assistant", content: reply }); pipSay({ text: reply });
+}
+function pipHandle(text) {
+  pipLog.push({ who: "me", text }); const it = pipIntent(text);
+  if (it === "fallback" && chatOn()) { pipPaint(); return pipAI(text); }
+  pipSay(pipReply(it));
+}
+function pipSend() { const i = document.getElementById("pipin"); if (!i) return; const t = i.value.trim(); if (!t) return; i.value = ""; pipHandle(t); }
 function pipAsk(key) { pipSay(pipReply(key)); }
 function pipOpen() {
   const hat = S.hat ? `<span class="hat">${S.hat}</span>` : "";
   const mic = S.mic && (window.SpeechRecognition || window.webkitSpeechRecognition) ? `<button class="chip micbtn" data-act="pipmic" id="micbtn">🎤 ${L().micTip}</button>` : "";
-  pipLog = [{ who: "pip", text: pt(PIP.talk.hello) }];
-  modal(`<div class="pipchat"><div class="mascot" style="font-size:3.4rem">${hat}${S.avatar}</div><div class="piplog" id="piplog" aria-live="polite"></div><div class="pipchips" id="pipchips"></div>${mic}<p><button class="btn ghost" style="font-size:1rem;min-height:46px" data-act="pipclose">${L().close}</button></p></div>`);
+  pipLog = [{ who: "pip", text: pt(PIP.talk.hello) }]; pipHist = []; pipBusy = false;
+  const box = chatOn() ? `<div class="pipin"><input id="pipin" type="text" maxlength="200" autocomplete="off" placeholder="${L().typeHere}"><button class="btn" data-act="pipsend" style="font-size:1rem;min-height:46px;padding:8px 16px">➤</button></div><small>${L().chatNote}</small>` : "";
+  modal(`<div class="pipchat"><div class="mascot" style="font-size:3.4rem">${hat}${S.avatar}</div><div class="piplog" id="piplog" aria-live="polite"></div><div class="pipchips" id="pipchips"></div>${box}${mic}<p><button class="btn ghost" style="font-size:1rem;min-height:46px" data-act="pipclose">${L().close}</button></p></div>`);
   pipPaint(); say(pt(PIP.talk.hello));
 }
 function pipMic() {

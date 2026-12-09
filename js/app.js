@@ -1,5 +1,5 @@
 // Pip's Learning Adventure — all state is stored locally (localStorage). No network, no tracking.
-const BUILD = "16";
+const BUILD = "17";
 const KEY = window.PIP_KEY || "pip-adventure-v1", ROUND = 5, BREAK_MS = 15 * 60 * 1000;
 const SUBJECTS = [["math","i-math","🔢"],["reading","i-read","📚"],["english","i-eng","🗣️"],["science","i-sci","🔬"],["world","i-world","🌍"],["logic","i-logic","🧩"],["memory","i-mem","🃏"],["trace","i-trace","✏️"]];
 const KEYS = SUBJECTS.map(x => x[0]), MAXLVL = 5;
@@ -7,7 +7,7 @@ const zero = v => Object.fromEntries(KEYS.map(k => [k, v]));
 const STICKERS = ["🦄","🐉","🚀","🛸","🦖","🐙","🦋","🐬","🌈","🏆","🎨","🎸","🧸","🍭","🍕","🍦","🛼","⚡","🔮","👑","🦁","🐼","🐧","🌋"];
 const SHOP = [["🎩",15],["👑",30],["🎓",20],["🧢",15],["🕶️",25],["🎀",15],["🪖",35],["🌟",50]];
 const AVATARS = ["🦊","🐼","🐯","🐰","🐸","🦁"];
-const defaults = () => ({ name: "", avatar: "🦊", lang: "en", sound: true, voice: true, mic: false, stars: 0, hat: "", hats: [], stickers: [], streak: 0, lastDay: "", dailyDay: "",
+const defaults = () => ({ name: "", avatar: "🦊", lang: "en", sound: true, voice: true, mic: false, chat: false, stars: 0, hat: "", hats: [], stickers: [], streak: 0, lastDay: "", dailyDay: "",
   stats: {}, stage: 0, last: "", goalDay: "", goalCount: 0, goalPaid: false, lvl: zero(1), done: zero(0), ok: zero(0), tot: zero(0) });
 // several players per device: p1 keeps the original key, others use KEY-pN
 const PKEY = KEY + "-profiles", pkey = id => id === "p1" ? KEY : KEY + "-" + id;
@@ -270,6 +270,7 @@ function parentPanel() {
   modal(`<h2>${L().progress}</h2>${panelInsights()}<table><tr><th></th><th>Lvl</th><th>1st try</th><th>Rounds</th></tr>${rows}</table>
   <p>${L().lang}: <button class="btn ${S.lang === "en" ? "green" : "ghost"}" data-lang="en" data-keep="1">EN</button> <button class="btn ${S.lang === "si" ? "green" : "ghost"}" data-lang="si" data-keep="1">සිං</button></p>
   <p><label><input type="checkbox" id="snd" ${S.sound ? "checked" : ""}> ${L().sound}</label> &nbsp; <label><input type="checkbox" id="vc" ${S.voice ? "checked" : ""}> ${L().voice}</label></p>
+  ${window.PIP_CHAT_URL ? `<p><label><input type="checkbox" id="chat" ${S.chat ? "checked" : ""}> ${L().chatOpt}</label><br><small>${L().chatWarn}</small></p>` : ""}
   <p><label><input type="checkbox" id="mic" ${S.mic ? "checked" : ""}> ${L().micOpt}</label><br><small>${L().micNote}</small></p>
   <p><small>${[1, 2, 3, 4, 5].map(i => `L${i} = ${L().levelLabels[i - 1]}`).join(" · ")}</small></p><p>${L().stage}:<br>${L().stages.map((n, i) => `<button class="btn ${i === S.stage ? "green" : "ghost"}" style="font-size:.95rem;min-height:44px;margin:2px" data-stage="${i}" data-keep="1">${n}</button>`).join("")}</p><p><small>${L().disclaimer}</small></p><p><small>${L().privacy} <a href="privacy.html" target="_blank" rel="noopener">${L().privacyLink}</a></small></p><p><small>v${BUILD}</small></p><p><button class="btn green" data-act="report">🖨️ ${L().printReport}</button></p>
   <p><button class="btn orange" data-act="reset" style="font-size:1rem;min-height:44px">${L().reset}</button> ${P.ids.length > 1 ? `<button class="btn ghost" data-act="rmplayer" style="font-size:1rem;min-height:44px">${L().removePlayer}</button>` : ""} <button class="btn" data-act="close">${L().close}</button></p>`);
@@ -308,14 +309,14 @@ document.addEventListener("click", e => {
     players: viewPlayers,
     addplayer() { let n = 2; while (P.ids.includes("p" + n)) n++; if (P.ids.length >= 6) return; const id = "p" + n; P.ids.push(id); openProfile(id, false, true); },
     rmplayer() { if (P.ids.length > 1 && confirm(L().removeSure)) { const old = P.cur; localStorage.removeItem(pkey(old)); P.ids = P.ids.filter(x => x !== old); openProfile(P.ids[0], true); } },
-    pip: pipOpen, pipmic: pipMic, pipclose() { try { if (pipRec) pipRec.abort(); } catch (e) {} if (window.speechSynthesis) speechSynthesis.cancel(); closeModal(); },
+    pipsend: pipSend, pip: pipOpen, pipmic: pipMic, pipclose() { try { if (pipRec) pipRec.abort(); } catch (e) {} if (window.speechSynthesis) speechSynthesis.cancel(); closeModal(); },
     close() { closeModal(); if (!R) viewHome(); },
     gateok() { if ($("#gate").value.trim() === d.v) parentPanel(); else { $("#gate").value = ""; $("#gate").placeholder = L().wrong; } },
     reset() { if (confirm(L().resetSure)) { const lang = S.lang; S = Object.assign(defaults(), { lang }); localStorage.removeItem(SEEN_KEY); Object.keys(SEEN).forEach(k => SEEN[k].length = 0); save(); closeModal(); setupStep = 1; setupName = ""; render(); } }
   })[d.act]?.();
 });
 document.addEventListener("focusin", e => { if (e.target.matches("input[type=text]")) setTimeout(() => e.target.scrollIntoView({ block: "center", behavior: "smooth" }), 350); });
-document.addEventListener("change", e => { if (e.target.id === "snd") S.sound = e.target.checked; if (e.target.id === "vc") S.voice = e.target.checked; if (e.target.id === "mic") S.mic = e.target.checked; save(); });
+document.addEventListener("change", e => { if (e.target.id === "snd") S.sound = e.target.checked; if (e.target.id === "vc") S.voice = e.target.checked; if (e.target.id === "mic") S.mic = e.target.checked; if (e.target.id === "chat") S.chat = e.target.checked; save(); });
 setInterval(() => { if (!breakShown && Date.now() - playStart > BREAK_MS) { breakShown = true; modal(`<div class="em">🤸</div><h2>${L().breakTitle}</h2><p>${L().breakText}</p><button class="btn green" data-act="close">${L().ok}</button>`); setTimeout(() => { playStart = Date.now(); breakShown = false; }, 1000); } }, 30000);
 if ("serviceWorker" in navigator && location.protocol.startsWith("http")) navigator.serviceWorker.register("sw.js").catch(() => {});
 document.documentElement.lang = S.lang; render();

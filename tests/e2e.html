@@ -6,7 +6,7 @@
 <body><div id="app"></div><div id="overlay" hidden></div><div id="confetti"></div><pre id="report"></pre>
 <script>window.PIP_KEY = "pip-e2e-test"; localStorage.removeItem("pip-e2e-test"); localStorage.removeItem("pip-e2e-test-seen"); window.confirm = () => true;</script>
 <script src="../js/i18n.js"></script><script src="../js/content.js"></script><script src="../js/bank-science.js"></script><script src="../js/bank-world.js"></script><script src="../js/bank-english.js"></script><script src="../js/si-science.js"></script><script src="../js/si-world.js"></script><script src="../js/si-extra.js"></script>
-<script src="../js/pip.js"></script><script src="../js/app.js"></script>
+<script src="../js/config.js"></script><script src="../js/pip.js"></script><script src="../js/app.js"></script>
 <script>
 (async () => {
   const res = [], errs = [];
@@ -96,6 +96,16 @@
     T("every topic has a hint in both languages", ["addition","subtraction","multiplication","division","fractions","time","shapes","grammar","spelling","science","geography"].every(t => PIP.tips[t] && PIP.tips[t][0] && PIP.tips[t][1]));
     S.lang = "si"; save(); click('[data-act="pipclose"]'); click('[data-act="pip"]'); click('[data-pipq="fact"]'); T("Pip speaks Sinhala", /[඀-෿]/.test(document.getElementById("piplog").textContent));
     click('[data-act="pipclose"]'); T("Pip panel closes", ov.hidden); S.lang = "en"; save(); R = null; viewHome();
+    // ---- Pip open chat (mocked)
+    { window.PIP_CHAT_URL = "https://example.test/chat"; S.chat = true; S.lang = "en"; save(); R = null; viewHome(); const of = window.fetch; let sent = null;
+      window.fetch = async (u, o) => { sent = JSON.parse(o.body); return { ok: true, json: async () => ({ reply: "Penguins live in cold places!" }) }; };
+      click('[data-act="pip"]'); T("chat box shown when enabled", !!document.querySelector("#pipin"));
+      document.querySelector("#pipin").value = "why do penguins live in the cold"; click('[data-act="pipsend"]'); await new Promise(r => setTimeout(r, 50));
+      T("open question goes to AI with language", sent && sent.lang === "en" && sent.messages.slice(-1)[0].content.includes("penguins") && document.getElementById("piplog").textContent.includes("Penguins live"));
+      sent = null; document.querySelector("#pipin").value = "tell me a joke"; click('[data-act="pipsend"]'); await new Promise(r => setTimeout(r, 50)); T("known intents stay offline", sent === null);
+      document.querySelector("#pipin").value = "someone hurts me"; click('[data-act="pipsend"]'); await new Promise(r => setTimeout(r, 50)); T("safety words never go online", sent === null && document.getElementById("piplog").textContent.includes("grown-up"));
+      window.fetch = async () => { throw new Error("offline"); }; document.querySelector("#pipin").value = "what is a black hole"; click('[data-act="pipsend"]'); await new Promise(r => setTimeout(r, 50)); T("network failure gives a friendly message", document.getElementById("piplog").textContent.includes("could not think"));
+      window.fetch = of; click('[data-act="pipclose"]'); S.chat = false; save(); click('[data-act="pip"]'); T("chat box hidden when parent switch is off", !document.querySelector("#pipin")); click('[data-act="pipclose"]'); window.PIP_CHAT_URL = ""; }
     // ---- players
     R = null; viewHome(); const sA = S.stars, nmA = S.name; click('[data-act="players"]'); T("players list shows current player", document.querySelectorAll("[data-player]").length === 1);
     click('[data-act="addplayer"]'); T("adding a player opens setup with fresh state", !!document.querySelector("#nm") && S.name === "" && S.stars === 0 && P.ids.length === 2);

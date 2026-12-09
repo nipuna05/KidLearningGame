@@ -50,3 +50,6 @@ The same web game is packaged as an Android app with Capacitor. The `android/` a
 - **Locally:** needs Node, JDK 17+ and the Android SDK: `npm install`, `npm run android:add`, then open `android/` in Android Studio.
 - Inside the app, read-aloud works; the microphone button stays hidden because Android WebView has no speech recognition.
 - **Before the Play Store:** privacy policy is at `privacy.html` (draft, needs review), plus the Play "Designed for Families" declaration, data-safety form, screenshots and a store description.
+
+## Open chat with Pip (build 17, optional)
+Kids can type or say any question to Pip. It uses Claude through a small Cloudflare Worker in `worker/` (the API key never goes in the app). It is **hidden until you deploy the Worker and set `PIP_CHAT_URL` in `js/config.js`**, and then **off by default**: a grown-up must switch it on in the grown-ups panel. Built-in answers (hints, jokes...) and safety words are always handled on the device first. See `worker/README.md` for deployment, safety rules and limits.
