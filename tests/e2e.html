@@ -191,6 +191,21 @@
   } catch (e) { T("test run crashed", false, e.stack || e.message); }
   T("no JavaScript errors during the run", errs.length === 0, errs.join(" | "));
   localStorage.removeItem("pip-e2e-test"); localStorage.removeItem("pip-e2e-test-seen"); localStorage.removeItem("pip-e2e-test-profiles"); localStorage.removeItem("pip-e2e-test-p2"); localStorage.removeItem("pip-e2e-test-build"); localStorage.removeItem("pip-e2e-test-quizzes");
+  // guest + PIN
+  { const starsBefore = S.stars;
+    viewPlayers(); click('[data-act="guest"]'); const before = localStorage.getItem(pkey(P.cur));
+    T("guest mode starts", guest === true && S.name === "Guest");
+    S.stars += 5; save();
+    T("guest progress is not saved", localStorage.getItem(pkey(P.cur)) === before);
+    T("guest banner shown", !!document.querySelector(".guestbar"));
+    viewPlayers(); click('[data-player="' + P.cur + '"]');
+    T("back to saved player", guest === false && S.stars === starsBefore);
+    S.pin = "1234"; save(); viewLock(P.cur);
+    document.querySelector("#pinin").value = "0000"; click('[data-act="pinok"]');
+    T("wrong PIN refused", document.querySelector("#pinmsg").textContent.length > 0 && !!document.querySelector("#pinin"));
+    document.querySelector("#pinin").value = "1234"; click('[data-act="pinok"]');
+    T("right PIN opens home", !document.querySelector("#pinin") && S.pin === "1234");
+    S.pin = ""; save(); }
   const pass = res.filter(r => r.ok).length, rep = document.getElementById("report"); rep.style.display = "block";
   rep.innerHTML = `<b>${pass}/${res.length} passed</b>\n` + res.map(r => `<span class="${r.ok ? "p" : "f"}">${r.ok ? "PASS" : "FAIL"}</span> ${r.n}${r.ok || !r.d ? "" : "  → " + r.d}`).join("\n");
   document.title = (pass === res.length ? "ALL PASS " : "FAILURES ") + pass + "/" + res.length;

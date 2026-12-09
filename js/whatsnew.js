@@ -1,6 +1,7 @@
 // "What's new" page. Add the newest entry at the TOP when you release (b = BUILD number as a number).
 // Shown once to players who already used an older version (not on a first install). Same code runs in the web and the app-store version.
 const WHATSNEW = [
+  { b: 38, en: ["🎈 Play as a guest (progress not saved), and 🔒 an optional 4-digit PIN for each player"], si: ["🎈 අමුත්තෙකු ලෙස සෙල්ලම් කරන්න (ප්‍රගතිය සුරැකෙන්නේ නැත), සහ 🔒 එක් එක් ක්‍රීඩකයාට විකල්ප PIN එකක්"] },
   { b: 37, en: ["🗣️ Choose Pip's voice: female, male or any voice on your device (grown-ups panel)"], si: ["🗣️ පිප්ගේ හඬ තෝරන්න: ගැහැණු, පිරිමි හෝ උපාංගයේ ඇති ඕනෑම හඬක් (ලොකු අයගේ පැනලය)"] },
   { b: 36, en: ["✏️ Grown-ups can now make their own quizzes (grown-ups panel → My quizzes). They show up on the home screen"], si: ["✏️ ලොකු අයට දැන් තමන්ගේම ප්‍රශ්නාවලි සෑදිය හැක (ලොකු අයගේ පැනලය → මගේ ප්‍රශ්නාවලි). ඒවා මුල් තිරයේ පෙනේ"] },
   { b: 27, en: ["🐝 New game: Spelling Bee! Listen to the word, then tap the letters to spell it"], si: ["🐝 නව ක්‍රීඩාව: වචන අකුරු! වචනය අහලා අකුරු ඔබලා හදන්න"] },

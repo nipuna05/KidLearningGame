@@ -1,5 +1,5 @@
 // Pip's Learning Adventure — all state is stored locally (localStorage). No network, no tracking.
-const BUILD = "37";
+const BUILD = "38";
 const KEY = window.PIP_KEY || "pip-adventure-v1", ROUND = 5, BREAK_MS = 15 * 60 * 1000;
 const SUBJECTS = [["math","i-math","🔢"],["reading","i-read","📚"],["english","i-eng","🗣️"],["science","i-sci","🔬"],["world","i-world","🌍"],["logic","i-logic","🧩"],["memory","i-mem","🃏"],["trace","i-trace","✏️"],["spell","i-spell","🐝"]];
 const KEYS = SUBJECTS.map(x => x[0]).concat("custom"), MAXLVL = 5;
@@ -15,7 +15,8 @@ let P = (() => { try { const p = JSON.parse(localStorage.getItem(PKEY)); if (p &
 const saveP = () => localStorage.setItem(PKEY, JSON.stringify(P));
 const readProfile = id => { let o = {}; try { o = JSON.parse(localStorage.getItem(pkey(id)) || "{}"); } catch (e) {} const s = Object.assign(defaults(), o); ["lvl","done","ok","tot"].forEach(f => { s[f] = Object.assign(zero(f === "lvl" ? 1 : 0), s[f]); }); return s; };
 let S = readProfile(P.cur);
-const save = () => localStorage.setItem(pkey(P.cur), JSON.stringify(S));
+let guest = false; // guest = play without saving
+const save = () => { if (!guest) localStorage.setItem(pkey(P.cur), JSON.stringify(S)); };
 const L = () => I18N[S.lang] || I18N.en;
 const $ = s => document.querySelector(s), app = $("#app"), ov = $("#overlay");
 const today = () => new Date().toISOString().slice(0, 10);
@@ -362,6 +363,7 @@ function parentPanel() {
   <h3>${L().stage}</h3><div class="prow">${L().stages.map((n, i) => `<button class="btn ${i === S.stage ? "green" : "ghost"}" data-stage="${i}" data-keep="1">${n}</button>`).join("")}</div>
   <small>${[1, 2, 3, 4, 5].map(i => `L${i} = ${L().levelLabels[i - 1]}`).join(" · ")}</small></section>
   <section class="psec">${tog("snd", S.sound, L().sound)}<div class="trow" style="display:block;cursor:default"><span>${L().soundStyle}</span><div class="prow" style="margin:8px 0 2px">${Object.keys(THEMES).map(k => `<button class="btn ${(S.theme || "classic") === k ? "green" : "ghost"}" data-theme="${k}">${L()["th_" + k]}</button>`).join("")}</div></div>${tog("fun", S.fun !== false, L().funSounds)}${tog("vc", S.voice, L().voice)}${S.voice ? voicePickerHTML() : ""}${window.PIP_CHAT_URL ? tog("chat", S.chat, L().chatOpt, L().chatWarn) : ""}${tog("mic", S.mic, L().micOpt, L().micNote)}</section>
+  ${guest ? "" : `<section class="psec"><button class="btn ghost" data-act="pinset" style="width:100%;font-size:1.05rem;min-height:50px">🔒 ${L().pinTitle}${S.pin ? " ✔" : ""}</button></section>`}
   <section class="psec"><button class="btn green" data-act="cqpanel" style="width:100%;font-size:1.05rem;min-height:50px">✏️ ${L().cqMine}</button><small style="display:block;margin-top:6px">${L().cqHint}</small></section>
   <section class="psec">${socialHTML()}</section>
   <section class="psec small"><small>${L().disclaimer}</small><small>${L().privacy} <a href="privacy.html" target="_blank" rel="noopener">${L().privacyLink}</a></small><small>v${BUILD} · <button class="linkbtn" data-act="whatsnew">${L().whatsNew}</button></small></section>
@@ -381,14 +383,34 @@ function checkWhatsNew() {
   if (items.length) modal(whatsNewHTML(items));
 }
 function openProfile(id, skipSave, fresh) {
-  if (!skipSave) save(); const lang = S.lang; P.cur = id; saveP(); S = fresh ? Object.assign(defaults(), { lang }) : readProfile(id);
+  if (!skipSave) save(); const lang = S.lang; guest = false; P.cur = id; saveP(); S = fresh ? Object.assign(defaults(), { lang }) : readProfile(id);
   document.documentElement.lang = S.lang; R = null; setupStep = 1; setupName = ""; editing = false; closeModal(); render();
 }
-function viewPlayers() {
-  const rows = P.ids.map(id => { const s = id === P.cur ? S : readProfile(id); return `<button class="btn ${id === P.cur ? "green" : "ghost"}" style="width:100%;margin:5px 0;font-size:1.15rem;min-height:56px" data-player="${id}">${s.avatar} ${esc(s.name || "—")} · ⭐ ${s.stars}</button>`; }).join("");
-  modal(`<h2>👥 ${L().players}</h2>${rows}<p><button class="btn orange" data-act="addplayer" style="font-size:1.1rem">➕ ${L().addPlayer}</button> <button class="btn ghost" data-act="editname" style="font-size:1.1rem">✏️ ${L().editName}</button></p><p><button class="btn ghost" data-act="close" style="font-size:1rem;min-height:46px">${L().close}</button></p>`);
+function startGuest() {
+  save(); const lang = S.lang; guest = true; S = Object.assign(defaults(), { lang, name: I18N[lang].guest, avatar: "🎈" });
+  document.documentElement.lang = S.lang; R = null; editing = false; closeModal(); render();
 }
-function render() { if (!S.name || editing) viewSetup(); else viewHome(); }
+let lockId = "";
+function viewLock(id) {
+  lockId = id; const s = id === P.cur ? S : readProfile(id);
+  closeModal(); app.innerHTML = `<h1 style="font-size:1.45rem;margin:.2em 0">${L().title}</h1><div style="text-align:center"><div style="font-size:4rem">${s.avatar}</div><h2>${esc(s.name)}</h2><p>${L().pinEnter}</p>
+  <input id="pinin" type="password" inputmode="numeric" maxlength="4" autocomplete="off" style="max-width:160px;text-align:center;letter-spacing:.4em;font-size:1.6rem"><p id="pinmsg" style="min-height:1.4em;color:#c0392b"></p>
+  <p><button class="btn orange" data-act="pinok" style="font-size:1.2rem">OK ✔</button></p><p><button class="btn ghost" data-act="players" style="font-size:1rem;min-height:46px">👥 ${L().otherPlayer}</button></p></div><small class="build">v${BUILD}</small>`;
+  setTimeout(() => { const e = $("#pinin"); if (e) e.focus(); }, 100);
+}
+function pinOk() {
+  const v = ($("#pinin") || {}).value || "", s = lockId === P.cur ? S : readProfile(lockId);
+  if (v === s.pin) openProfile(lockId, true, false); else { $("#pinmsg").textContent = L().pinWrong; $("#pinin").value = ""; }
+}
+function pinPanel() {
+  modal(`<h2>🔒 ${L().pinTitle}</h2><p>${L().pinSetHint}</p><input id="pinnew" type="password" inputmode="numeric" maxlength="4" autocomplete="off" placeholder="1234" style="max-width:160px;text-align:center;letter-spacing:.4em;font-size:1.6rem">
+  <p><button class="btn green" data-act="pinsave">${L().save} ✔</button> ${S.pin ? `<button class="btn orange" data-act="pinrm">${L().pinRemove}</button> ` : ""}<button class="btn ghost" data-act="parentpanel">${L().cancel}</button></p>`);
+}
+function viewPlayers() {
+  const rows = P.ids.map(id => { const s = id === P.cur ? S : readProfile(id); return `<button class="btn ${id === P.cur && !guest ? "green" : "ghost"}" style="width:100%;margin:5px 0;font-size:1.15rem;min-height:56px" data-player="${id}">${s.avatar} ${esc(s.name || "—")} · ⭐ ${s.stars}${s.pin ? " 🔒" : ""}</button>`; }).join("");
+  modal(`<h2>👥 ${L().players}</h2>${rows}<p><button class="btn orange" data-act="addplayer" style="font-size:1.1rem">➕ ${L().addPlayer}</button> <button class="btn ghost" data-act="editname" style="font-size:1.1rem">✏️ ${L().editName}</button></p><p><button class="btn ghost" data-act="guest" style="font-size:1.1rem">🎈 ${L().playGuest}</button><br><small>${L().guestNote}</small></p><p><button class="btn ghost" data-act="close" style="font-size:1rem;min-height:46px">${L().close}</button></p>`);
+}
+function render() { if (!S.name || editing) viewSetup(); else { viewHome(); if (guest) app.insertAdjacentHTML("afterbegin", `<div class="guestbar">🎈 ${L().guestNote}</div>`); } }
 
 // ---------- events ----------
 document.addEventListener("click", e => {
@@ -397,7 +419,7 @@ document.addEventListener("click", e => {
   if (d.av) { keepName(); S.avatar = d.av; save(); viewSetup(); }
   else if (d.lang) { S.lang = d.lang; document.documentElement.lang = d.lang; save(); if (d.keep) { parentPanel(); } else { keepName(); render(); } }
   else if (d.stage !== undefined) { S.stage = +d.stage; KEYS.forEach(k => S.lvl[k] = S.stage + 1); save(); if (d.keep) parentPanel(); else viewSetup(); }
-  else if (d.player) { if (d.player !== P.cur) openProfile(d.player); else closeModal(); }
+  else if (d.player) { if (readProfile(d.player).pin && (guest || d.player !== P.cur)) viewLock(d.player); else if (d.player !== P.cur || guest) openProfile(d.player); else closeModal(); }
   else if (d.vg) { S.vgender = d.vg === "auto" ? "" : d.vg; S.vname = ""; save(); parentPanel(); say(L().vSample); }
   else if (d.theme) { S.theme = d.theme; save(); parentPanel(); sfx.good(); }
   else if (d.pipq) pipAsk(d.pipq);
@@ -420,6 +442,9 @@ document.addEventListener("click", e => {
     editname() { closeModal(); R = null; editing = true; setupStep = 1; setupName = S.name; viewSetup(); },
     editsave() { keepName(); const v = setupName.trim(); if (!v) { $("#nm").focus(); return; } S.name = v; editing = false; save(); viewHome(); },
     editcancel() { editing = false; viewHome(); },
+    guest: startGuest, pinok: pinOk, pinset: pinPanel, parentpanel: parentPanel,
+    pinsave() { const v = ($("#pinnew") || {}).value || ""; if (!/^\d{4}$/.test(v)) { $("#pinnew").focus(); return; } S.pin = v; save(); parentPanel(); },
+    pinrm() { S.pin = ""; save(); parentPanel(); },
     cqpanel: cqPanel, cqnew() { cqEdit(); }, cqedit() { cqEdit(d.id); }, cqdel() { cqDelete(d.id); }, cqcancel() { QE = null; cqPanel(); },
     cqicon() { cqSync(); QE.icon = d.icon; cqEditor(); }, cqdelq() { cqSync(); QE.qs.splice(+d.i, 1); cqEditor(); }, cqaddq: cqAdd, cqbulkadd: cqBulk, cqsave: cqDone,
     players: viewPlayers, whatsnew() { modal(whatsNewHTML(WHATSNEW.slice(0, 3))); },
@@ -435,4 +460,4 @@ document.addEventListener("focusin", e => { if (e.target.matches("input[type=tex
 document.addEventListener("change", e => { if (e.target.id === "vsel") { S.vname = e.target.value; save(); say(L().vSample); return; } if (e.target.id === "snd") S.sound = e.target.checked; if (e.target.id === "vc") S.voice = e.target.checked; if (e.target.id === "mic") S.mic = e.target.checked; if (e.target.id === "fun") S.fun = e.target.checked; if (e.target.id === "chat") S.chat = e.target.checked; save(); });
 setInterval(() => { if (!breakShown && Date.now() - playStart > BREAK_MS) { breakShown = true; modal(`<div class="em">🤸</div><h2>${L().breakTitle}</h2><p>${L().breakText}</p><button class="btn green" data-act="close">${L().ok}</button>`); setTimeout(() => { playStart = Date.now(); breakShown = false; }, 1000); } }, 30000);
 if ("serviceWorker" in navigator && location.protocol.startsWith("http")) navigator.serviceWorker.register("sw.js").catch(() => {});
-document.documentElement.lang = S.lang; render(); checkWhatsNew();
+document.documentElement.lang = S.lang; if (S.pin && S.name) viewLock(P.cur); else { render(); checkWhatsNew(); }
