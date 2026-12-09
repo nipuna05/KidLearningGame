@@ -1,0 +1,8 @@
+// "What's new" page. Add the newest entry at the TOP when you release (b = BUILD number as a number).
+// Shown once to players who already used an older version (not on a first install). Same code runs in the web and the app-store version.
+const WHATSNEW = [
+  { b: 20, en: ["🎵 New sound styles: Classic, Bubbles, Bells, Game and Birds", "🐱 Animal sounds when you answer an animal question, and a cheer after a great round"], si: ["🎵 නව ශබ්ද විලාස: සාමාන්‍ය, බුබුළු, සීනු, ක්‍රීඩා සහ කුරුල්ලන්", "🐱 සත්ව ප්‍රශ්නයකට පිළිතුරු දුන් විට සත්ව ශබ්ද සහ හොඳ වටයකට පසු ජයගී"] },
+  { b: 19, en: ["👪 A tidier grown-ups panel with a close button at the top"], si: ["👪 වඩා පිළිවෙළ ලොකු අයගේ පැනලය, උඩින් වසන්න බොත්තමක් සමඟ"] },
+  { b: 18, en: ["💬 Pip can now chat about anything. A grown-up switches it on in the grown-ups panel"], si: ["💬 පිප්ට දැන් ඕනෑම දෙයක් ගැන කතා කළ හැක. ලොකු කෙනෙකු ලොකු අයගේ පැනලයේ එය සක්‍රිය කළ යුතුයි"] },
+  { b: 14, en: ["👥 Players: several kids can share one device, each with their own stars and levels", "💡 Ask Pip: hints, fun facts, jokes and stories (tap the 💬 button)"], si: ["👥 ක්‍රීඩකයින්: එකම උපාංගයේ ළමයින් කිහිප දෙනෙකුට තමන්ගේම තරු සහ මට්ටම් සමඟ සෙල්ලම් කළ හැක", "💡 පිප්ගෙන් අහන්න: ඉඟි, විශේෂ කරුණු, විහිළු සහ කතන්දර (💬 බොත්තම ඔබන්න)"] }
+];

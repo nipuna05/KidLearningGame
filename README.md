@@ -56,3 +56,6 @@ Kids can type or say any question to Pip. It uses an AI model through a small Cl
 
 ## Sounds (build 20)
 Grown-ups panel → Sound style: Classic, Bubbles, Bells, Game or Birds (tap / right / wrong / win sounds). "Animal sounds and cheers" plays a short synthesised animal noise after a correct answer about a cat, dog, cow, sheep, duck, bird, frog, lion, elephant, horse, mouse, monkey or pig, and a crowd cheer after a good round. All sounds are generated in the browser (no audio files, no downloads). They are simple synth approximations and have only been tested for errors, not by ear on a phone.
+
+## "What's new" page (build 21)
+After an update, returning players see a one-time "What's new" page (up to the 3 newest entries since the version they last used; nothing on a first install). Grown-ups can reopen it from the panel. **When you release: bump `BUILD` in `js/app.js`, the `?v=` numbers and the cache name in `sw.js`, and add an entry at the top of `js/whatsnew.js`** (English + Sinhala). The same code runs in the web and Android/app-store versions; for the Play Store also write the "what's new" text in the store listing.

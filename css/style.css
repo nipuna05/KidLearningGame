@@ -141,3 +141,4 @@ p>.btn,.sticky-cta>.btn{margin:6px 5px}
 .trow:last-child{border-bottom:0}.trow small{display:block;font-weight:400;color:#555;margin-top:4px;line-height:1.3}
 .trow input{width:26px;height:26px;flex:none}
 .pfoot{justify-content:center;margin-top:12px}
+.linkbtn{background:none;color:#1a6fd6;text-decoration:underline;font:inherit;padding:4px 2px;min-height:32px}
