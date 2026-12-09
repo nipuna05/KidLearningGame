@@ -18,6 +18,8 @@ const I18N = {
     breakTitle: "Time for a stretch!", breakText: "You have played for a while. Stand up, drink some water and rest your eyes. Then come back!", ok: "OK",
     gate: "Grown-ups only", gateQ: (a, b) => `What is ${a} × ${b}?`, wrong: "Not quite.",
     progress: "Progress", lang: "Language", sound: "Sound", voice: "Read aloud", reset: "Erase all progress", resetSure: "Erase everything? This cannot be undone.",
+    askPip: "Ask Pip", chHint: "💡 Hint", chReread: "🔁 Say it again", chExplain: "📖 Explain", chPractice: "🎯 Practise", chFact: "🌟 Fun fact", chJoke: "😄 Joke", chStory: "📕 Story", chStatus: "⭐ My stars", chCheer: "💪 Cheer me up", micTip: "Talk to Pip", listening: "Listening...", notHeard: "I could not hear that. Try again or tap a button!",
+    micOpt: "Let kids talk to Pip (microphone)", micNote: "Off by default. Voice recognition is done by your browser or phone and may send audio to its provider (for example Google). Buttons always work without it.",
     close: "Close", privacy: "Privacy: nothing leaves this device. No accounts, no ads, no tracking.",
     // question prompts
     trace: "Trace", traceHelp: "Trace it with your finger!", skip: "Skip", clear: "Try again",
@@ -57,6 +59,8 @@ const I18N = {
     breakTitle: "ටිකක් විවේක ගමු!", breakText: "ඔබ ටික වේලාවක් සෙල්ලම් කළා. නැගිට, වතුර ටිකක් බොන්න, ඇස් වලට විවේකයක් දෙන්න. ඊට පස්සේ ආයෙත් එන්න!", ok: "හරි",
     gate: "වැඩිහිටියන්ට පමණි", gateQ: (a, b) => `${a} × ${b} කීයද?`, wrong: "නැහැ.",
     progress: "ප්‍රගතිය", lang: "භාෂාව", sound: "ශබ්දය", voice: "හඬින් කියවන්න", reset: "සියලු දත්ත මකන්න", resetSure: "සියල්ල මකන්නද? ආපසු ගන්න බැහැ.",
+    askPip: "පිප්ගෙන් අහන්න", chHint: "💡 ඉඟියක්", chReread: "🔁 නැවත කියන්න", chExplain: "📖 පැහැදිලි කරන්න", chPractice: "🎯 පුහුණුව", chFact: "🌟 විශේෂ කරුණක්", chJoke: "😄 විහිළුවක්", chStory: "📕 කතාවක්", chStatus: "⭐ මගේ තරු", chCheer: "💪 දිරිගන්වන්න", micTip: "පිප් එක්ක කතා කරන්න", listening: "අහගෙන ඉන්නවා...", notHeard: "මට ඇහුණේ නෑ. ආයෙත් උත්සාහ කරන්න හෝ බොත්තමක් ඔබන්න!",
+    micOpt: "ළමයින්ට පිප් සමඟ කතා කිරීමට ඉඩ දෙන්න (මයික්‍රෆෝනය)", micNote: "පෙරනිමියෙන් අක්‍රියයි. හඬ හඳුනාගැනීම කරන්නේ ඔබේ බ්‍රවුසරය හෝ දුරකථනයයි; ශබ්දය එහි සපයන්නාට (උදා. Google) යැවිය හැක. බොත්තම් එය නැතිවත් වැඩ කරයි.",
     close: "වසන්න", privacy: "රහස්‍යතාව: කිසිවක් මෙම උපාංගයෙන් පිට නොයයි. ගිණුම්, දැන්වීම් හෝ ලුහුබැඳීම් නැත.",
     trace: "අඳින්න", traceHelp: "ඇඟිල්ලෙන් හැඩය අඳින්න!", skip: "මග හරින්න", clear: "නැවත උත්සාහ",
     memory: "මතකය", memHelp: "ගැලපෙන යුගල සොයන්න!", moves: "චලන",

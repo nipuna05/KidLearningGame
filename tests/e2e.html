@@ -5,7 +5,8 @@
 <style>#report{position:fixed;inset:0;overflow:auto;background:#111;color:#eee;font:13px/1.4 monospace;padding:10px;z-index:999;display:none}.p{color:#6f6}.f{color:#f66;font-weight:bold}</style></head>
 <body><div id="app"></div><div id="overlay" hidden></div><div id="confetti"></div><pre id="report"></pre>
 <script>window.PIP_KEY = "pip-e2e-test"; localStorage.removeItem("pip-e2e-test"); localStorage.removeItem("pip-e2e-test-seen"); window.confirm = () => true;</script>
-<script src="../js/i18n.js"></script><script src="../js/content.js"></script><script src="../js/bank-science.js"></script><script src="../js/bank-world.js"></script><script src="../js/bank-english.js"></script><script src="../js/si-science.js"></script><script src="../js/si-world.js"></script><script src="../js/app.js"></script>
+<script src="../js/i18n.js"></script><script src="../js/content.js"></script><script src="../js/bank-science.js"></script><script src="../js/bank-world.js"></script><script src="../js/bank-english.js"></script><script src="../js/si-science.js"></script><script src="../js/si-world.js"></script>
+<script src="../js/pip.js"></script><script src="../js/app.js"></script>
 <script>
 (async () => {
   const res = [], errs = [];
@@ -83,6 +84,18 @@
     T("home is Sinhala", app.textContent.includes("ගණිතය") && !app.textContent.includes("Maths")); noOverflow("home (Sinhala)");
     // ---- Sinhala rounds
     for (const k of ["math", "reading", "science", "world"]) await quiz(k, k + "/si");
+    // ---- Ask Pip
+    S.lang = "en"; save(); R = null; viewHome(); click('[data-play="math"]');
+    click('[data-act="pip"]'); T("Pip panel opens with chips", !!document.querySelector(".pipchat") && document.querySelectorAll("[data-pipq]").length >= 6);
+    noOverflow("pip panel"); targets(".chip", "pip chips");
+    click('[data-pipq="hint"]'); T("Pip gives a hint during a question", document.querySelectorAll(".pm.pip").length >= 2);
+    const ans = R.q.options[R.q.answer]; T("hint does not reveal the answer text", !/answer is/i.test(document.getElementById("piplog").textContent));
+    click('[data-pipq="hint"]'); click('[data-pipq="hint"]'); T("hint can remove wrong options but never the correct one", !document.querySelectorAll(".opt")[R.q.answer].classList.contains("bad"));
+    for (const k of ["fact", "joke", "story", "cheer", "status", "practice", "explain", "reread"]) { const n = document.querySelectorAll(".pm.pip").length; click(`[data-pipq="${k}"]`); T("Pip answers: " + k, document.querySelectorAll(".pm.pip").length > n); }
+    T("intents: free text", pipIntent("tell me a joke") === "joke" && pipIntent("I need a hint") === "hint" && pipIntent("play science") === "nav:science" && pipIntent("what is the capital of france") === "fallback" && pipIntent("someone hurts me") === "safety");
+    T("every topic has a hint in both languages", ["addition","subtraction","multiplication","division","fractions","time","shapes","grammar","spelling","science","geography"].every(t => PIP.tips[t] && PIP.tips[t][0] && PIP.tips[t][1]));
+    S.lang = "si"; save(); click('[data-act="pipclose"]'); click('[data-act="pip"]'); click('[data-pipq="fact"]'); T("Pip speaks Sinhala", /[඀-෿]/.test(document.getElementById("piplog").textContent));
+    click('[data-act="pipclose"]'); T("Pip panel closes", ov.hidden); S.lang = "en"; save(); R = null; viewHome();
     // ---- persistence & reset
     const saved = JSON.parse(localStorage.getItem("pip-e2e-test")); T("progress saved to localStorage", saved.name === "Tester" && saved.stars === S.stars);
     click('[data-act="parents"]'); const g = document.querySelector('[data-act="gateok"]'); document.querySelector("#gate").value = g.dataset.v; g.click(); click('[data-act="reset"]');

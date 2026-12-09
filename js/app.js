@@ -1,5 +1,5 @@
 // Pip's Learning Adventure — all state is stored locally (localStorage). No network, no tracking.
-const BUILD = "12";
+const BUILD = "13";
 const KEY = window.PIP_KEY || "pip-adventure-v1", ROUND = 5, BREAK_MS = 15 * 60 * 1000;
 const SUBJECTS = [["math","i-math","🔢"],["reading","i-read","📚"],["english","i-eng","🗣️"],["science","i-sci","🔬"],["world","i-world","🌍"],["logic","i-logic","🧩"],["memory","i-mem","🃏"],["trace","i-trace","✏️"]];
 const KEYS = SUBJECTS.map(x => x[0]), MAXLVL = 5;
@@ -7,7 +7,7 @@ const zero = v => Object.fromEntries(KEYS.map(k => [k, v]));
 const STICKERS = ["🦄","🐉","🚀","🛸","🦖","🐙","🦋","🐬","🌈","🏆","🎨","🎸","🧸","🍭","🍕","🍦","🛼","⚡","🔮","👑","🦁","🐼","🐧","🌋"];
 const SHOP = [["🎩",15],["👑",30],["🎓",20],["🧢",15],["🕶️",25],["🎀",15],["🪖",35],["🌟",50]];
 const AVATARS = ["🦊","🐼","🐯","🐰","🐸","🦁"];
-const defaults = () => ({ name: "", avatar: "🦊", lang: "en", sound: true, voice: true, stars: 0, hat: "", hats: [], stickers: [], streak: 0, lastDay: "", dailyDay: "",
+const defaults = () => ({ name: "", avatar: "🦊", lang: "en", sound: true, voice: true, mic: false, stars: 0, hat: "", hats: [], stickers: [], streak: 0, lastDay: "", dailyDay: "",
   stats: {}, stage: 0, last: "", goalDay: "", goalCount: 0, goalPaid: false, lvl: zero(1), done: zero(0), ok: zero(0), tot: zero(0) });
 let S = Object.assign(defaults(), JSON.parse(localStorage.getItem(KEY) || "{}"));
 ["lvl","done","ok","tot"].forEach(f => { S[f] = Object.assign(zero(f === "lvl" ? 1 : 0), S[f]); });
@@ -47,7 +47,7 @@ function touchDay() {
 function mascot(size) { return `<div class="mascot" style="${size ? `font-size:${size}` : ""}">${S.hat ? `<span class="hat">${S.hat}</span>` : ""}${S.avatar}</div>`; }
 function topbar(back) {
   return `<div class="top">${back ? `<button class="icon-btn" data-act="home" aria-label="${L().home}">🏠</button>` : `<button class="icon-btn" data-act="parents" aria-label="${L().parents}">👪</button>`}
-  <span class="pill">⭐ ${S.stars}</span><span class="pill">🔥 ${S.streak} ${S.streak === 1 ? L().day1 : L().streak}</span></div>`;
+  <span class="pill">⭐ ${S.stars}</span><span class="pill">🔥 ${S.streak} ${S.streak === 1 ? L().day1 : L().streak}</span><button class="icon-btn" data-act="pip" aria-label="${L().askPip}">💬</button></div>`;
 }
 function rank() { const n = S.stars; return n < 40 ? 0 : n < 150 ? 1 : 2; }
 
@@ -266,6 +266,7 @@ function parentPanel() {
   modal(`<h2>${L().progress}</h2>${panelInsights()}<table><tr><th></th><th>Lvl</th><th>1st try</th><th>Rounds</th></tr>${rows}</table>
   <p>${L().lang}: <button class="btn ${S.lang === "en" ? "green" : "ghost"}" data-lang="en" data-keep="1">EN</button> <button class="btn ${S.lang === "si" ? "green" : "ghost"}" data-lang="si" data-keep="1">සිං</button></p>
   <p><label><input type="checkbox" id="snd" ${S.sound ? "checked" : ""}> ${L().sound}</label> &nbsp; <label><input type="checkbox" id="vc" ${S.voice ? "checked" : ""}> ${L().voice}</label></p>
+  <p><label><input type="checkbox" id="mic" ${S.mic ? "checked" : ""}> ${L().micOpt}</label><br><small>${L().micNote}</small></p>
   <p><small>${[1, 2, 3, 4, 5].map(i => `L${i} = ${L().levelLabels[i - 1]}`).join(" · ")}</small></p><p>${L().stage}:<br>${L().stages.map((n, i) => `<button class="btn ${i === S.stage ? "green" : "ghost"}" style="font-size:.95rem;min-height:44px;margin:2px" data-stage="${i}" data-keep="1">${n}</button>`).join("")}</p><p><small>${L().disclaimer}</small></p><p><small>${L().privacy}</small></p><p><small>v${BUILD}</small></p><p><button class="btn green" data-act="report">🖨️ ${L().printReport}</button></p>
   <p><button class="btn orange" data-act="reset" style="font-size:1rem;min-height:44px">${L().reset}</button> <button class="btn" data-act="close">${L().close}</button></p>`);
 }
@@ -278,7 +279,8 @@ document.addEventListener("click", e => {
   if (d.av) { keepName(); S.avatar = d.av; save(); viewSetup(); }
   else if (d.lang) { S.lang = d.lang; document.documentElement.lang = d.lang; save(); if (d.keep) { parentPanel(); } else { keepName(); render(); } }
   else if (d.stage !== undefined) { S.stage = +d.stage; KEYS.forEach(k => S.lvl[k] = S.stage + 1); save(); if (d.keep) parentPanel(); else viewSetup(); }
-  else if (d.focus) { const [k, t] = d.focus.split("|"); startRound(k, t); }
+  else if (d.pipq) pipAsk(d.pipq);
+  else if (d.focus) { closeModal(); const [k, t] = d.focus.split("|"); startRound(k, t); }
   else if (d.play) startRound(d.play);
   else if (d.opt !== undefined) answer(+d.opt, t);
   else if (d.card !== undefined) flipCard(+d.card);
@@ -290,13 +292,14 @@ document.addEventListener("click", e => {
     home() { R = null; viewHome(); }, tclear: traceClear, tskip: nextTrace, speak() { say(R && R.q ? (R.q.say || R.q.text) : "", R && R.q && R.q.lang); }, stickers: viewStickers, shop: viewShop, parents,
     daily() { const n = rnd(3, 8); S.stars += n; S.dailyDay = today(); save(); confetti(60); sfx.win(); modal(`<div class="em">🎁</div><h2>${L().dailyGot(n)}</h2><p>${L().dailyDone}</p><button class="btn green" data-act="close">${L().ok}</button>`); },
     report: showReport, doprint() { window.print(); }, doshare: shareReport, parentsback() { parentPanel(); },
+    pip: pipOpen, pipmic: pipMic, pipclose() { try { if (pipRec) pipRec.abort(); } catch (e) {} if (window.speechSynthesis) speechSynthesis.cancel(); closeModal(); },
     close() { closeModal(); if (!R) viewHome(); },
     gateok() { if ($("#gate").value.trim() === d.v) parentPanel(); else { $("#gate").value = ""; $("#gate").placeholder = L().wrong; } },
     reset() { if (confirm(L().resetSure)) { const lang = S.lang; S = Object.assign(defaults(), { lang }); localStorage.removeItem(SEEN_KEY); Object.keys(SEEN).forEach(k => SEEN[k].length = 0); save(); closeModal(); setupStep = 1; setupName = ""; render(); } }
   })[d.act]?.();
 });
 document.addEventListener("focusin", e => { if (e.target.matches("input[type=text]")) setTimeout(() => e.target.scrollIntoView({ block: "center", behavior: "smooth" }), 350); });
-document.addEventListener("change", e => { if (e.target.id === "snd") S.sound = e.target.checked; if (e.target.id === "vc") S.voice = e.target.checked; save(); });
+document.addEventListener("change", e => { if (e.target.id === "snd") S.sound = e.target.checked; if (e.target.id === "vc") S.voice = e.target.checked; if (e.target.id === "mic") S.mic = e.target.checked; save(); });
 setInterval(() => { if (!breakShown && Date.now() - playStart > BREAK_MS) { breakShown = true; modal(`<div class="em">🤸</div><h2>${L().breakTitle}</h2><p>${L().breakText}</p><button class="btn green" data-act="close">${L().ok}</button>`); setTimeout(() => { playStart = Date.now(); breakShown = false; }, 1000); } }, 30000);
 if ("serviceWorker" in navigator && location.protocol.startsWith("http")) navigator.serviceWorker.register("sw.js").catch(() => {});
 document.documentElement.lang = S.lang; render();

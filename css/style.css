@@ -120,3 +120,11 @@ p>.btn,.sticky-cta>.btn{margin:6px 5px}
   #printview{display:block!important;padding:0}#printview .rep{font:13px/1.45 system-ui,Arial,sans-serif;color:#000}
   #printview .rep h1{font-size:20px}#printview .rep td,#printview .rep th{font-size:12px}@page{margin:16mm}
 }
+
+.pipchat{text-align:center}.piplog{max-height:34vh;overflow:auto;text-align:left;margin:8px 0;-webkit-overflow-scrolling:touch}
+.pm{padding:10px 14px;border-radius:16px;margin:6px 0;font-size:1.05rem;line-height:1.35;max-width:92%}
+.pm.pip{background:#fff3c4}.pm.me{background:#d9f0ff;margin-left:auto;text-align:right}
+.pipchips{display:flex;flex-wrap:wrap;gap:8px;justify-content:center;margin:8px 0}
+.chip{background:#fff;border:2px solid #ffb703;border-radius:999px;padding:10px 14px;font-size:1rem;font-weight:700;min-height:44px}
+.micbtn{background:#ffe0e0;border-color:#e63946;width:100%}
+.top{gap:8px}.top .icon-btn{width:48px;height:48px;font-size:1.4rem;flex:none}
