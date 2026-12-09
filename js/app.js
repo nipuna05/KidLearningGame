@@ -1,5 +1,5 @@
 // Pip's Learning Adventure — all state is stored locally (localStorage). No network, no tracking.
-const BUILD = "32";
+const BUILD = "33";
 const KEY = window.PIP_KEY || "pip-adventure-v1", ROUND = 5, BREAK_MS = 15 * 60 * 1000;
 const SUBJECTS = [["math","i-math","🔢"],["reading","i-read","📚"],["english","i-eng","🗣️"],["science","i-sci","🔬"],["world","i-world","🌍"],["logic","i-logic","🧩"],["memory","i-mem","🃏"],["trace","i-trace","✏️"],["spell","i-spell","🐝"]];
 const KEYS = SUBJECTS.map(x => x[0]), MAXLVL = 5;
@@ -125,8 +125,8 @@ function viewHome() {
   app.innerHTML = `${topbar(false)}
   <div class="homehead"><div class="hero"><span class="cloud c1">☁️</span><span class="cloud c2">☁️</span>${mascot("6rem")}
     <div class="bubble">${L().hello(S.name || "")}<br><small>${L().levelName[rank()]}</small></div></div>
-  <div class="hside"><div class="goal"><b>🎯 ${L().goalTitle}</b><div class="gstars" aria-hidden="true">${Array.from({ length: GOAL }, (_, i) => `<span class="${i < gc ? "on" : ""}">⭐</span>`).join("")}</div><small>${L().goalText(gc, GOAL)} ${gc >= GOAL ? "🎉" : ""}</small></div>
-  <div class="cta">${claimed ? "" : `<button class="btn orange pulse" data-act="daily">🎁 ${L().daily}</button>`}${last ? `<button class="btn green" data-play="${last[0]}">▶ ${L().cont}: ${last[2]} ${L()[last[0]]}</button>` : ""}${weak ? `<button class="btn" data-focus="${weak.k}|${weak.t}">🎯 ${L().practice}: ${topicLabel(weak.t)}</button>` : ""}</div></div></div>
+  <div class="hside"><div class="hrow"><div class="goal"><b class="gtitle">🎯 ${L().goalTitle}</b><div class="gstars" aria-hidden="true">${Array.from({ length: GOAL }, (_, i) => `<span class="${i < gc ? "on" : ""}">⭐</span>`).join("")}</div><small>${L().goalText(gc, GOAL)} ${gc >= GOAL ? "🎉" : ""}</small></div>${claimed ? "" : `<button class="giftbtn" data-act="daily" aria-label="${L().daily}"><span class="gem">🎁</span><span>${L().daily}</span></button>`}</div>
+  <div class="cta">${last ? `<button class="btn green" data-play="${last[0]}">▶ ${L().cont}: ${last[2]} ${L()[last[0]]}</button>` : ""}${weak ? `<button class="btn" data-focus="${weak.k}|${weak.t}">🎯 ${L().practice}: ${topicLabel(weak.t)}</button>` : ""}</div></div></div>
   <div class="homebody"><div class="map">${SUBJECTS.map(([k, cls, em]) => `<button class="island ${cls}" data-play="${k}"><span class="em">${em}</span>${L()[k]}
     <span class="lvbadge">${L().lvl} ${S.lvl[k]} · ${L().levelLabels[S.lvl[k] - 1].split("·").pop().trim()}</span>
     <span class="seg">${[1, 2, 3, 4, 5].map(i => `<i class="${i <= S.lvl[k] ? "on" : ""}"></i>`).join("")}</span></button>`).join("")}</div>
