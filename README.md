@@ -39,3 +39,6 @@ Open `tests/e2e.html` in a browser (from the repo folder, or serve it with `pyth
 
 ## Ask Pip (build 13)
 A 💬 button in the top bar opens an **offline** helper: tap-to-ask chips (hint, say it again, explain, practise, fun fact, joke, story, my stars, cheer me up) plus optional voice. Hints never reveal the answer; a second/third hint removes wrong options. Practise starts a round on the weakest topic. All replies are written in the app (English + Sinhala) — no AI service, nothing leaves the device. Voice is **off by default** (parent switch in the grown-ups panel) because browser speech recognition may send audio to its provider. Words about being hurt/scared get a "tell a trusted grown-up" reply. Open-ended chat about anything is deliberately not offered: it needs a server-hosted AI with child-safety filters and parent consent (a later phase).
+
+## Players (build 14)
+Up to 6 kids can share one device. Home → 👥 Players switches or adds a player; each has their own name, stars, level, stickers and report. A grown-up can remove a player in the grown-ups panel. Everything stays in this browser's local storage.

@@ -96,13 +96,23 @@
     T("every topic has a hint in both languages", ["addition","subtraction","multiplication","division","fractions","time","shapes","grammar","spelling","science","geography"].every(t => PIP.tips[t] && PIP.tips[t][0] && PIP.tips[t][1]));
     S.lang = "si"; save(); click('[data-act="pipclose"]'); click('[data-act="pip"]'); click('[data-pipq="fact"]'); T("Pip speaks Sinhala", /[඀-෿]/.test(document.getElementById("piplog").textContent));
     click('[data-act="pipclose"]'); T("Pip panel closes", ov.hidden); S.lang = "en"; save(); R = null; viewHome();
+    // ---- players
+    R = null; viewHome(); const sA = S.stars, nmA = S.name; click('[data-act="players"]'); T("players list shows current player", document.querySelectorAll("[data-player]").length === 1);
+    click('[data-act="addplayer"]'); T("adding a player opens setup with fresh state", !!document.querySelector("#nm") && S.name === "" && S.stars === 0 && P.ids.length === 2);
+    document.querySelector("#nm").value = "Second"; click('[data-act="next"]'); click('[data-act="start"]'); T("second player starts home", app.textContent.includes("Second"));
+    S.stars = 7; save(); click('[data-act="players"]'); T("two players listed", document.querySelectorAll("[data-player]").length === 2);
+    document.querySelector('[data-player="p1"]').click(); T("switching restores first player's progress", S.name === nmA && S.stars === sA, S.name + " " + S.stars);
+    click('[data-act="players"]'); document.querySelector('[data-player="p2"]').click(); T("second player's progress kept", S.name === "Second" && S.stars === 7);
+    noOverflow("players");
+    { const oc = window.confirm; window.confirm = () => true; click('[data-act="parents"]'); const g2 = document.querySelector('[data-act="gateok"]'); document.querySelector("#gate").value = g2.dataset.v; g2.click(); click('[data-act="rmplayer"]'); window.confirm = oc; }
+    T("removing a player returns to the first", P.ids.length === 1 && S.name === nmA);
     // ---- persistence & reset
     const saved = JSON.parse(localStorage.getItem("pip-e2e-test")); T("progress saved to localStorage", saved.name === "Tester" && saved.stars === S.stars);
     click('[data-act="parents"]'); const g = document.querySelector('[data-act="gateok"]'); document.querySelector("#gate").value = g.dataset.v; g.click(); click('[data-act="reset"]');
     T("reset erases progress and returns to setup", S.name === "" && S.stars === 0 && !!document.querySelector("#nm"));
   } catch (e) { T("test run crashed", false, e.stack || e.message); }
   T("no JavaScript errors during the run", errs.length === 0, errs.join(" | "));
-  localStorage.removeItem("pip-e2e-test"); localStorage.removeItem("pip-e2e-test-seen");
+  localStorage.removeItem("pip-e2e-test"); localStorage.removeItem("pip-e2e-test-seen"); localStorage.removeItem("pip-e2e-test-profiles"); localStorage.removeItem("pip-e2e-test-p2");
   const pass = res.filter(r => r.ok).length, rep = document.getElementById("report"); rep.style.display = "block";
   rep.innerHTML = `<b>${pass}/${res.length} passed</b>\n` + res.map(r => `<span class="${r.ok ? "p" : "f"}">${r.ok ? "PASS" : "FAIL"}</span> ${r.n}${r.ok || !r.d ? "" : "  → " + r.d}`).join("\n");
   document.title = (pass === res.length ? "ALL PASS " : "FAILURES ") + pass + "/" + res.length;
