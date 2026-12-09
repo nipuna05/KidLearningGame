@@ -123,6 +123,17 @@
       document.querySelector("#nm").value = "Renamed"; document.querySelector('[data-av="🐼"]').click(); T("avatar keeps edit mode and name", document.querySelector("#nm").value === "Renamed" && !!document.querySelector('[data-act="editsave"]'));
       click('[data-act="editsave"]'); T("save returns home with new name and friend, progress kept", app.textContent.includes("Renamed") && S.avatar === "🐼" && S.stars === st && S.lvl.math === lv && !editing);
       click('[data-act="players"]'); click('[data-act="editname"]'); document.querySelector("#nm").value = "Nope"; click('[data-act="editcancel"]'); T("cancel keeps the old name", S.name === "Renamed" && !editing); S.name = old; S.avatar = "🦊"; save(); viewHome(); }
+    // ---- Pip voice: one answer for the whole sentence
+    { let rec = null; window.SpeechRecognition = class { start() { rec = this; } stop() { this.onend && this.onend(); } abort() {} };
+      S.mic = true; S.lang = "en"; save(); R = null; viewHome(); click('[data-act="pip"]'); T("mic button shown when parent enabled it", !!document.querySelector("#micbtn"));
+      const me0 = document.querySelectorAll(".pm.me").length; let n = 0; const orig = pipHandle; window.pipHandleCalls = 0;
+      click('[data-act="pipmic"]'); const mk = (txt, fin) => { const r = [{ 0: { transcript: txt }, isFinal: fin, length: 1 }]; r.item = i => r[i]; return r; };
+      rec.onresult({ results: [{ 0: { transcript: "tell me" }, isFinal: false }] }); T("live words shown while talking, no answer yet", document.getElementById("piplog").textContent.includes("tell me") && !document.getElementById("piplog").textContent.includes("Why did") );
+      rec.onresult({ results: [{ 0: { transcript: "tell me" }, isFinal: true }, { 0: { transcript: "tell me a" }, isFinal: true }, { 0: { transcript: "tell me a joke" }, isFinal: true }] });
+      const pipsBefore = document.querySelectorAll(".pm.pip").length; rec.stop(); await new Promise(r => setTimeout(r, 30));
+      const mine = [...document.querySelectorAll(".pm.me")].map(e => e.textContent).filter(t => !t.startsWith("🎙️")); T("whole sentence captured once, not in pieces", mine.length === 1 && mine[0] === "tell me a joke", JSON.stringify(mine));
+      T("exactly one answer", document.querySelectorAll(".pm.pip").length === pipsBefore + 1);
+      click('[data-act="pipclose"]'); S.mic = false; save(); delete window.SpeechRecognition; }
     // ---- Ask Pip
     S.lang = "en"; save(); R = null; viewHome(); click('[data-play="math"]');
     click('[data-act="pip"]'); T("Pip panel opens with chips", !!document.querySelector(".pipchat") && document.querySelectorAll("[data-pipq]").length >= 6);

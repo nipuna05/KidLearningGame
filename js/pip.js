@@ -164,6 +164,7 @@ function pipChips() {
 function pipPaint() {
   const lg = document.getElementById("piplog"); if (!lg) return;
   lg.innerHTML = pipLog.map(m => `<div class="pm ${m.who}">${esc(m.text)}${m.btn ? `<br><button class="btn" style="font-size:1rem;min-height:44px;padding:8px 14px;margin-top:6px" data-focus="${esc(m.btn.focus)}">${esc(m.btn.label)}</button>` : ""}</div>`).join("");
+  if (pipLiveText) lg.innerHTML += `<div class="pm me live">${esc(pipLiveText)}</div>`;
   lg.scrollTop = lg.scrollHeight;
   const ch = document.getElementById("pipchips"); if (ch) ch.innerHTML = pipChips().map(([k, label]) => `<button class="chip" data-pipq="${k}">${label}</button>`).join("");
 }
@@ -204,13 +205,23 @@ function pipOpen() {
   modal(`<div class="pipchat"><div class="piphead"><div class="pipav">${hat}${S.avatar}</div><b>Pip</b><span style="flex:1"></span>${mic}<button class="icon-btn" data-act="pipclose" aria-label="${L().close}">✕</button></div><div class="piplog" id="piplog" aria-live="polite"></div><div class="pipchips" id="pipchips"></div>${box}</div>`);
   pipPaint(); say(pt(PIP.talk.hello));
 }
+// Voice: listen until she stops talking, show the words live, then answer ONCE with the whole sentence.
+let pipLiveText = "";
+const pipLive = t => { pipLiveText = t; pipPaint(); };
+const pipMerge = (a, b) => !a ? b : b.startsWith(a) ? b : a.endsWith(b) ? a : a + " " + b; // some phones repeat/cumulate results
 function pipMic() {
   const SR = window.SpeechRecognition || window.webkitSpeechRecognition, b = document.getElementById("micbtn"); if (!SR) return;
-  try { if (pipRec) pipRec.abort(); } catch (e) {}
-  const r = pipRec = new SR(); r.lang = S.lang === "si" ? "si-LK" : "en-US"; r.interimResults = false; r.maxAlternatives = 1;
-  if (b) b.textContent = "🎙️";
-  r.onresult = e => { const t = e.results[0][0].transcript; if (t) pipHandle(t); };
-  r.onerror = () => { pipLog.push({ who: "pip", text: L().notHeard }); pipPaint(); };
-  r.onend = () => { const b2 = document.getElementById("micbtn"); if (b2) b2.textContent = "🎤"; };
-  try { r.start(); } catch (e) {}
+  if (pipRec && pipRec.__on) { try { pipRec.stop(); } catch (e) {} return; } // tap again = "I'm done"
+  try { if (window.speechSynthesis) speechSynthesis.cancel(); } catch (e) {} // do not hear Pip's own voice
+  const r = pipRec = new SR(); r.__on = true; r.lang = S.lang === "si" ? "si-LK" : "en-US"; r.continuous = true; r.interimResults = true; r.maxAlternatives = 1;
+  let fin = "", live = "", timer = null, answered = false;
+  const quiet = ms => { clearTimeout(timer); timer = setTimeout(() => { try { r.stop(); } catch (e) {} }, ms); };
+  const done = () => { if (answered) return; answered = true; r.__on = false; clearTimeout(timer); const t = (pipMerge(fin, live) || "").trim(); pipLive(""); const b2 = document.getElementById("micbtn"); if (b2) b2.textContent = "🎤";
+    if (t) pipHandle(t); else { pipLog.push({ who: "pip", text: L().notHeard }); pipPaint(); } };
+  if (b) b.textContent = "🎙️"; pipLive("🎙️ " + L().listening); quiet(7000);
+  r.onresult = e => { let f = "", i = ""; for (let k = 0; k < e.results.length; k++) { const t = e.results[k][0].transcript; if (e.results[k].isFinal) f = pipMerge(f, t.trim()); else i += t; }
+    fin = f; live = i.trim(); pipLive("🎙️ " + (pipMerge(fin, live) || L().listening)); quiet(1800); };
+  r.onerror = () => { done(); };
+  r.onend = done;
+  try { r.start(); } catch (e) { done(); }
 }
