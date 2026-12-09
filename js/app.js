@@ -1,5 +1,5 @@
 // Pip's Learning Adventure — all state is stored locally (localStorage). No network, no tracking.
-const BUILD = "39";
+const BUILD = "40";
 const KEY = window.PIP_KEY || "pip-adventure-v1", ROUND = 5, BREAK_MS = 15 * 60 * 1000;
 const SUBJECTS = [["math","i-math","🔢"],["reading","i-read","📚"],["english","i-eng","🗣️"],["science","i-sci","🔬"],["world","i-world","🌍"],["logic","i-logic","🧩"],["memory","i-mem","🃏"],["trace","i-trace","✏️"],["spell","i-spell","🐝"]];
 const KEYS = SUBJECTS.map(x => x[0]).concat("custom"), MAXLVL = 5;
@@ -123,15 +123,15 @@ function topbar(back) {
 }
 function rank() { const n = S.stars; return n < 40 ? 0 : n < 150 ? 1 : 2; }
 
-let setupStep = 1, setupName = "", editing = false;
+let setupStep = 1, setupName = "", editing = false, adding = false;
+const hasNamed = () => P.ids.some(id => (id === P.cur ? S : readProfile(id)).name);
 function keepName() { const e = $("#nm"); if (e) setupName = e.value; }
 function viewSetup() {
   if (setupStep === 1) app.innerHTML = `<h1 style="font-size:1.45rem;margin:.2em 0">${L().title}</h1>${mascot("3.4rem")}<div style="text-align:center">
   <p><button class="btn ${S.lang === "en" ? "green" : "ghost"}" style="font-size:1rem;min-height:44px;padding:8px 18px" data-lang="en">English</button> <button class="btn ${S.lang === "si" ? "green" : "ghost"}" style="font-size:1rem;min-height:44px;padding:8px 18px" data-lang="si">සිංහල</button></p>
   <h2>${L().whatName}</h2><input id="nm" type="text" maxlength="14" autocomplete="off"><h2>${L().pickFriend}</h2>
   <div class="avatars">${AVATARS.map(a => `<button data-av="${a}" class="${a === S.avatar ? "sel" : ""}">${a}</button>`).join("")}</div>
-  <div class="sticky-cta">${editing ? `<button class="btn ghost" data-act="editcancel">${L().cancel}</button> <button class="btn orange" data-act="editsave">${L().save} ✔</button>` : `<button class="btn orange" data-act="next">${L().next} ➜</button>`}</div>
-  ${editing ? "" : `<p class="loginrow"><button class="btn ghost" data-act="guest" style="font-size:1rem;min-height:46px">🎈 ${L().playGuest}</button>${P.ids.some(id => (id === P.cur ? S : readProfile(id)).name) ? ` <button class="btn ghost" data-act="players" style="font-size:1rem;min-height:46px">🔑 ${L().haveProfile}</button>` : ""}</p>`}</div><small class="build">v${BUILD}</small>`;
+  <div class="sticky-cta">${editing ? `<button class="btn ghost" data-act="editcancel">${L().cancel}</button> <button class="btn orange" data-act="editsave">${L().save} ✔</button>` : adding ? `<button class="btn orange" data-act="next">${L().next} ➜</button>` : (hasNamed() ? `<button class="btn orange" data-act="players">🔑 ${L().logIn}</button> <button class="btn ghost" data-act="guest" style="font-size:1rem;min-height:46px">🎈 ${L().playGuest}</button>` : `<button class="btn orange" data-act="guest">🎈 ${L().playGuest}</button> <button class="btn ghost" data-act="next" style="font-size:1rem;min-height:46px">💾 ${L().saveProgress}</button>`)}</div></div><small class="build">v${BUILD}</small>`;
   else app.innerHTML = `<h1 style="font-size:1.45rem;margin:.2em 0">${L().title}</h1>${mascot("3.4rem")}<div style="text-align:center"><h2>${L().stage}</h2>
   <div style="display:grid;gap:10px;max-width:420px;margin:0 auto">${L().stages.map((n, i) => `<button class="btn ${i === S.stage ? "green" : "ghost"}" style="font-size:1.05rem;min-height:54px;padding:8px 16px" data-stage="${i}">${n}</button>`).join("")}</div>
   <small>${L().stageHelp}</small><div class="sticky-cta"><button class="btn ghost" data-act="back" aria-label="back">⬅</button> <button class="btn orange" data-act="start">${L().letsGo} 🚀</button></div></div><small class="build">v${BUILD}</small>`;
@@ -384,11 +384,11 @@ function checkWhatsNew() {
   if (items.length) modal(whatsNewHTML(items));
 }
 function openProfile(id, skipSave, fresh) {
-  if (!skipSave) save(); const lang = S.lang; guest = false; P.cur = id; saveP(); S = fresh ? Object.assign(defaults(), { lang }) : readProfile(id);
+  if (!skipSave) save(); const lang = S.lang; guest = false; adding = !!fresh; P.cur = id; saveP(); S = fresh ? Object.assign(defaults(), { lang }) : readProfile(id);
   document.documentElement.lang = S.lang; R = null; setupStep = 1; setupName = ""; editing = false; closeModal(); render();
 }
 function startGuest() {
-  save(); const lang = S.lang; guest = true; S = Object.assign(defaults(), { lang, name: I18N[lang].guest, avatar: "🎈" });
+  const ne = $("#nm"), nm = ne ? ne.value.trim() : "", av = S.avatar; save(); const lang = S.lang; guest = true; S = Object.assign(defaults(), { lang, name: nm || I18N[lang].guest, avatar: nm ? av : "🎈" }); setupName = "";
   document.documentElement.lang = S.lang; R = null; editing = false; closeModal(); render();
 }
 let lockId = "";
