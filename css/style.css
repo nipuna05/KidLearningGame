@@ -162,3 +162,10 @@ p>.btn,.sticky-cta>.btn{margin:6px 5px}
 .top .icon-btn:first-child{background:#e3efff}
 .top .icon-btn:last-child{background:#ffe3f1}
 @media(max-width:380px){.top{padding:5px 8px;gap:4px}.top .pill{padding:5px 10px;font-size:1rem}.top .icon-btn{width:44px;height:44px}}
+/* kid-friendly colour: each answer gets its own pastel + border; card matches the top bar */
+.qcard{border:3px solid #ffd166;box-shadow:0 6px 0 rgba(255,159,28,.3)}
+.opts .opt:not(.good):not(.bad):nth-child(4n+1){background:#e8f1ff;border-color:#9ec5ff}
+.opts .opt:not(.good):not(.bad):nth-child(4n+2){background:#ffeaf1;border-color:#ffa9c4}
+.opts .opt:not(.good):not(.bad):nth-child(4n+3){background:#fff4d6;border-color:#ffd166}
+.opts .opt:not(.good):not(.bad):nth-child(4n+4){background:#e6f9ea;border-color:#8fdca2}
+.bar{border:2px solid #ffe08a}
