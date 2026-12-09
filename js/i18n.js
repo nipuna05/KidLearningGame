@@ -26,6 +26,7 @@ const I18N = {
     micOpt: "Let kids talk to Pip (microphone)", micNote: "Off by default. Voice recognition is done by your browser or phone and may send audio to its provider (for example Google). Buttons always work without it.",
     close: "Close", privacy: "Privacy: progress stays on this device. No accounts, no ads, no tracking. Only if a grown-up switches on online chat or the microphone do Pip questions leave the device.",
     // question prompts
+    spell: "Spelling Bee", spellHelp: "Tap the letters to spell the word!", undo: "Undo",
     trace: "Trace", traceHelp: "Trace it with your finger!", skip: "Skip", clear: "Try again",
     memory: "Memory", memHelp: "Find the matching pairs!", moves: "Moves",
     weak: "Needs practice", strong: "Strengths", practice: "Practice", noStats: "Play a few rounds to see strengths and weak areas.", asked: "asked", firstTry: "right first try", pipPick: "Pip's practice pick",
@@ -70,6 +71,7 @@ const I18N = {
     askPip: "පිප්ගෙන් අහන්න", chHint: "💡 ඉඟියක්", chReread: "🔁 නැවත කියන්න", chExplain: "📖 පැහැදිලි කරන්න", chPractice: "🎯 පුහුණුව", chFact: "🌟 විශේෂ කරුණක්", chJoke: "😄 විහිළුවක්", chStory: "📕 කතාවක්", chStatus: "⭐ මගේ තරු", chCheer: "💪 දිරිගන්වන්න", micTip: "පිප් එක්ක කතා කරන්න", listening: "අහගෙන ඉන්නවා...", notHeard: "මට ඇහුණේ නෑ. ආයෙත් උත්සාහ කරන්න හෝ බොත්තමක් ඔබන්න!",
     micOpt: "ළමයින්ට පිප් සමඟ කතා කිරීමට ඉඩ දෙන්න (මයික්‍රෆෝනය)", micNote: "පෙරනිමියෙන් අක්‍රියයි. හඬ හඳුනාගැනීම කරන්නේ ඔබේ බ්‍රවුසරය හෝ දුරකථනයයි; ශබ්දය එහි සපයන්නාට (උදා. Google) යැවිය හැක. බොත්තම් එය නැතිවත් වැඩ කරයි.",
     close: "වසන්න", privacy: "රහස්‍යතාව: ප්‍රගතිය මෙම උපාංගයේම පවතී. ගිණුම්, දැන්වීම් හෝ ලුහුබැඳීම් නැත. ලොකු කෙනෙකු අන්තර්ජාල චැට් හෝ මයික්‍රෆෝනය සක්‍රිය කළොත් පමණක් පිප්ගෙන් අහන ප්‍රශ්න උපාංගයෙන් පිටතට යයි.",
+    spell: "වචන අකුරු", spellHelp: "වචනය හදන්න අකුරු ඔබන්න!", undo: "පසුපසට",
     trace: "අඳින්න", traceHelp: "ඇඟිල්ලෙන් හැඩය අඳින්න!", skip: "මග හරින්න", clear: "නැවත උත්සාහ",
     memory: "මතකය", memHelp: "ගැලපෙන යුගල සොයන්න!", moves: "චලන",
     weak: "පුහුණුව අවශ්‍යයි", strong: "ශක්තිමත් අංශ", practice: "පුහුණුව", noStats: "ශක්තිමත් සහ දුර්වල අංශ බැලීමට වටයක් දෙකක් සෙල්ලම් කරන්න.", asked: "ප්‍රශ්න", firstTry: "පළමු උත්සාහයෙන් නිවැරදියි", pipPick: "පිප්ගේ පුහුණු තේරීම",

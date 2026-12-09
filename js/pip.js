@@ -32,6 +32,7 @@ PIP.tips = {
   analogies: ["Find how the first two words are connected. Use the same link for the second pair.", "පළමු වචන දෙක සම්බන්ධ වෙන හැටි සොයන්න. දෙවැනි යුගලටත් ඒ සම්බන්ධයම යොදන්න."],
   riddles: ["Work backwards. Undo what the riddle says.", "පස්සට වැඩ කරන්න. ප්‍රහේලිකාව කියන දේ අහෝසි කරන්න."],
   balance: ["Start with the easiest clue, the one with only one picture.", "පහසුම ඉඟියෙන් පටන් ගන්න, පින්තූරයක් විතරක් තියෙන එකෙන්."],
+  spell: ["Look at the glowing letter, it is the next one! Say the word slowly, one sound at a time.", "දිලිසෙන අකුර බලන්න, ඒක ඊළඟ අකුරයි! වචනය හිමින්, එක ශබ්දයක් බැගින් කියන්න."],
   memory: ["Look at each card carefully and try to remember where the pictures are.", "කාඩ්පත් හොඳින් බලලා පින්තූර තිබුණු තැන් මතක තියාගන්න."],
   trace: ["Start at the top and go slowly. Keep your finger on the shape.", "උඩින් පටන් අරන් හිමින් යන්න. ඇඟිල්ල හැඩය උඩ තබාගන්න."],
   _default: ["Take your time. Read it again and think about it step by step.", "ඉක්මන් වෙන්න එපා. ආයෙත් කියවලා පියවරෙන් පියවර හිතන්න."]
@@ -105,7 +106,7 @@ const pipIdx = {};
 function pipNext(name, arr) { pipIdx[name] = pipIdx[name] === undefined ? rnd(0, arr.length - 1) : (pipIdx[name] + 1) % arr.length; return arr[pipIdx[name]]; }
 let pipLog = [], pipRec = null;
 const SAFE = /\b(hurt(s|ing)? me|hit(s|ting)? me|bully|bullied|scared|afraid|unsafe|alone|abuse|touch(es|ed)? me|kill|suicid\w*|run away|hate myself|hungry|crying)\b|බය|රිදවනවා|රිදෙනවා|තනියම|හිරිහැර|මරන්න|අඬනවා|බඩගිනි/i;
-const SUBJ_WORDS = { math: /math|number|ගණිත/, reading: /read|කියවී/, english: /english|ඉංග්‍රීසි/, science: /science|විද්‍යා/, world: /world|geograph|ලෝක/, logic: /puzz|logic|ප්‍රහේලි/, memory: /memory|මතක/, trace: /trace|draw|අඳින/ };
+const SUBJ_WORDS = { spell: /spell|bee|අකුරු/, math: /math|number|ගණිත/, reading: /read|කියවී/, english: /english|ඉංග්‍රීසි/, science: /science|විද්‍යා/, world: /world|geograph|ලෝක/, logic: /puzz|logic|ප්‍රහේලි/, memory: /memory|මතක/, trace: /trace|draw|අඳින/ };
 function pipIntent(raw) {
   const t = String(raw).toLowerCase().trim(); if (!t) return "fallback";
   if (SAFE.test(t)) return "safety";
@@ -124,8 +125,9 @@ function pipIntent(raw) {
   if (/\bbye\b|see you|ගිහින් එන්නම්/.test(t)) return "bye";
   return "fallback";
 }
-function pipInQuiz() { return !!(R && R.q && R.k !== "memory" && R.k !== "trace"); }
+function pipInQuiz() { return !!(R && R.q && R.k !== "memory" && R.k !== "trace" && R.k !== "spell"); }
 function pipHint() {
+  if (R && R.k === "spell") { const e = spellHint(); return { text: e || pt(PIP.tips.spell) }; }
   if (R && (R.k === "memory" || R.k === "trace")) return { text: pt(PIP.tips[R.k]) };
   if (!pipInQuiz()) return { text: pt(PIP.talk.needQ) };
   const q = R.q; q.hintN = (q.hintN || 0) + 1;
@@ -147,7 +149,7 @@ function pipReply(intent) {
     case "story": return { text: pt(pipNext("story", PIP.stories)) };
     case "cheer": return { text: pt(pipNext("cheer", PIP.cheers)) };
     case "practice": { const w = weakest()[0]; if (w) return { text: `${topicLabel(w.t)} 🎯 — ${S.lang === "si" ? "අපි එකට පුහුණු වෙමු!" : "let's practise it together!"}`, btn: { focus: w.k + "|" + w.t, label: `🎯 ${L_.practice}: ${topicLabel(w.t)}` } }; return { text: pt(PIP.talk.pickIsland) }; }
-    case "status": { const rounds = ["math", "reading", "english", "science", "world", "logic", "memory", "trace"].reduce((n, k) => n + S.done[k], 0);
+    case "status": { const rounds = ["math", "reading", "english", "science", "world", "logic", "memory", "spell", "trace"].reduce((n, k) => n + S.done[k], 0);
       return { text: S.lang === "si" ? `ඔබට තරු ${S.stars}ක්, දින ${S.streak}ක අඛණ්ඩ ක්‍රීඩාවක් සහ වට ${rounds}ක් ඇත. නියමයි!` : `You have ${S.stars} stars, a ${S.streak}-day streak and you have played ${rounds} rounds. Great work!` }; }
     case "hello": return { text: pt(PIP.talk.hello) };
     case "thanks": return { text: pt(PIP.talk.thanks) };
@@ -156,7 +158,7 @@ function pipReply(intent) {
   }
 }
 function pipChips() {
-  const c = []; if (pipInQuiz()) c.push(["hint", L().chHint], ["reread", L().chReread], ["explain", L().chExplain]);
+  const c = []; if (pipInQuiz()) c.push(["hint", L().chHint], ["reread", L().chReread], ["explain", L().chExplain]); else if (R && R.k === "spell") c.push(["hint", L().chHint]);
   c.push(["practice", L().chPractice], ["fact", L().chFact], ["joke", L().chJoke], ["story", L().chStory], ["status", L().chStatus], ["cheer", L().chCheer]); return c;
 }
 function pipPaint() {

@@ -6,7 +6,7 @@
 <body><div id="app"></div><div id="overlay" hidden></div><div id="confetti"></div><pre id="report"></pre>
 <script>window.PIP_KEY = "pip-e2e-test"; localStorage.removeItem("pip-e2e-test"); localStorage.removeItem("pip-e2e-test-seen"); window.confirm = () => true;</script>
 <script src="../js/i18n.js"></script><script src="../js/content.js"></script><script src="../js/bank-science.js"></script><script src="../js/bank-world.js"></script><script src="../js/bank-english.js"></script><script src="../js/si-science.js"></script><script src="../js/si-world.js"></script><script src="../js/si-extra.js"></script>
-<script src="../js/whatsnew.js"></script><script src="../js/config.js"></script><script src="../js/pip.js"></script><script src="../js/app.js"></script>
+<script src="../js/whatsnew.js"></script><script src="../js/config.js"></script><script src="../js/pip.js"></script><script src="../js/spell.js"></script><script src="../js/app.js"></script>
 <script>
 (async () => {
   const res = [], errs = [];
@@ -28,7 +28,7 @@
       const st = document.querySelector('.sticky-cta [data-act="next"]'), r = st && st.getBoundingClientRect(); T("Next button is on the page and not covering the avatar picker", !!r && r.top >= document.querySelector(".avatars").getBoundingClientRect().bottom - 1, r ? `top ${Math.round(r.top)}, bottom ${Math.round(r.bottom)}, inner ${innerHeight}` : "missing"); window.scrollTo(0, 0); }
     document.querySelector("#nm").value = "Tester"; click('[data-act="next"]'); T("setup step 2 shows stages", document.querySelectorAll("[data-stage]").length === 4); noOverflow("setup step 2"); click('[data-stage="2"]'); click('[data-act="start"]');
     T("home shows name; stage 2 sets level 3", app.textContent.includes("Tester") && S.stage === 2 && S.lvl.math === 3);
-    T("8 islands on home", document.querySelectorAll(".island").length === 8);
+    T("9 islands on home", document.querySelectorAll(".island").length === 9);
     noOverflow("home"); targets(".island,.btn,.icon-btn", "home");
     // ---- daily gift
     const s0 = S.stars; click('[data-act="daily"]'); const gained = S.stars - s0; click('[data-act="close"]');
@@ -107,6 +107,16 @@
       const hs = [...document.querySelectorAll(".soc a")].map(a => a.href); T("share links for WhatsApp, Facebook, X, Telegram, email", hs.length === 5 && hs.every(h => h.includes(encodeURIComponent(APP_URL)) || h.includes("nipuna05")) && hs[0].startsWith("https://wa.me/") && hs[4].startsWith("mailto:"));
       T("share text has no child data", !hs.join("").includes(encodeURIComponent(S.name)));
       targets(".soc a,.soc button", "share buttons"); noOverflow("share panel"); click('[data-act="copylink"]'); T("copy link gives feedback", true); click('[data-act="close"]'); }
+    // ---- Spelling Bee
+    { S.lang = "en"; save(); R = null; viewHome(); click('[data-play="spell"]'); T("spelling screen has slots and letter tray", !!document.querySelector(".slot") && document.querySelectorAll(".lt").length >= 3); noOverflow("spelling"); targets(".lt", "spelling letters");
+      const w1 = R.cur.word; T("slots match the word length", document.querySelectorAll(".slot").length === w1.length);
+      const wrongOrder = w1.split("").reverse().join(""); const tapWord = w => { for (const ch of w) { const i = R.cur.tray.findIndex(t => !t.used && t.ch === ch); document.querySelectorAll(".lt")[i].click(); } };
+      if (wrongOrder !== w1) { tapWord(wrongOrder); T("wrong spelling counts a miss and clears", R.wrong === 1); await new Promise(r => setTimeout(r, 1000)); T("letters cleared after a miss", R.cur.slots.length === 0 && !R.locked); }
+      click('[data-act="pip"]'); click('[data-pipq="hint"]'); T("Pip hint makes the next letter glow in spelling", !!document.querySelector(".lt.glow")); click('[data-act="pipclose"]');
+      const before = S.stars; for (let n = 0; n < 5; n++) { tapWord(R.cur.word); await new Promise(r => setTimeout(r, 1500)); }
+      T("spelling round completes with stars and a result screen", /🎉|Great|great|round/i.test(app.textContent) || S.done.spell === 1, "done " + S.done.spell); T("spelling awards stars", S.stars > before);
+      T("spelling tracked as a weak-area topic", Object.keys(S.stats).some(k => k.startsWith("spell|spelling")));
+      R = null; viewHome(); }
     // ---- Ask Pip
     S.lang = "en"; save(); R = null; viewHome(); click('[data-play="math"]');
     click('[data-act="pip"]'); T("Pip panel opens with chips", !!document.querySelector(".pipchat") && document.querySelectorAll("[data-pipq]").length >= 6);

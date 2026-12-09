@@ -1,7 +1,7 @@
 // Pip's Learning Adventure — all state is stored locally (localStorage). No network, no tracking.
-const BUILD = "26";
+const BUILD = "27";
 const KEY = window.PIP_KEY || "pip-adventure-v1", ROUND = 5, BREAK_MS = 15 * 60 * 1000;
-const SUBJECTS = [["math","i-math","🔢"],["reading","i-read","📚"],["english","i-eng","🗣️"],["science","i-sci","🔬"],["world","i-world","🌍"],["logic","i-logic","🧩"],["memory","i-mem","🃏"],["trace","i-trace","✏️"]];
+const SUBJECTS = [["math","i-math","🔢"],["reading","i-read","📚"],["english","i-eng","🗣️"],["science","i-sci","🔬"],["world","i-world","🌍"],["logic","i-logic","🧩"],["memory","i-mem","🃏"],["trace","i-trace","✏️"],["spell","i-spell","🐝"]];
 const KEYS = SUBJECTS.map(x => x[0]), MAXLVL = 5;
 const zero = v => Object.fromEntries(KEYS.map(k => [k, v]));
 const STICKERS = ["🦄","🐉","🚀","🛸","🦖","🐙","🦋","🐬","🌈","🏆","🎨","🎸","🧸","🍭","🍕","🍦","🛼","⚡","🔮","👑","🦁","🐼","🐧","🌋"];
@@ -214,6 +214,7 @@ function traceClear() { const T = R && R.trace; if (!T || T.done) return; T.grid
 function newQuestion() { let q, n = 0; do { q = GEN[R.k](S.lvl[R.k], L(), S.lang); q.topic = topicOf(R.k, q, L()); } while (R.focus && q.topic !== R.focus && ++n < 40); return q; }
 function startRound(k, focus) {
   if (k === "memory") return startMemory();
+  if (k === "spell") return startSpell(focus);
   if (k === "trace") return startTrace(); R = { k, i: 0, stars: 0, ok: 0, combo: 0, wrong: 0, q: null, focus: focus || "" }; R.q = newQuestion(); viewQuestion(); }
 function viewQuestion() {
   const q = R.q;
@@ -378,6 +379,7 @@ document.addEventListener("click", e => {
   else if (d.play) startRound(d.play);
   else if (d.opt !== undefined) answer(+d.opt, t);
   else if (d.card !== undefined) flipCard(+d.card);
+  else if (d.sl !== undefined) spellTap(+d.sl);
   else if (d.buy) { const p = SHOP.find(x => x[0] === d.buy)[1]; if (S.stars >= p) { S.stars -= p; S.hats.push(d.buy); S.hat = d.buy; save(); confetti(20); sfx.win(); viewShop(); } }
   else if (d.wear) { S.hat = d.wear; save(); viewShop(); }
   else if (d.act) ({
@@ -388,6 +390,7 @@ document.addEventListener("click", e => {
     report: showReport, doprint() { window.print(); }, doshare: shareReport, parentsback() { parentPanel(); },
     shareapp() { const d = { title: "Pip's Learning Adventure", text: L().shareMsg, url: APP_URL }; if (navigator.share) navigator.share(d).catch(() => {}); else this.copylink(); },
     copylink() { const m = $("#sharemsg"), ok = () => { if (m) m.textContent = L().copied; }; try { navigator.clipboard.writeText(APP_URL).then(ok, () => { if (m) m.textContent = APP_URL; }); } catch (e) { if (m) m.textContent = APP_URL; } },
+    spellsay: spellSay, spellundo: spellUndo, spellclear: spellClear,
     players: viewPlayers, whatsnew() { modal(whatsNewHTML(WHATSNEW.slice(0, 3))); },
     addplayer() { let n = 2; while (P.ids.includes("p" + n)) n++; if (P.ids.length >= 6) return; const id = "p" + n; P.ids.push(id); openProfile(id, false, true); },
     rmplayer() { if (P.ids.length > 1 && confirm(L().removeSure)) { const old = P.cur; localStorage.removeItem(pkey(old)); P.ids = P.ids.filter(x => x !== old); openProfile(P.ids[0], true); } },

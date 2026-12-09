@@ -59,3 +59,6 @@ Grown-ups panel → Sound style: Classic, Bubbles, Bells, Game or Birds (tap / r
 
 ## "What's new" page (build 21)
 After an update, returning players see a one-time "What's new" page (up to the 3 newest entries since the version they last used; nothing on a first install). Grown-ups can reopen it from the panel. **When you release: bump `BUILD` in `js/app.js`, the `?v=` numbers and the cache name in `sw.js`, and add an entry at the top of `js/whatsnew.js`** (English + Sinhala). The same code runs in the web and Android/app-store versions; for the Play Store also write the "what's new" text in the store listing.
+
+## Spelling Bee (build 27)
+New island: Pip says a word and shows a picture; the child taps letters to spell it (each tapped letter is spoken, a phonics aid). 5 levels from 3-letter words (cat, sun) to 8-9 letter words (elephant, umbrella); extra "distractor" letters appear from level 2. Three tries, then the word is spelled out loud. Stars, levels, weak-area tracking and Pip's hint (a glowing next letter) work like the other games. Word lists are in `js/spell.js`. Words are English; spoken with the device's English voice.
