@@ -1,5 +1,5 @@
 // Pip's Learning Adventure — all state is stored locally (localStorage). No network, no tracking.
-const BUILD = "40";
+const BUILD = "41";
 const KEY = window.PIP_KEY || "pip-adventure-v1", ROUND = 5, BREAK_MS = 15 * 60 * 1000;
 const SUBJECTS = [["math","i-math","🔢"],["reading","i-read","📚"],["english","i-eng","🗣️"],["science","i-sci","🔬"],["world","i-world","🌍"],["logic","i-logic","🧩"],["memory","i-mem","🃏"],["trace","i-trace","✏️"],["spell","i-spell","🐝"]];
 const KEYS = SUBJECTS.map(x => x[0]).concat("custom"), MAXLVL = 5;
@@ -131,7 +131,7 @@ function viewSetup() {
   <p><button class="btn ${S.lang === "en" ? "green" : "ghost"}" style="font-size:1rem;min-height:44px;padding:8px 18px" data-lang="en">English</button> <button class="btn ${S.lang === "si" ? "green" : "ghost"}" style="font-size:1rem;min-height:44px;padding:8px 18px" data-lang="si">සිංහල</button></p>
   <h2>${L().whatName}</h2><input id="nm" type="text" maxlength="14" autocomplete="off"><h2>${L().pickFriend}</h2>
   <div class="avatars">${AVATARS.map(a => `<button data-av="${a}" class="${a === S.avatar ? "sel" : ""}">${a}</button>`).join("")}</div>
-  <div class="sticky-cta">${editing ? `<button class="btn ghost" data-act="editcancel">${L().cancel}</button> <button class="btn orange" data-act="editsave">${L().save} ✔</button>` : adding ? `<button class="btn orange" data-act="next">${L().next} ➜</button>` : (hasNamed() ? `<button class="btn orange" data-act="players">🔑 ${L().logIn}</button> <button class="btn ghost" data-act="guest" style="font-size:1rem;min-height:46px">🎈 ${L().playGuest}</button>` : `<button class="btn orange" data-act="guest">🎈 ${L().playGuest}</button> <button class="btn ghost" data-act="next" style="font-size:1rem;min-height:46px">💾 ${L().saveProgress}</button>`)}</div></div><small class="build">v${BUILD}</small>`;
+  <div class="sticky-cta">${editing ? `<button class="btn ghost" data-act="editcancel">${L().cancel}</button> <button class="btn orange" data-act="editsave">${L().save} ✔</button>` : adding ? `<button class="btn orange" data-act="next">${L().next} ➜</button>` : (getParent() || hasNamed() ? `<button class="btn orange" data-act="login">🔑 ${L().logIn}</button> <button class="btn ghost" data-act="guest" style="font-size:1rem;min-height:46px">🎈 ${L().playGuest}</button>${getParent() ? "" : ` <button class="btn ghost" data-act="mkparent" style="font-size:1rem;min-height:46px">👪 ${L().parentCreate}</button>`}` : `<button class="btn orange" data-act="mkparent">👪 ${L().parentCreate}</button> <button class="btn ghost" data-act="guest" style="font-size:1rem;min-height:46px">🎈 ${L().playGuest}</button>`)}</div></div><small class="build">v${BUILD}</small>`;
   else app.innerHTML = `<h1 style="font-size:1.45rem;margin:.2em 0">${L().title}</h1>${mascot("3.4rem")}<div style="text-align:center"><h2>${L().stage}</h2>
   <div style="display:grid;gap:10px;max-width:420px;margin:0 auto">${L().stages.map((n, i) => `<button class="btn ${i === S.stage ? "green" : "ghost"}" style="font-size:1.05rem;min-height:54px;padding:8px 16px" data-stage="${i}">${n}</button>`).join("")}</div>
   <small>${L().stageHelp}</small><div class="sticky-cta"><button class="btn ghost" data-act="back" aria-label="back">⬅</button> <button class="btn orange" data-act="start">${L().letsGo} 🚀</button></div></div><small class="build">v${BUILD}</small>`;
@@ -306,7 +306,31 @@ function gateSum() { // grown-up check: varied sums, never the same one twice in
   } while (expr === lastGate && ++n < 20);
   lastGate = expr; return [expr, v];
 }
+const PARKEY = KEY + "-parent";
+const getParent = () => { try { const o = JSON.parse(localStorage.getItem(PARKEY)); return o && /^\d{4}$/.test(o.pin) ? o : null; } catch (e) { return null; } };
+function viewParentCreate() {
+  closeModal(); app.innerHTML = `<h1 style="font-size:1.45rem;margin:.2em 0">${L().title}</h1><div style="text-align:center"><div style="font-size:3.5rem">👪</div><h2>${L().parentCreate}</h2><p><small>${L().parentHint}</small></p>
+  <input id="pname" type="text" maxlength="20" autocomplete="off" placeholder="${L().parentName}"><p>${L().parentPin}</p>
+  <input id="ppin" type="password" inputmode="numeric" maxlength="4" autocomplete="off" placeholder="1234" style="max-width:160px;text-align:center;letter-spacing:.4em;font-size:1.6rem"><p id="pmsg" style="min-height:1.4em;color:#c0392b"></p>
+  <p><button class="btn orange" data-act="parentcreate" style="font-size:1.2rem">${L().parentMake} ✔</button> <button class="btn ghost" data-act="parentback" style="font-size:1rem;min-height:46px">${L().cancel}</button></p></div><small class="build">v${BUILD}</small>`;
+}
+function parentCreate() {
+  const n = $("#pname").value.trim(), pin = $("#ppin").value;
+  if (!n) { $("#pname").focus(); return; } if (!/^\d{4}$/.test(pin)) { $("#pmsg").textContent = L().parentPinBad; return; }
+  localStorage.setItem(PARKEY, JSON.stringify({ name: n, pin }));
+  if (hasNamed()) { render(); viewPlayers(); } else { adding = true; setupStep = 1; setupName = ""; viewSetup(); }
+}
+function viewParentLogin() {
+  const pr = getParent(); if (!pr) { viewPlayers(); return; }
+  closeModal(); app.innerHTML = `<h1 style="font-size:1.45rem;margin:.2em 0">${L().title}</h1><div style="text-align:center"><div style="font-size:3.5rem">👪</div><h2>${esc(pr.name)}</h2><p>${L().pinEnter}</p>
+  <input id="pinin" type="password" inputmode="numeric" maxlength="4" autocomplete="off" style="max-width:160px;text-align:center;letter-spacing:.4em;font-size:1.6rem"><p id="pinmsg" style="min-height:1.4em;color:#c0392b"></p>
+  <p><button class="btn orange" data-act="parentok" style="font-size:1.2rem">OK ✔</button> <button class="btn ghost" data-act="parentback" style="font-size:1rem;min-height:46px">${L().cancel}</button></p></div><small class="build">v${BUILD}</small>`;
+  setTimeout(() => { const e = $("#pinin"); if (e) e.focus(); }, 100);
+}
+function parentOk() { const pr = getParent(); if (pr && $("#pinin").value === pr.pin) { render(); viewPlayers(); } else { $("#pinmsg").textContent = L().pinWrong; $("#pinin").value = ""; } }
 function parents() {
+  const pr = getParent();
+  if (pr) { modal(`<h2>👪 ${esc(pr.name)}</h2><p>${L().pinEnter}</p><input id="gate" type="password" inputmode="numeric" maxlength="4" style="max-width:160px;text-align:center;letter-spacing:.4em;font-size:1.6rem"><p><button class="btn" data-act="gateok" data-v="${pr.pin}">${L().ok}</button> <button class="btn ghost" data-act="close">${L().close}</button></p>`); return; }
   const [expr, v] = gateSum();
   modal(`<h2>👪 ${L().gate}</h2><p>${L().gateQ2(expr)}</p><input id="gate" type="text" inputmode="numeric"><p><button class="btn" data-act="gateok" data-v="${v}">${L().ok}</button> <button class="btn ghost" data-act="close">${L().close}</button></p>`);
 }
@@ -443,6 +467,7 @@ document.addEventListener("click", e => {
     editname() { closeModal(); R = null; editing = true; setupStep = 1; setupName = S.name; viewSetup(); },
     editsave() { keepName(); const v = setupName.trim(); if (!v) { $("#nm").focus(); return; } S.name = v; editing = false; save(); viewHome(); },
     editcancel() { editing = false; viewHome(); },
+    parentcreate: parentCreate, parentok: parentOk, parentback() { render(); }, login: viewParentLogin, mkparent: viewParentCreate,
     guest: startGuest, pinok: pinOk, pinset: pinPanel, parentpanel: parentPanel,
     pinsave() { const v = ($("#pinnew") || {}).value || ""; if (!/^\d{4}$/.test(v)) { $("#pinnew").focus(); return; } S.pin = v; save(); parentPanel(); },
     pinrm() { S.pin = ""; save(); parentPanel(); },

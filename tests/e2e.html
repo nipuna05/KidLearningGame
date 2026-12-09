@@ -21,6 +21,7 @@
   try {
     // ---- setup & home
     T("setup screen shown for new player", !!document.querySelector("[data-av]") && !!document.querySelector("#nm"));
+    adding = true; viewSetup(); // sign-up style first screen has no Next; adding a kid does
     noOverflow("setup"); targets("button", "setup");
     { const h = getComputedStyle(document.documentElement), b = getComputedStyle(document.body), lock = v => v !== "visible" && v !== "clip";
       T("html and body are not both overflow-locked (breaks touch scrolling on Android)", !(lock(h.overflowX) && lock(b.overflowX)), `html ${h.overflowX}, body ${b.overflowX}`);
@@ -94,11 +95,11 @@
       S.theme = "classic"; S.fun = true; save(); click('[data-act="close"]'); }
     // ---- what's new
     { const K = "pip-e2e-test-build"; S.lang = "en"; save(); R = null; viewHome(); closeModal();
-      localStorage.setItem(K, "13"); checkWhatsNew(); T("returning player sees What's new after an update", !ov.hidden && ov.textContent.includes("quizzes")); closeModal();
+      localStorage.setItem(K, "13"); checkWhatsNew(); T("returning player sees What's new after an update", !ov.hidden && ov.textContent.includes("parent account")); closeModal();
       checkWhatsNew(); T("What's new is shown only once per update", ov.hidden);
-      localStorage.setItem(K, "35"); checkWhatsNew(); T("only newer entries shown", !ov.hidden && !ov.textContent.includes("Spelling") && ov.textContent.includes("quizzes")); closeModal();
+      localStorage.setItem(K, "35"); checkWhatsNew(); T("only newer entries shown", !ov.hidden && !ov.textContent.includes("Spelling") && ov.textContent.includes("parent account")); closeModal();
       localStorage.removeItem(K); const nm = S.name; S.name = ""; checkWhatsNew(); T("brand-new install sees nothing", ov.hidden); S.name = nm;
-      click('[data-act="parents"]'); const g4 = document.querySelector('[data-act="gateok"]'); document.querySelector("#gate").value = g4.dataset.v; g4.click(); click('[data-act="whatsnew"]'); T("What's new can be reopened from the grown-ups panel", !ov.hidden && ov.textContent.includes("quizzes")); closeModal(); localStorage.removeItem(K); }
+      click('[data-act="parents"]'); const g4 = document.querySelector('[data-act="gateok"]'); document.querySelector("#gate").value = g4.dataset.v; g4.click(); click('[data-act="whatsnew"]'); T("What's new can be reopened from the grown-ups panel", !ov.hidden && ov.textContent.includes("parent account")); closeModal(); localStorage.removeItem(K); }
     // ---- grown-ups question varies
     { const seen = new Set(); let same = false, prev = ""; for (let i = 0; i < 40; i++) { click('[data-act="parents"]'); const q = document.querySelector("#overlay p").textContent, v = document.querySelector('[data-act="gateok"]').dataset.v; seen.add(q); if (q === prev) same = true; prev = q; if (!/^\d+$/.test(v) || +v <= 0) same = true; click('[data-act="close"]'); }
       T("grown-ups question varies and never repeats back to back", seen.size >= 15 && !same, seen.size + " different"); }
@@ -206,6 +207,16 @@
     document.querySelector("#pinin").value = "1234"; click('[data-act="pinok"]');
     T("right PIN opens home", !document.querySelector("#pinin") && S.pin === "1234");
     S.pin = ""; save(); }
+  // parent account
+  { T("no parent at first", getParent() === null); viewParentCreate();
+    document.querySelector("#pname").value = "Mum"; document.querySelector("#ppin").value = "12"; click('[data-act="parentcreate"]');
+    T("short parent PIN refused", getParent() === null && document.querySelector("#pmsg").textContent.length > 0);
+    document.querySelector("#ppin").value = "4321"; click('[data-act="parentcreate"]');
+    T("parent account saved", getParent() && getParent().name === "Mum");
+    render(); parents(); T("gate asks parent PIN", !!document.querySelector('[data-act="gateok"][data-v="4321"]'));
+    document.querySelector("#gate").value = "4321"; click('[data-act="gateok"]'); T("parent PIN opens panel", !!document.querySelector(".pp"));
+    closeModal(); viewParentLogin(); document.querySelector("#pinin").value = "4321"; click('[data-act="parentok"]'); T("parent login shows players list", ov.textContent.includes("Players") || !!document.querySelector('[data-act="addplayer"]'));
+    closeModal(); localStorage.removeItem(PARKEY); }
   const pass = res.filter(r => r.ok).length, rep = document.getElementById("report"); rep.style.display = "block";
   rep.innerHTML = `<b>${pass}/${res.length} passed</b>\n` + res.map(r => `<span class="${r.ok ? "p" : "f"}">${r.ok ? "PASS" : "FAIL"}</span> ${r.n}${r.ok || !r.d ? "" : "  → " + r.d}`).join("\n");
   document.title = (pass === res.length ? "ALL PASS " : "FAILURES ") + pass + "/" + res.length;
