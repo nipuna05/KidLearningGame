@@ -217,6 +217,9 @@
     document.querySelector("#gate").value = "4321"; click('[data-act="gateok"]'); T("parent PIN opens panel", !!document.querySelector(".pp"));
     closeModal(); viewParentLogin(); document.querySelector("#pinin").value = "4321"; click('[data-act="parentok"]'); T("parent login shows players list", ov.textContent.includes("Players") || !!document.querySelector('[data-act="addplayer"]'));
     { const nm = S.name; S.name = ""; adding = false; setupStep = 1; viewParentLogin(); click('[data-act="parentback"]'); T("cancel on parent login returns to the first screen", !!document.querySelector('[data-act="login"]') && !document.querySelector(".hrow, .islands")); S.name = nm; }
+    { const pk = localStorage.getItem(PARKEY), nm = S.name, ids = P.ids.slice(); localStorage.removeItem(PARKEY); S.name = ""; adding = false; setupStep = 1; render(); click('[data-act="login"]');
+      T("log in with no account explains and offers Cancel", !ov.hidden && !!ov.querySelector('[data-act="parentback"]')); click('[data-act="parentback"]');
+      T("cancel with no account closes and shows first screen", ov.hidden && !!document.querySelector('[data-act="login"]')); S.name = nm; if (pk) localStorage.setItem(PARKEY, pk); }
     closeModal(); localStorage.removeItem(PARKEY); }
   const pass = res.filter(r => r.ok).length, rep = document.getElementById("report"); rep.style.display = "block";
   rep.innerHTML = `<b>${pass}/${res.length} passed</b>\n` + res.map(r => `<span class="${r.ok ? "p" : "f"}">${r.ok ? "PASS" : "FAIL"}</span> ${r.n}${r.ok || !r.d ? "" : "  → " + r.d}`).join("\n");

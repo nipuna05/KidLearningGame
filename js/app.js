@@ -1,5 +1,5 @@
 // Pip's Learning Adventure — all state is stored locally (localStorage). No network, no tracking.
-const BUILD = "48";
+const BUILD = "49";
 const KEY = window.PIP_KEY || "pip-adventure-v1", ROUND = 5, BREAK_MS = 15 * 60 * 1000;
 const SUBJECTS = [["math","i-math","🔢"],["reading","i-read","📚"],["english","i-eng","🗣️"],["science","i-sci","🔬"],["world","i-world","🌍"],["logic","i-logic","🧩"],["memory","i-mem","🃏"],["trace","i-trace","✏️"],["spell","i-spell","🐝"]];
 const KEYS = SUBJECTS.map(x => x[0]).concat("custom"), MAXLVL = 5;
@@ -321,7 +321,7 @@ function parentCreate() {
   if (hasNamed()) { render(); viewPlayers(); } else { adding = true; setupStep = 1; setupName = ""; viewSetup(); }
 }
 function viewParentLogin() {
-  const pr = getParent(); if (!pr) { if (hasNamed()) viewPlayers(); else modal(`<div class="em">🔑</div><h2>${L().logIn}</h2><p>${L().noAccount}</p><p><button class="btn orange" data-act="mkparent">👪 ${L().parentCreate}</button> <button class="btn ghost" data-act="close">${L().close}</button></p>`); return; }
+  const pr = getParent(); if (!pr) { if (hasNamed()) viewPlayers(); else modal(`<div class="em">🔑</div><h2>${L().logIn}</h2><p>${L().noAccount}</p><p><button class="btn orange" data-act="mkparent">👪 ${L().parentCreate}</button> <button class="btn ghost" data-act="parentback">${L().cancel}</button></p>`); return; }
   closeModal(); app.innerHTML = `<h1 style="font-size:1.45rem;margin:.2em 0">${L().title}</h1><div style="text-align:center"><div style="font-size:3.5rem">👪</div><h2>${esc(pr.name)}</h2><p>${L().pinEnter}</p>
   <input id="pinin" type="password" inputmode="numeric" maxlength="4" autocomplete="off" style="max-width:160px;text-align:center;letter-spacing:.4em;font-size:1.6rem"><p id="pinmsg" style="min-height:1.4em;color:#c0392b"></p>
   <p><button class="btn orange" data-act="parentok" style="font-size:1.2rem">OK ✔</button> <button class="btn ghost" data-act="parentback" style="font-size:1rem;min-height:46px">${L().cancel}</button></p></div><small class="build">v${BUILD}</small>`;
@@ -473,7 +473,7 @@ document.addEventListener("click", e => {
     editname() { closeModal(); R = null; editing = true; setupStep = 1; setupName = S.name; viewSetup(); },
     editsave() { keepName(); const v = setupName.trim(); if (!v) { $("#nm").focus(); return; } S.name = v; editing = false; save(); viewHome(); },
     editcancel() { editing = false; viewHome(); },
-    parentcreate: parentCreate, parentok: parentOk, parentback() { if (guest && !S.name) guest = false; render(); }, login: viewParentLogin, mkparent: viewParentCreate,
+    parentcreate: parentCreate, parentok: parentOk, parentback() { if (guest && !S.name) guest = false; closeModal(); render(); }, login: viewParentLogin, mkparent: viewParentCreate,
     guest: startGuest, guestgo: guestGo, guestback: guestBack, pinok: pinOk, pinset: pinPanel, parentpanel: parentPanel,
     pinsave() { const v = ($("#pinnew") || {}).value || ""; if (!/^\d{4}$/.test(v)) { $("#pinnew").focus(); return; } S.pin = v; save(); parentPanel(); },
     pinrm() { S.pin = ""; save(); parentPanel(); },
