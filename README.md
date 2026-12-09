@@ -62,3 +62,6 @@ After an update, returning players see a one-time "What's new" page (up to the 3
 
 ## Spelling Bee (build 27)
 New island: Pip says a word and shows a picture; the child taps letters to spell it (each tapped letter is spoken, a phonics aid). 5 levels from 3-letter words (cat, sun) to 8-9 letter words (elephant, umbrella); extra "distractor" letters appear from level 2. Three tries, then the word is spelled out loud. Stars, levels, weak-area tracking and Pip's hint (a glowing next letter) work like the other games. Word lists are in `js/spell.js`. Words are English; spoken with the device's English voice.
+
+## My quizzes (build 36)
+Grown-ups panel → ✏️ My quizzes: write your own multiple-choice quizzes (name, picture, questions with 1–3 wrong answers; or paste many lines as `question | correct | wrong | wrong`). Limits: 4 quizzes, 40 questions each, short texts. Each quiz with 3+ questions appears as an island on the home screen for every player on the device; rounds use the normal stars, stickers and weak-area report (grouped under the quiz name). Stored only on this device (`<key>-quizzes` in localStorage), no upload. Code in `js/custom.js`.

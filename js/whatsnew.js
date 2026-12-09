@@ -1,6 +1,7 @@
 // "What's new" page. Add the newest entry at the TOP when you release (b = BUILD number as a number).
 // Shown once to players who already used an older version (not on a first install). Same code runs in the web and the app-store version.
 const WHATSNEW = [
+  { b: 36, en: ["✏️ Grown-ups can now make their own quizzes (grown-ups panel → My quizzes). They show up on the home screen"], si: ["✏️ ලොකු අයට දැන් තමන්ගේම ප්‍රශ්නාවලි සෑදිය හැක (ලොකු අයගේ පැනලය → මගේ ප්‍රශ්නාවලි). ඒවා මුල් තිරයේ පෙනේ"] },
   { b: 27, en: ["🐝 New game: Spelling Bee! Listen to the word, then tap the letters to spell it"], si: ["🐝 නව ක්‍රීඩාව: වචන අකුරු! වචනය අහලා අකුරු ඔබලා හදන්න"] },
   { b: 23, en: ["📤 Share Pip with friends from the grown-ups panel (WhatsApp, Facebook, X, Telegram, email or any app)"], si: ["📤 ලොකු අයගේ පැනලයෙන් පිප් යාළුවන් සමඟ බෙදාගන්න (WhatsApp, Facebook, X, Telegram, ඊමේල් හෝ ඕනෑම යෙදුමක්)"] },
   { b: 20, en: ["🎵 New sound styles: Classic, Bubbles, Bells, Game and Birds", "🐱 Animal sounds when you answer an animal question, and a cheer after a great round"], si: ["🎵 නව ශබ්ද විලාස: සාමාන්‍ය, බුබුළු, සීනු, ක්‍රීඩා සහ කුරුල්ලන්", "🐱 සත්ව ප්‍රශ්නයකට පිළිතුරු දුන් විට සත්ව ශබ්ද සහ හොඳ වටයකට පසු ජයගී"] },

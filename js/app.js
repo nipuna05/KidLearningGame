@@ -1,8 +1,8 @@
 // Pip's Learning Adventure — all state is stored locally (localStorage). No network, no tracking.
-const BUILD = "35";
+const BUILD = "36";
 const KEY = window.PIP_KEY || "pip-adventure-v1", ROUND = 5, BREAK_MS = 15 * 60 * 1000;
 const SUBJECTS = [["math","i-math","🔢"],["reading","i-read","📚"],["english","i-eng","🗣️"],["science","i-sci","🔬"],["world","i-world","🌍"],["logic","i-logic","🧩"],["memory","i-mem","🃏"],["trace","i-trace","✏️"],["spell","i-spell","🐝"]];
-const KEYS = SUBJECTS.map(x => x[0]), MAXLVL = 5;
+const KEYS = SUBJECTS.map(x => x[0]).concat("custom"), MAXLVL = 5;
 const zero = v => Object.fromEntries(KEYS.map(k => [k, v]));
 const STICKERS = ["🦄","🐉","🚀","🛸","🦖","🐙","🦋","🐬","🌈","🏆","🎨","🎸","🧸","🍭","🍕","🍦","🛼","⚡","🔮","👑","🦁","🐼","🐧","🌋"];
 const SHOP = [["🎩",15],["👑",30],["🎓",20],["🧢",15],["🕶️",25],["🎀",15],["🪖",35],["🌟",50]];
@@ -129,7 +129,7 @@ function viewHome() {
   <div class="cta">${last ? `<button class="btn green" data-play="${last[0]}">▶ ${L().cont}: ${last[2]} ${L()[last[0]]}</button>` : ""}${weak ? `<button class="btn" data-focus="${weak.k}|${weak.t}">🎯 ${L().practice}: ${topicLabel(weak.t)}</button>` : ""}</div></div></div>
   <div class="homebody"><div class="map">${SUBJECTS.map(([k, cls, em]) => `<button class="island ${cls}" data-play="${k}"><span class="em">${em}</span>${L()[k]}
     <span class="lvbadge">${L().lvl} ${S.lvl[k]} · ${L().levelLabels[S.lvl[k] - 1].split("·").pop().trim()}</span>
-    <span class="seg">${[1, 2, 3, 4, 5].map(i => `<i class="${i <= S.lvl[k] ? "on" : ""}"></i>`).join("")}</span></button>`).join("")}</div>
+    <span class="seg">${[1, 2, 3, 4, 5].map(i => `<i class="${i <= S.lvl[k] ? "on" : ""}"></i>`).join("")}</span></button>`).join("")}${cqIslands()}</div>
   <p style="text-align:center"><button class="btn ghost" data-act="stickers">🎟️ ${L().stickers} ${S.stickers.length}/${STICKERS.length}</button> <button class="btn ghost" data-act="shop">🛍️ ${L().shop}</button> <button class="btn ghost" data-act="players">👥 ${L().players}</button></p></div>`;
   say(L().hello(S.name || ""));
 }
@@ -211,8 +211,10 @@ function nextTrace() {
   viewTrace();
 }
 function traceClear() { const T = R && R.trace; if (!T || T.done) return; T.grid.forEach((v, i) => { if (v === 2) T.grid[i] = 1; }); T.cov = 0; T.last = null; T.paint(); $("#tp").style.width = "0"; }
-function newQuestion() { let q, n = 0; do { q = GEN[R.k](S.lvl[R.k], L(), S.lang); q.topic = topicOf(R.k, q, L()); } while (R.focus && q.topic !== R.focus && ++n < 40); return q; }
+function newQuestion() { if (R.k === "custom") return customQuestion(); let q, n = 0; do { q = GEN[R.k](S.lvl[R.k], L(), S.lang); q.topic = topicOf(R.k, q, L()); } while (R.focus && q.topic !== R.focus && ++n < 40); return q; }
 function startRound(k, focus) {
+  if (typeof k === "string" && k.startsWith("cq:")) return startCustom(k.slice(3));
+  if (k === "custom") { const cs = cqLoad().find(x => x.title === focus); return cs ? startCustom(cs.id) : viewHome(); }
   if (k === "memory") return startMemory();
   if (k === "spell") return startSpell(focus);
   if (k === "trace") return startTrace(); R = { k, i: 0, stars: 0, ok: 0, combo: 0, wrong: 0, q: null, focus: focus || "" }; R.q = newQuestion(); viewQuestion(); }
@@ -257,7 +259,7 @@ function endRound() {
   save(); sfx.win(); if (R.ok >= 3) setTimeout(sfx.cheer, 500); confetti(60);
   app.innerHTML = `${topbar(true)}<h1>${L().roundDone}</h1>${mascot("6rem")}<div class="bubble">${L().earned(bonus)}<div class="stars">${"⭐".repeat(Math.min(15, bonus))}</div>${up ? `<div>🆙 ${L().levelUp}</div>` : ""}${goalMsg}</div>
   <div class="qcard"><div>${dup ? L().dupSticker : L().newSticker}</div><div class="qbig">${sticker}</div></div>
-  <p style="text-align:center"><button class="btn green" data-play="${k}">${L().again}</button> <button class="btn ghost" data-act="home">${L().home}</button></p>`;
+  <p style="text-align:center"><button class="btn green" data-play="${R.play || k}">${L().again}</button> <button class="btn ghost" data-act="home">${L().home}</button></p>`;
   say(pick(L().great)); R = null;
 }
 function viewStickers() {
@@ -338,6 +340,7 @@ function parentPanel() {
   <h3>${L().stage}</h3><div class="prow">${L().stages.map((n, i) => `<button class="btn ${i === S.stage ? "green" : "ghost"}" data-stage="${i}" data-keep="1">${n}</button>`).join("")}</div>
   <small>${[1, 2, 3, 4, 5].map(i => `L${i} = ${L().levelLabels[i - 1]}`).join(" · ")}</small></section>
   <section class="psec">${tog("snd", S.sound, L().sound)}<div class="trow" style="display:block;cursor:default"><span>${L().soundStyle}</span><div class="prow" style="margin:8px 0 2px">${Object.keys(THEMES).map(k => `<button class="btn ${(S.theme || "classic") === k ? "green" : "ghost"}" data-theme="${k}">${L()["th_" + k]}</button>`).join("")}</div></div>${tog("fun", S.fun !== false, L().funSounds)}${tog("vc", S.voice, L().voice)}${window.PIP_CHAT_URL ? tog("chat", S.chat, L().chatOpt, L().chatWarn) : ""}${tog("mic", S.mic, L().micOpt, L().micNote)}</section>
+  <section class="psec"><button class="btn green" data-act="cqpanel" style="width:100%;font-size:1.05rem;min-height:50px">✏️ ${L().cqMine}</button><small style="display:block;margin-top:6px">${L().cqHint}</small></section>
   <section class="psec">${socialHTML()}</section>
   <section class="psec small"><small>${L().disclaimer}</small><small>${L().privacy} <a href="privacy.html" target="_blank" rel="noopener">${L().privacyLink}</a></small><small>v${BUILD} · <button class="linkbtn" data-act="whatsnew">${L().whatsNew}</button></small></section>
   <div class="prow pfoot"><button class="btn orange" data-act="reset" style="font-size:1rem;min-height:46px">${L().reset}</button>${P.ids.length > 1 ? `<button class="btn ghost" data-act="rmplayer" style="font-size:1rem;min-height:46px">${L().removePlayer}</button>` : ""}<button class="btn" data-act="close" style="font-size:1rem;min-height:46px">${L().close}</button></div></div>`);
@@ -394,6 +397,8 @@ document.addEventListener("click", e => {
     editname() { closeModal(); R = null; editing = true; setupStep = 1; setupName = S.name; viewSetup(); },
     editsave() { keepName(); const v = setupName.trim(); if (!v) { $("#nm").focus(); return; } S.name = v; editing = false; save(); viewHome(); },
     editcancel() { editing = false; viewHome(); },
+    cqpanel: cqPanel, cqnew() { cqEdit(); }, cqedit() { cqEdit(d.id); }, cqdel() { cqDelete(d.id); }, cqcancel() { QE = null; cqPanel(); },
+    cqicon() { cqSync(); QE.icon = d.icon; cqEditor(); }, cqdelq() { cqSync(); QE.qs.splice(+d.i, 1); cqEditor(); }, cqaddq: cqAdd, cqbulkadd: cqBulk, cqsave: cqDone,
     players: viewPlayers, whatsnew() { modal(whatsNewHTML(WHATSNEW.slice(0, 3))); },
     addplayer() { let n = 2; while (P.ids.includes("p" + n)) n++; if (P.ids.length >= 6) return; const id = "p" + n; P.ids.push(id); openProfile(id, false, true); },
     rmplayer() { if (P.ids.length > 1 && confirm(L().removeSure)) { const old = P.cur; localStorage.removeItem(pkey(old)); P.ids = P.ids.filter(x => x !== old); openProfile(P.ids[0], true); } },

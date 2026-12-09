@@ -246,3 +246,6 @@ p>.btn,.sticky-cta>.btn{margin:6px 5px}
 @media(min-width:1000px) and (max-height:780px){.gstars span{width:44px;height:44px;font-size:1.6rem}.giftbtn{flex-basis:104px}.giftbtn .gem{font-size:2.4rem}}
 @media(prefers-reduced-motion:reduce){.giftbtn .gem,.gstars span.on,.giftbtn::after{animation:none}}
 .pm.live{opacity:.75;font-style:italic}
+.i-custom{background:linear-gradient(160deg,#00b4a6,#6a5acd)}
+.pp input[type=text],.pp textarea{width:100%;box-sizing:border-box;font:inherit;font-size:1rem;padding:10px 12px;border:2px solid #ffd166;border-radius:12px;margin:4px 0;background:#fff}
+.cqrow{display:flex;align-items:center;gap:8px;padding:6px 0;border-bottom:1px solid #e3eef6}.cqrow:last-child{border:0}.cqrow span{flex:1;min-width:0;overflow-wrap:anywhere}.cqrow .btn{min-height:40px;padding:4px 10px;font-size:1rem;margin:0}

@@ -6,7 +6,7 @@
 <body><div id="app"></div><div id="overlay" hidden></div><div id="confetti"></div><pre id="report"></pre>
 <script>window.PIP_KEY = "pip-e2e-test"; localStorage.removeItem("pip-e2e-test"); localStorage.removeItem("pip-e2e-test-seen"); window.confirm = () => true;</script>
 <script src="../js/i18n.js"></script><script src="../js/content.js"></script><script src="../js/bank-science.js"></script><script src="../js/bank-world.js"></script><script src="../js/bank-english.js"></script><script src="../js/si-science.js"></script><script src="../js/si-world.js"></script><script src="../js/si-extra.js"></script>
-<script src="../js/whatsnew.js"></script><script src="../js/config.js"></script><script src="../js/pip.js"></script><script src="../js/spell.js"></script><script src="../js/app.js"></script>
+<script src="../js/whatsnew.js"></script><script src="../js/config.js"></script><script src="../js/pip.js"></script><script src="../js/spell.js"></script><script src="../js/custom.js"></script><script src="../js/app.js"></script>
 <script>
 (async () => {
   const res = [], errs = [];
@@ -94,11 +94,11 @@
       S.theme = "classic"; S.fun = true; save(); click('[data-act="close"]'); }
     // ---- what's new
     { const K = "pip-e2e-test-build"; S.lang = "en"; save(); R = null; viewHome(); closeModal();
-      localStorage.setItem(K, "13"); checkWhatsNew(); T("returning player sees What's new after an update", !ov.hidden && ov.textContent.includes("sound")); closeModal();
+      localStorage.setItem(K, "13"); checkWhatsNew(); T("returning player sees What's new after an update", !ov.hidden && ov.textContent.includes("quizzes")); closeModal();
       checkWhatsNew(); T("What's new is shown only once per update", ov.hidden);
-      localStorage.setItem(K, "14"); checkWhatsNew(); T("only newer entries shown", !ov.hidden && !ov.textContent.includes("Players:") && ov.textContent.includes("Bells")); closeModal();
+      localStorage.setItem(K, "35"); checkWhatsNew(); T("only newer entries shown", !ov.hidden && !ov.textContent.includes("Spelling") && ov.textContent.includes("quizzes")); closeModal();
       localStorage.removeItem(K); const nm = S.name; S.name = ""; checkWhatsNew(); T("brand-new install sees nothing", ov.hidden); S.name = nm;
-      click('[data-act="parents"]'); const g4 = document.querySelector('[data-act="gateok"]'); document.querySelector("#gate").value = g4.dataset.v; g4.click(); click('[data-act="whatsnew"]'); T("What's new can be reopened from the grown-ups panel", !ov.hidden && ov.textContent.includes("sound")); closeModal(); localStorage.removeItem(K); }
+      click('[data-act="parents"]'); const g4 = document.querySelector('[data-act="gateok"]'); document.querySelector("#gate").value = g4.dataset.v; g4.click(); click('[data-act="whatsnew"]'); T("What's new can be reopened from the grown-ups panel", !ov.hidden && ov.textContent.includes("quizzes")); closeModal(); localStorage.removeItem(K); }
     // ---- grown-ups question varies
     { const seen = new Set(); let same = false, prev = ""; for (let i = 0; i < 40; i++) { click('[data-act="parents"]'); const q = document.querySelector("#overlay p").textContent, v = document.querySelector('[data-act="gateok"]').dataset.v; seen.add(q); if (q === prev) same = true; prev = q; if (!/^\d+$/.test(v) || +v <= 0) same = true; click('[data-act="close"]'); }
       T("grown-ups question varies and never repeats back to back", seen.size >= 15 && !same, seen.size + " different"); }
@@ -134,6 +134,24 @@
       const mine = [...document.querySelectorAll(".pm.me")].map(e => e.textContent).filter(t => !t.startsWith("🎙️")); T("whole sentence captured once, not in pieces", mine.length === 1 && mine[0] === "tell me a joke", JSON.stringify(mine));
       T("exactly one answer", document.querySelectorAll(".pm.pip").length === pipsBefore + 1);
       click('[data-act="pipclose"]'); S.mic = false; save(); delete window.SpeechRecognition; }
+    // ---- My quizzes (custom)
+    { S.lang = "en"; save(); localStorage.removeItem(cqKey()); R = null; viewHome(); click('[data-act="parents"]'); const g6 = document.querySelector('[data-act="gateok"]'); document.querySelector("#gate").value = g6.dataset.v; g6.click();
+      click('[data-act="cqpanel"]'); T("My quizzes panel opens, empty", !!document.querySelector('[data-act="cqnew"]') && ov.textContent.includes("No quizzes yet")); click('[data-act="cqnew"]');
+      document.querySelector("#cqt").value = "Family <b>Quiz</b> | x"; document.querySelector('[data-icon="🐾"]').click(); T("icon pick keeps typed name", document.querySelector("#cqt").value.includes("Family"));
+      const fill = (q, c, w1, w2) => { document.querySelector("#cqq").value = q; document.querySelector("#cqc").value = c; document.querySelector("#cqw1").value = w1; document.querySelector("#cqw2").value = w2 || ""; click('[data-act="cqaddq"]'); };
+      click('[data-act="cqaddq"]'); T("empty question is refused with a message", document.querySelector("#cqmsg").textContent.length > 5 && QE.qs.length === 0);
+      fill("What is our dog called?", "Rex", "Max", "Bella"); fill("Which city do we live in?", "Colombo", "Kandy"); T("questions added", QE.qs.length === 2);
+      document.querySelector("#cqbulk").value = "What is 2+2? | 4 | 3 | 5\nbad line only\nColour of grass | green | blue | red | pink | purple"; click('[data-act="cqbulkadd"]'); T("bulk paste adds good lines, skips bad ones", QE.qs.length === 4 && document.querySelector("#cqmsg").textContent.includes("skipped"));
+      T("max 3 wrong answers kept and text cleaned", QE.qs[3][2].length === 3 && !QE.title.includes("<") && !QE.title.includes("|"));
+      click('[data-act="cqsave"]'); T("quiz saved only after a name and 3+ questions", cqLoad().length === 1 && cqLoad()[0].qs.length === 4);
+      closeModal(); R = null; viewHome(); const isl = document.querySelector('.island[data-play^="cq:"]'); T("custom quiz shows as an island on home", !!isl && isl.textContent.includes("Family") && isl.textContent.includes("4"));
+      noOverflow("home with custom quiz"); targets(".island", "custom island");
+      isl.click(); T("custom round starts with its own questions", R.k === "custom" && ["Rex", "Colombo", "4", "green"].some(x => R.q.options.includes(x)));
+      for (let n = 0; n < 5; n++) { const q = R.q; document.querySelectorAll(".opt")[q.answer].click(); await new Promise(r => setTimeout(r, 1100)); }
+      T("custom round completes and counts", S.done.custom === 1 && S.ok.custom >= 4, JSON.stringify(S.done)); T("custom topic tracked under the quiz name", Object.keys(S.stats).some(k => k.startsWith("custom|Family")));
+      R = null; viewHome(); const al = document.querySelector('.island[data-play^="cq:"]'); T("play again key works for custom", !!al);
+      click('[data-act="parents"]'); const g7 = document.querySelector('[data-act="gateok"]'); document.querySelector("#gate").value = g7.dataset.v; g7.click(); click('[data-act="cqpanel"]'); const w0 = window.confirm; window.confirm = () => true; click('[data-act="cqdel"]'); window.confirm = w0;
+      T("quiz can be deleted and island disappears", cqLoad().length === 0); click('[data-act="parentsback"]'); click('[data-act="close"]'); R = null; viewHome(); T("no custom island after delete", !document.querySelector('.island[data-play^="cq:"]')); }
     // ---- Ask Pip
     S.lang = "en"; save(); R = null; viewHome(); click('[data-play="math"]');
     click('[data-act="pip"]'); T("Pip panel opens with chips", !!document.querySelector(".pipchat") && document.querySelectorAll("[data-pipq]").length >= 6);
@@ -172,7 +190,7 @@
     T("reset erases progress and returns to setup", S.name === "" && S.stars === 0 && !!document.querySelector("#nm"));
   } catch (e) { T("test run crashed", false, e.stack || e.message); }
   T("no JavaScript errors during the run", errs.length === 0, errs.join(" | "));
-  localStorage.removeItem("pip-e2e-test"); localStorage.removeItem("pip-e2e-test-seen"); localStorage.removeItem("pip-e2e-test-profiles"); localStorage.removeItem("pip-e2e-test-p2"); localStorage.removeItem("pip-e2e-test-build");
+  localStorage.removeItem("pip-e2e-test"); localStorage.removeItem("pip-e2e-test-seen"); localStorage.removeItem("pip-e2e-test-profiles"); localStorage.removeItem("pip-e2e-test-p2"); localStorage.removeItem("pip-e2e-test-build"); localStorage.removeItem("pip-e2e-test-quizzes");
   const pass = res.filter(r => r.ok).length, rep = document.getElementById("report"); rep.style.display = "block";
   rep.innerHTML = `<b>${pass}/${res.length} passed</b>\n` + res.map(r => `<span class="${r.ok ? "p" : "f"}">${r.ok ? "PASS" : "FAIL"}</span> ${r.n}${r.ok || !r.d ? "" : "  → " + r.d}`).join("\n");
   document.title = (pass === res.length ? "ALL PASS " : "FAILURES ") + pass + "/" + res.length;
