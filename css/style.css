@@ -129,3 +129,15 @@ p>.btn,.sticky-cta>.btn{margin:6px 5px}
 .micbtn{background:#ffe0e0;border-color:#e63946;width:100%}
 .top{gap:8px}.top .icon-btn{width:48px;height:48px;font-size:1.4rem;flex:none}
 .pipin{display:flex;gap:8px;margin:8px 0}.pipin input{flex:1;min-width:0;font-size:1.1rem;padding:10px 12px;border:2px solid #ffb703;border-radius:14px}
+
+.modal:has(.pp){padding:14px 14px 18px;text-align:left}
+.pphead{display:flex;align-items:center;justify-content:space-between;position:sticky;top:-14px;background:#fff;padding:6px 0 8px;z-index:2}
+.pphead h2{margin:0;font-size:1.3rem}.pphead .icon-btn{width:44px;height:44px;font-size:1.2rem;flex:none}
+.psec{background:#f6fbff;border-radius:16px;padding:12px;margin:10px 0}
+.psec h3{margin:.2em 0 .4em;font-size:1rem}.psec table{width:100%;margin:6px 0}
+.psec.small{display:flex;flex-direction:column;gap:6px;background:none;padding:4px 6px;color:#555}
+.prow{display:flex;flex-wrap:wrap;gap:8px;margin:6px 0 10px}.prow .btn{font-size:.95rem;min-height:44px;padding:8px 14px;margin:0}
+.trow{display:flex;align-items:center;justify-content:space-between;gap:12px;padding:10px 4px;border-bottom:1px solid #e3eef6;font-weight:700;min-height:48px;cursor:pointer}
+.trow:last-child{border-bottom:0}.trow small{display:block;font-weight:400;color:#555;margin-top:4px;line-height:1.3}
+.trow input{width:26px;height:26px;flex:none}
+.pfoot{justify-content:center;margin-top:12px}
