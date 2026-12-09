@@ -1,5 +1,5 @@
 // Pip's Learning Adventure — all state is stored locally (localStorage). No network, no tracking.
-const BUILD = "21";
+const BUILD = "22";
 const KEY = window.PIP_KEY || "pip-adventure-v1", ROUND = 5, BREAK_MS = 15 * 60 * 1000;
 const SUBJECTS = [["math","i-math","🔢"],["reading","i-read","📚"],["english","i-eng","🗣️"],["science","i-sci","🔬"],["world","i-world","🌍"],["logic","i-logic","🧩"],["memory","i-mem","🃏"],["trace","i-trace","✏️"]];
 const KEYS = SUBJECTS.map(x => x[0]), MAXLVL = 5;
@@ -269,9 +269,19 @@ function viewShop() {
 }
 function modal(html) { ov.innerHTML = `<div class="modal">${html}</div>`; ov.hidden = false; }
 function closeModal() { ov.hidden = true; ov.innerHTML = ""; }
+let lastGate = "";
+function gateSum() { // grown-up check: varied sums, never the same one twice in a row
+  let expr, v, n = 0;
+  do {
+    const a = rnd(6, 12), b = rnd(6, 12), c = rnd(3, 9), d = rnd(11, 49), e = rnd(11, 49);
+    const kinds = [() => [`${a} × ${b}`, a * b], () => [`${a} × ${b} + ${c}`, a * b + c], () => [`(${c} + ${rnd(3, 9)}) × ${rnd(3, 6)}`, 0], () => [`${a} × ${b} − ${c}`, a * b - c], () => [`${d} + ${e} + ${a}`, d + e + a], () => [`${d + e} − ${d}`, e], () => [`${a + 20} × ${rnd(3, 5)}`, 0]];
+    const k = pick(kinds)(); expr = k[0]; v = k[1]; if (!v) v = Function('"use strict";return (' + expr.replace(/×/g, "*") + ")")();
+  } while (expr === lastGate && ++n < 20);
+  lastGate = expr; return [expr, v];
+}
 function parents() {
-  const a = rnd(6, 9), b = rnd(6, 9);
-  modal(`<h2>👪 ${L().gate}</h2><p>${L().gateQ(a, b)}</p><input id="gate" type="text" inputmode="numeric"><p><button class="btn" data-act="gateok" data-v="${a * b}">${L().ok}</button> <button class="btn ghost" data-act="close">${L().close}</button></p>`);
+  const [expr, v] = gateSum();
+  modal(`<h2>👪 ${L().gate}</h2><p>${L().gateQ2(expr)}</p><input id="gate" type="text" inputmode="numeric"><p><button class="btn" data-act="gateok" data-v="${v}">${L().ok}</button> <button class="btn ghost" data-act="close">${L().close}</button></p>`);
 }
 function panelInsights() {
   const row = x => `<tr><td>${topicLabel(x.t)} <small>(${L()[x.k]})</small></td><td>${Math.round(x.acc * 100)}% ${L().firstTry}</td><td>${x.a} ${L().asked}</td></tr>`;
