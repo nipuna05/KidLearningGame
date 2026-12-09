@@ -1,5 +1,5 @@
 // Pip's Learning Adventure — all state is stored locally (localStorage). No network, no tracking.
-const BUILD = "15";
+const BUILD = "16";
 const KEY = window.PIP_KEY || "pip-adventure-v1", ROUND = 5, BREAK_MS = 15 * 60 * 1000;
 const SUBJECTS = [["math","i-math","🔢"],["reading","i-read","📚"],["english","i-eng","🗣️"],["science","i-sci","🔬"],["world","i-world","🌍"],["logic","i-logic","🧩"],["memory","i-mem","🃏"],["trace","i-trace","✏️"]];
 const KEYS = SUBJECTS.map(x => x[0]), MAXLVL = 5;
@@ -271,7 +271,7 @@ function parentPanel() {
   <p>${L().lang}: <button class="btn ${S.lang === "en" ? "green" : "ghost"}" data-lang="en" data-keep="1">EN</button> <button class="btn ${S.lang === "si" ? "green" : "ghost"}" data-lang="si" data-keep="1">සිං</button></p>
   <p><label><input type="checkbox" id="snd" ${S.sound ? "checked" : ""}> ${L().sound}</label> &nbsp; <label><input type="checkbox" id="vc" ${S.voice ? "checked" : ""}> ${L().voice}</label></p>
   <p><label><input type="checkbox" id="mic" ${S.mic ? "checked" : ""}> ${L().micOpt}</label><br><small>${L().micNote}</small></p>
-  <p><small>${[1, 2, 3, 4, 5].map(i => `L${i} = ${L().levelLabels[i - 1]}`).join(" · ")}</small></p><p>${L().stage}:<br>${L().stages.map((n, i) => `<button class="btn ${i === S.stage ? "green" : "ghost"}" style="font-size:.95rem;min-height:44px;margin:2px" data-stage="${i}" data-keep="1">${n}</button>`).join("")}</p><p><small>${L().disclaimer}</small></p><p><small>${L().privacy}</small></p><p><small>v${BUILD}</small></p><p><button class="btn green" data-act="report">🖨️ ${L().printReport}</button></p>
+  <p><small>${[1, 2, 3, 4, 5].map(i => `L${i} = ${L().levelLabels[i - 1]}`).join(" · ")}</small></p><p>${L().stage}:<br>${L().stages.map((n, i) => `<button class="btn ${i === S.stage ? "green" : "ghost"}" style="font-size:.95rem;min-height:44px;margin:2px" data-stage="${i}" data-keep="1">${n}</button>`).join("")}</p><p><small>${L().disclaimer}</small></p><p><small>${L().privacy} <a href="privacy.html" target="_blank" rel="noopener">${L().privacyLink}</a></small></p><p><small>v${BUILD}</small></p><p><button class="btn green" data-act="report">🖨️ ${L().printReport}</button></p>
   <p><button class="btn orange" data-act="reset" style="font-size:1rem;min-height:44px">${L().reset}</button> ${P.ids.length > 1 ? `<button class="btn ghost" data-act="rmplayer" style="font-size:1rem;min-height:44px">${L().removePlayer}</button>` : ""} <button class="btn" data-act="close">${L().close}</button></p>`);
 }
 function openProfile(id, skipSave, fresh) {

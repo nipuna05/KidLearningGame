@@ -44,7 +44,9 @@ A 💬 button in the top bar opens an **offline** helper: tap-to-ask chips (hint
 Up to 6 kids can share one device. Home → 👥 Players switches or adds a player; each has their own name, stars, level, stickers and report. A grown-up can remove a player in the grown-ups panel. Everything stays in this browser's local storage.
 
 ## Android app (Capacitor)
-The same web game is packaged as an Android app with Capacitor. The `android/` and `www/` folders are generated, not committed.
-- **Get an APK without installing anything:** GitHub → Actions → "Android debug APK" → Run workflow, then download the `pips-adventure-debug-apk` artifact and install it on the phone (allow "install unknown apps").
+The same web game is packaged as an Android app with Capacitor. The `android/` and `www/` folders are generated, not committed. Icon and splash come from `assets/` (generated into the app by `@capacitor/assets`).
+- **Get an APK without installing anything:** GitHub → Actions → "Android build" → Run workflow, then download the `pips-adventure-android` artifact (debug APK for testing; unsigned release APK/AAB too).
+- **Signed release for Play Store testing:** create a keystore once (`keytool -genkeypair -v -keystore release.jks -alias pip -keyalg RSA -keysize 2048 -validity 10000`), keep it somewhere safe and backed up (losing it means you can never update the app), then add repo secrets `ANDROID_KEYSTORE_B64` (`base64 release.jks`), `ANDROID_KEYSTORE_PASSWORD` and `ANDROID_KEY_ALIAS`. The workflow then also outputs `pips-release.apk` and `pips-release.aab` (the signing step is untested until a keystore exists).
 - **Locally:** needs Node, JDK 17+ and the Android SDK: `npm install`, `npm run android:add`, then open `android/` in Android Studio.
-- Inside the app, voice reading works; the microphone button stays hidden because Android WebView has no speech recognition. This is a debug build for testing only; a Play Store release needs signing, a proper icon and a privacy policy.
+- Inside the app, read-aloud works; the microphone button stays hidden because Android WebView has no speech recognition.
+- **Before the Play Store:** privacy policy is at `privacy.html` (draft, needs review), plus the Play "Designed for Families" declaration, data-safety form, screenshots and a store description.

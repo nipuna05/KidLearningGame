@@ -1,9 +1,13 @@
-name: Android debug APK
+name: Android build
 on:
   workflow_dispatch:
 jobs:
   apk:
     runs-on: ubuntu-latest
+    env:
+      KS_B64: ${{ secrets.ANDROID_KEYSTORE_B64 }}
+      KS_PASS: ${{ secrets.ANDROID_KEYSTORE_PASSWORD }}
+      KS_ALIAS: ${{ secrets.ANDROID_KEY_ALIAS }}
     steps:
       - uses: actions/checkout@v4
       - uses: actions/setup-node@v4
@@ -12,10 +16,26 @@ jobs:
         with: { distribution: temurin, java-version: 21 }
       - run: npm install
       - run: npm run android:add
+      - run: npx capacitor-assets generate --android
       - run: npx cap sync android
-      - run: ./gradlew assembleDebug
+      - run: ./gradlew assembleDebug assembleRelease bundleRelease
         working-directory: android
+      - name: Sign release (only if keystore secrets exist)
+        if: env.KS_B64 != ''
+        run: |
+          echo "$KS_B64" | base64 -d > release.jks
+          BT=$(ls -d $ANDROID_HOME/build-tools/* | sort -V | tail -1)
+          UNSIGNED=android/app/build/outputs/apk/release/app-release-unsigned.apk
+          $BT/zipalign -p 4 $UNSIGNED aligned.apk
+          $BT/apksigner sign --ks release.jks --ks-key-alias "$KS_ALIAS" --ks-pass env:KS_PASS --out pips-release.apk aligned.apk
+          jarsigner -keystore release.jks -storepass "$KS_PASS" -signedjar pips-release.aab android/app/build/outputs/bundle/release/app-release.aab "$KS_ALIAS"
+          rm release.jks
       - uses: actions/upload-artifact@v4
         with:
-          name: pips-adventure-debug-apk
-          path: android/app/build/outputs/apk/debug/app-debug.apk
+          name: pips-adventure-android
+          path: |
+            android/app/build/outputs/apk/debug/app-debug.apk
+            pips-release.apk
+            pips-release.aab
+            android/app/build/outputs/bundle/release/app-release.aab
+          if-no-files-found: warn
