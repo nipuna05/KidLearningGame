@@ -1,5 +1,5 @@
 // Pip's Learning Adventure — all state is stored locally (localStorage). No network, no tracking.
-const BUILD = "47";
+const BUILD = "48";
 const KEY = window.PIP_KEY || "pip-adventure-v1", ROUND = 5, BREAK_MS = 15 * 60 * 1000;
 const SUBJECTS = [["math","i-math","🔢"],["reading","i-read","📚"],["english","i-eng","🗣️"],["science","i-sci","🔬"],["world","i-world","🌍"],["logic","i-logic","🧩"],["memory","i-mem","🃏"],["trace","i-trace","✏️"],["spell","i-spell","🐝"]];
 const KEYS = SUBJECTS.map(x => x[0]).concat("custom"), MAXLVL = 5;
@@ -13,7 +13,7 @@ const defaults = () => ({ name: "", avatar: "🦊", lang: "en", sound: true, voi
 const PKEY = KEY + "-profiles", pkey = id => id === "p1" ? KEY : KEY + "-" + id;
 let P = (() => { try { const p = JSON.parse(localStorage.getItem(PKEY)); if (p && Array.isArray(p.ids) && p.ids.length && p.ids.includes(p.cur)) return p; } catch (e) {} return { ids: ["p1"], cur: "p1" }; })();
 const saveP = () => localStorage.setItem(PKEY, JSON.stringify(P));
-const readProfile = id => { let o = {}; try { o = JSON.parse(localStorage.getItem(pkey(id)) || "{}"); } catch (e) {} const s = Object.assign(defaults(), o); ["lvl","done","ok","tot"].forEach(f => { s[f] = Object.assign(zero(f === "lvl" ? 1 : 0), s[f]); }); return s; };
+const readProfile = id => { let o = {}; try { o = JSON.parse(localStorage.getItem(pkey(id)) || "{}"); } catch (e) {} const s = Object.assign(defaults(), o); s.name = String(s.name || "").replace(/[\s\u200b-\u200f\ufeff]+/g, " ").trim(); ["lvl","done","ok","tot"].forEach(f => { s[f] = Object.assign(zero(f === "lvl" ? 1 : 0), s[f]); }); return s; };
 let S = readProfile(P.cur);
 let guest = false; // guest = play without saving
 const save = () => { if (!guest) localStorage.setItem(pkey(P.cur), JSON.stringify(S)); };
@@ -473,7 +473,7 @@ document.addEventListener("click", e => {
     editname() { closeModal(); R = null; editing = true; setupStep = 1; setupName = S.name; viewSetup(); },
     editsave() { keepName(); const v = setupName.trim(); if (!v) { $("#nm").focus(); return; } S.name = v; editing = false; save(); viewHome(); },
     editcancel() { editing = false; viewHome(); },
-    parentcreate: parentCreate, parentok: parentOk, parentback() { render(); }, login: viewParentLogin, mkparent: viewParentCreate,
+    parentcreate: parentCreate, parentok: parentOk, parentback() { if (guest && !S.name) guest = false; render(); }, login: viewParentLogin, mkparent: viewParentCreate,
     guest: startGuest, guestgo: guestGo, guestback: guestBack, pinok: pinOk, pinset: pinPanel, parentpanel: parentPanel,
     pinsave() { const v = ($("#pinnew") || {}).value || ""; if (!/^\d{4}$/.test(v)) { $("#pinnew").focus(); return; } S.pin = v; save(); parentPanel(); },
     pinrm() { S.pin = ""; save(); parentPanel(); },
