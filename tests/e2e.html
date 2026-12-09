@@ -84,6 +84,14 @@
     T("home is Sinhala", app.textContent.includes("ගණිතය") && !app.textContent.includes("Maths")); noOverflow("home (Sinhala)");
     // ---- Sinhala rounds
     for (const k of ["math", "reading", "science", "world"]) await quiz(k, k + "/si");
+    // ---- sound themes
+    { R = null; viewHome(); click('[data-act="parents"]'); const g3 = document.querySelector('[data-act="gateok"]'); document.querySelector("#gate").value = g3.dataset.v; g3.click();
+      T("sound style buttons shown", document.querySelectorAll("[data-theme]").length === 5); targets("[data-theme]", "sound themes");
+      let thrown = ""; for (const k of Object.keys(THEMES)) { try { document.querySelector(`[data-theme="${k}"]`).click(); T("theme " + k + " selected", S.theme === k); for (const e of ["good", "bad", "win", "tap", "cheer"]) sfx[e](); } catch (e) { thrown = k + ": " + e.message; } }
+      T("all themes play without errors", thrown === "", thrown);
+      T("animal sound matched to question", ANIMALS.some(a => a[0].test("What does the cat say? 🐱")) && ANIMALS.some(a => a[0].test("🐘")) && !ANIMALS.some(a => a[0].test("2 + 3")));
+      document.querySelector("#fun").click(); document.querySelector("#fun").dispatchEvent(new Event("change", { bubbles: true })); T("animal sounds can be switched off", S.fun === false);
+      S.theme = "classic"; S.fun = true; save(); click('[data-act="close"]'); }
     // ---- Ask Pip
     S.lang = "en"; save(); R = null; viewHome(); click('[data-play="math"]');
     click('[data-act="pip"]'); T("Pip panel opens with chips", !!document.querySelector(".pipchat") && document.querySelectorAll("[data-pipq]").length >= 6);

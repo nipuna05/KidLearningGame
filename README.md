@@ -53,3 +53,6 @@ The same web game is packaged as an Android app with Capacitor. The `android/` a
 
 ## Open chat with Pip (build 17, optional)
 Kids can type or say any question to Pip. It uses an AI model through a small Cloudflare Worker in `worker/` (free Cloudflare AI by default, no API key needed; no key ever goes in the app). It is **hidden until you deploy the Worker and set `PIP_CHAT_URL` in `js/config.js`**, and then **off by default**: a grown-up must switch it on in the grown-ups panel. Built-in answers (hints, jokes...) and safety words are always handled on the device first. See `worker/README.md` for deployment, safety rules and limits.
+
+## Sounds (build 20)
+Grown-ups panel → Sound style: Classic, Bubbles, Bells, Game or Birds (tap / right / wrong / win sounds). "Animal sounds and cheers" plays a short synthesised animal noise after a correct answer about a cat, dog, cow, sheep, duck, bird, frog, lion, elephant, horse, mouse, monkey or pig, and a crowd cheer after a good round. All sounds are generated in the browser (no audio files, no downloads). They are simple synth approximations and have only been tested for errors, not by ear on a phone.

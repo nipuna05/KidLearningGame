@@ -1,5 +1,5 @@
 // Pip's Learning Adventure — all state is stored locally (localStorage). No network, no tracking.
-const BUILD = "19";
+const BUILD = "20";
 const KEY = window.PIP_KEY || "pip-adventure-v1", ROUND = 5, BREAK_MS = 15 * 60 * 1000;
 const SUBJECTS = [["math","i-math","🔢"],["reading","i-read","📚"],["english","i-eng","🗣️"],["science","i-sci","🔬"],["world","i-world","🌍"],["logic","i-logic","🧩"],["memory","i-mem","🃏"],["trace","i-trace","✏️"]];
 const KEYS = SUBJECTS.map(x => x[0]), MAXLVL = 5;
@@ -7,7 +7,7 @@ const zero = v => Object.fromEntries(KEYS.map(k => [k, v]));
 const STICKERS = ["🦄","🐉","🚀","🛸","🦖","🐙","🦋","🐬","🌈","🏆","🎨","🎸","🧸","🍭","🍕","🍦","🛼","⚡","🔮","👑","🦁","🐼","🐧","🌋"];
 const SHOP = [["🎩",15],["👑",30],["🎓",20],["🧢",15],["🕶️",25],["🎀",15],["🪖",35],["🌟",50]];
 const AVATARS = ["🦊","🐼","🐯","🐰","🐸","🦁"];
-const defaults = () => ({ name: "", avatar: "🦊", lang: "en", sound: true, voice: true, mic: false, chat: false, stars: 0, hat: "", hats: [], stickers: [], streak: 0, lastDay: "", dailyDay: "",
+const defaults = () => ({ name: "", avatar: "🦊", lang: "en", sound: true, voice: true, theme: "classic", fun: true, mic: false, chat: false, stars: 0, hat: "", hats: [], stickers: [], streak: 0, lastDay: "", dailyDay: "",
   stats: {}, stage: 0, last: "", goalDay: "", goalCount: 0, goalPaid: false, lvl: zero(1), done: zero(0), ok: zero(0), tot: zero(0) });
 // several players per device: p1 keeps the original key, others use KEY-pN
 const PKEY = KEY + "-profiles", pkey = id => id === "p1" ? KEY : KEY + "-" + id;
@@ -29,8 +29,53 @@ function tone(freqs, dur = .12, type = "triangle") {
     freqs.forEach(f => { const o = ac.createOscillator(), g = ac.createGain(); o.type = type; o.frequency.value = f; g.gain.setValueAtTime(.18, t); g.gain.exponentialRampToValueAtTime(.001, t + dur); o.connect(g).connect(ac.destination); o.start(t); o.stop(t + dur); t += dur * .8; });
   } catch (e) {}
 }
+// note: {f, d, type, g (gain), to (slide to Hz), vib (vibrato Hz), at (delay s), h (add a bell overtone)}
+function play(notes) {
+  if (!S.sound) return;
+  try { ac = ac || new (window.AudioContext || window.webkitAudioContext)(); const t0 = ac.currentTime;
+    notes.forEach(n => { const t = t0 + (n.at || 0), g = ac.createGain(), o = ac.createOscillator(); o.type = n.type || "sine"; o.frequency.setValueAtTime(n.f, t);
+      if (n.to) o.frequency.exponentialRampToValueAtTime(n.to, t + n.d);
+      if (n.vib) { const l = ac.createOscillator(), lg = ac.createGain(); l.frequency.value = n.vib; lg.gain.value = n.f * .05; l.connect(lg).connect(o.frequency); l.start(t); l.stop(t + n.d); }
+      g.gain.setValueAtTime(.0001, t); g.gain.exponentialRampToValueAtTime(n.g || .18, t + .01); g.gain.exponentialRampToValueAtTime(.001, t + n.d); o.connect(g).connect(ac.destination); o.start(t); o.stop(t + n.d + .02);
+      if (n.h) { const o2 = ac.createOscillator(), g2 = ac.createGain(); o2.frequency.value = n.f * 2.76; g2.gain.setValueAtTime((n.g || .18) * .4, t); g2.gain.exponentialRampToValueAtTime(.001, t + n.d * .5); o2.connect(g2).connect(ac.destination); o2.start(t); o2.stop(t + n.d); } });
+  } catch (e) {}
+}
+const seq = (fs, d, o = {}, gap = .8) => fs.map((f, i) => Object.assign({ f, d, at: i * d * gap }, o));
+function noise(d, f0, f1, g = .25) {
+  if (!S.sound) return; try { ac = ac || new (window.AudioContext || window.webkitAudioContext)(); const n = ac.sampleRate * d, buf = ac.createBuffer(1, n, ac.sampleRate), data = buf.getChannelData(0); for (let i = 0; i < n; i++) data[i] = Math.random() * 2 - 1;
+    const src = ac.createBufferSource(), bp = ac.createBiquadFilter(), gn = ac.createGain(), t = ac.currentTime; src.buffer = buf; bp.type = "bandpass"; bp.Q.value = 1.2; bp.frequency.setValueAtTime(f0, t); bp.frequency.linearRampToValueAtTime(f1, t + d);
+    gn.gain.setValueAtTime(.0001, t); gn.gain.linearRampToValueAtTime(g, t + d * .3); gn.gain.linearRampToValueAtTime(.0001, t + d); src.connect(bp).connect(gn).connect(ac.destination); src.start(t); } catch (e) {}
+}
 const buzz = ms => { try { if (S.sound && navigator.vibrate) navigator.vibrate(ms); } catch (e) {} };
-const sfx = { good: () => { tone([523, 659, 784]); buzz(30); }, bad: () => { tone([330, 262], .18, "sine"); buzz([20, 40, 20]); }, win: () => { tone([523, 659, 784, 1047], .15); buzz([40, 30, 80]); }, tap: () => tone([440], .05) };
+const THEMES = {
+  classic: { good: () => tone([523, 659, 784]), bad: () => tone([330, 262], .18, "sine"), win: () => tone([523, 659, 784, 1047], .15), tap: () => tone([440], .05) },
+  bubbles: { good: () => play([{ f: 500, to: 1000, d: .1 }, { f: 700, to: 1400, d: .12, at: .1 }]), bad: () => play([{ f: 300, to: 200, d: .22, g: .12 }]), win: () => play([400, 560, 750, 1000, 1300].map((f, i) => ({ f, to: f * 1.8, d: .12, at: i * .09 }))), tap: () => play([{ f: 600, to: 1000, d: .05, g: .1 }]) },
+  bells: { good: () => play(seq([1047, 1319, 1568], .5, { h: 1, g: .14 }, .3)), bad: () => play([{ f: 392, d: .5, h: 1, g: .1 }]), win: () => play(seq([784, 988, 1175, 1568, 1976], .6, { h: 1, g: .13 }, .25)), tap: () => play([{ f: 1319, d: .18, h: 1, g: .08 }]) },
+  chip: { good: () => play(seq([523, 784, 1047], .08, { type: "square", g: .08 }, 1)), bad: () => play(seq([262, 196], .15, { type: "square", g: .07 }, 1)), win: () => play(seq([523, 659, 784, 1047, 784, 1047], .1, { type: "square", g: .08 }, 1)), tap: () => play([{ f: 880, d: .04, type: "square", g: .05 }]) },
+  animals: { good: () => play([{ f: 900, to: 1500, d: .09 }, { f: 1200, to: 1800, d: .09, at: .1 }, { f: 1000, to: 1700, d: .1, at: .2 }]), bad: () => play([{ f: 200, to: 130, d: .35, type: "sawtooth", g: .07, vib: 6 }]), win: () => { play([{ f: 1000, to: 1800, d: .1 }, { f: 1200, to: 2000, d: .1, at: .12 }, { f: 900, to: 1600, d: .1, at: .24 }, { f: 1300, to: 2100, d: .12, at: .36 }]); }, tap: () => play([{ f: 300, to: 600, d: .07, g: .12 }]) }
+};
+const theme = () => THEMES[S.theme] || THEMES.classic;
+const sfx = { good: () => { theme().good(); buzz(30); }, bad: () => { theme().bad(); buzz([20, 40, 20]); }, win: () => { theme().win(); buzz([40, 30, 80]); }, tap: () => theme().tap(), cheer: () => { if (S.fun !== false) noise(1.1, 900, 2200, .22); } };
+// Fun animal sounds, synthesised (no audio files). Played after a correct answer when the question is about that animal.
+const ANIMALS = [
+  [/cat|kitten|🐱|🐈|පූසා|බළලා/i, () => play([{ f: 600, to: 900, d: .18, vib: 7, g: .12 }, { f: 900, to: 450, d: .3, vib: 6, g: .12, at: .18 }])],
+  [/dog|puppy|🐶|🐕|බල්ලා/i, () => play([{ f: 300, to: 160, d: .12, type: "sawtooth", g: .09 }, { f: 300, to: 160, d: .14, type: "sawtooth", g: .09, at: .22 }])],
+  [/cow|calf|🐮|🐄|එළදෙන|ගවයා/i, () => play([{ f: 150, to: 110, d: .9, type: "sawtooth", g: .09, vib: 5 }])],
+  [/sheep|lamb|🐑|බැටළු/i, () => play([{ f: 330, to: 300, d: .6, type: "sawtooth", g: .07, vib: 22 }])],
+  [/duck|🦆|තාරාවා/i, () => play([{ f: 520, to: 330, d: .12, type: "square", g: .06 }, { f: 520, to: 330, d: .12, type: "square", g: .06, at: .18 }])],
+  [/bird|chick|hen|🐔|🐦|🐥|කුරුල්ලා/i, () => play(seq([1800, 2200, 1900, 2400], .07, { to: 2600, g: .08 }, 1.3))],
+  [/frog|🐸|ගෙම්බා/i, () => play([{ f: 200, to: 140, d: .12, type: "square", g: .06, vib: 30 }, { f: 220, to: 150, d: .12, type: "square", g: .06, at: .18, vib: 30 }])],
+  [/lion|tiger|🦁|🐯|සිංහයා|කොටියා/i, () => { play([{ f: 110, to: 70, d: .9, type: "sawtooth", g: .1, vib: 25 }]); noise(.8, 300, 150, .12); }],
+  [/elephant|🐘|අලියා/i, () => play([{ f: 400, to: 900, d: .5, type: "sawtooth", g: .07, vib: 12 }])],
+  [/horse|🐴|🐎|අශ්වයා/i, () => play([{ f: 700, to: 1100, d: .15, type: "sawtooth", g: .06, vib: 25 }, { f: 1100, to: 500, d: .35, type: "sawtooth", g: .06, at: .15, vib: 25 }])],
+  [/mouse|mice|🐭|🐁|මීයා/i, () => play(seq([2400, 2700, 2400], .05, { g: .06 }, 1.4))],
+  [/monkey|🐒|වඳුරා/i, () => play(seq([700, 900, 700, 950, 750], .09, { to: 1100, g: .08, vib: 12 }, 1))],
+  [/pig|🐷|🐖|ඌරා/i, () => play([{ f: 220, to: 160, d: .14, type: "sawtooth", g: .08, vib: 18 }, { f: 230, to: 160, d: .14, type: "sawtooth", g: .08, at: .2, vib: 18 }])]
+];
+function animalFx(q) {
+  if (!S.sound || S.fun === false || !q) return; const txt = [q.text, q.big, q.options && q.options[q.answer]].join(" ");
+  const hit = ANIMALS.find(a => a[0].test(txt)); if (hit) setTimeout(hit[1], 350);
+}
 function say(text, lang) {
   if (!S.voice || !text || !("speechSynthesis" in window)) return;
   try { speechSynthesis.cancel(); const u = new SpeechSynthesisUtterance(text); u.lang = lang || L()._speech; u.rate = .85; speechSynthesis.speak(u); } catch (e) {}
@@ -191,7 +236,7 @@ function answer(i, btn) {
     const pill = document.querySelector(".top .pill"); if (pill) { pill.textContent = "⭐ " + S.stars; pill.classList.remove("bump"); void pill.offsetWidth; pill.classList.add("bump"); }
     R.ok += R.wrong === 0 ? 1 : 0; R.combo = R.wrong === 0 ? R.combo + 1 : 0; record(q, R.wrong === 0, R.wrong, false);
     fb.textContent = (R.combo > 1 ? L().combo(R.combo) + " " : "") + pick(L().great) + " " + "⭐".repeat(gain); if (R.combo >= 3) confetti(20);
-    say(pick(L().great)); nextAfter(900);
+    say(pick(L().great)); animalFx(q); nextAfter(900);
   } else {
     btn.classList.add("bad"); sfx.bad(); R.wrong++; R.combo = 0;
     if (R.wrong >= maxTries(q)) { R.locked = true; fb.textContent = L().showAnswer; document.querySelectorAll(".opt")[q.answer].classList.add("good"); document.querySelectorAll(".opt").forEach(b => b.style.pointerEvents = "none"); record(q, false, R.wrong, true); nextAfter(1900); }
@@ -208,7 +253,7 @@ function endRound() {
   let bonus = R.stars; S.stars += bonus - (R.paid || 0);
   const free = STICKERS.filter(s => !S.stickers.includes(s)); let sticker = pick(free.length ? free : STICKERS), dup = !free.length;
   if (dup) { S.stars += 2; } else S.stickers.push(sticker);
-  save(); sfx.win(); confetti(60);
+  save(); sfx.win(); if (R.ok >= 3) setTimeout(sfx.cheer, 500); confetti(60);
   app.innerHTML = `${topbar(true)}<h1>${L().roundDone}</h1>${mascot("6rem")}<div class="bubble">${L().earned(bonus)}<div class="stars">${"⭐".repeat(Math.min(15, bonus))}</div>${up ? `<div>🆙 ${L().levelUp}</div>` : ""}${goalMsg}</div>
   <div class="qcard"><div>${dup ? L().dupSticker : L().newSticker}</div><div class="qbig">${sticker}</div></div>
   <p style="text-align:center"><button class="btn green" data-play="${k}">${L().again}</button> <button class="btn ghost" data-act="home">${L().home}</button></p>`;
@@ -274,7 +319,7 @@ function parentPanel() {
   <section class="psec"><h3>${L().lang}</h3><div class="prow"><button class="btn ${S.lang === "en" ? "green" : "ghost"}" data-lang="en" data-keep="1">EN</button><button class="btn ${S.lang === "si" ? "green" : "ghost"}" data-lang="si" data-keep="1">සිං</button></div>
   <h3>${L().stage}</h3><div class="prow">${L().stages.map((n, i) => `<button class="btn ${i === S.stage ? "green" : "ghost"}" data-stage="${i}" data-keep="1">${n}</button>`).join("")}</div>
   <small>${[1, 2, 3, 4, 5].map(i => `L${i} = ${L().levelLabels[i - 1]}`).join(" · ")}</small></section>
-  <section class="psec">${tog("snd", S.sound, L().sound)}${tog("vc", S.voice, L().voice)}${window.PIP_CHAT_URL ? tog("chat", S.chat, L().chatOpt, L().chatWarn) : ""}${tog("mic", S.mic, L().micOpt, L().micNote)}</section>
+  <section class="psec">${tog("snd", S.sound, L().sound)}<div class="trow" style="display:block;cursor:default"><span>${L().soundStyle}</span><div class="prow" style="margin:8px 0 2px">${Object.keys(THEMES).map(k => `<button class="btn ${(S.theme || "classic") === k ? "green" : "ghost"}" data-theme="${k}">${L()["th_" + k]}</button>`).join("")}</div></div>${tog("fun", S.fun !== false, L().funSounds)}${tog("vc", S.voice, L().voice)}${window.PIP_CHAT_URL ? tog("chat", S.chat, L().chatOpt, L().chatWarn) : ""}${tog("mic", S.mic, L().micOpt, L().micNote)}</section>
   <section class="psec small"><small>${L().disclaimer}</small><small>${L().privacy} <a href="privacy.html" target="_blank" rel="noopener">${L().privacyLink}</a></small><small>v${BUILD}</small></section>
   <div class="prow pfoot"><button class="btn orange" data-act="reset" style="font-size:1rem;min-height:46px">${L().reset}</button>${P.ids.length > 1 ? `<button class="btn ghost" data-act="rmplayer" style="font-size:1rem;min-height:46px">${L().removePlayer}</button>` : ""}<button class="btn" data-act="close" style="font-size:1rem;min-height:46px">${L().close}</button></div></div>`);
 }
@@ -296,6 +341,7 @@ document.addEventListener("click", e => {
   else if (d.lang) { S.lang = d.lang; document.documentElement.lang = d.lang; save(); if (d.keep) { parentPanel(); } else { keepName(); render(); } }
   else if (d.stage !== undefined) { S.stage = +d.stage; KEYS.forEach(k => S.lvl[k] = S.stage + 1); save(); if (d.keep) parentPanel(); else viewSetup(); }
   else if (d.player) { if (d.player !== P.cur) openProfile(d.player); else closeModal(); }
+  else if (d.theme) { S.theme = d.theme; save(); parentPanel(); sfx.good(); }
   else if (d.pipq) pipAsk(d.pipq);
   else if (d.focus) { closeModal(); const [k, t] = d.focus.split("|"); startRound(k, t); }
   else if (d.play) startRound(d.play);
@@ -319,7 +365,7 @@ document.addEventListener("click", e => {
   })[d.act]?.();
 });
 document.addEventListener("focusin", e => { if (e.target.matches("input[type=text]")) setTimeout(() => e.target.scrollIntoView({ block: "center", behavior: "smooth" }), 350); });
-document.addEventListener("change", e => { if (e.target.id === "snd") S.sound = e.target.checked; if (e.target.id === "vc") S.voice = e.target.checked; if (e.target.id === "mic") S.mic = e.target.checked; if (e.target.id === "chat") S.chat = e.target.checked; save(); });
+document.addEventListener("change", e => { if (e.target.id === "snd") S.sound = e.target.checked; if (e.target.id === "vc") S.voice = e.target.checked; if (e.target.id === "mic") S.mic = e.target.checked; if (e.target.id === "fun") S.fun = e.target.checked; if (e.target.id === "chat") S.chat = e.target.checked; save(); });
 setInterval(() => { if (!breakShown && Date.now() - playStart > BREAK_MS) { breakShown = true; modal(`<div class="em">🤸</div><h2>${L().breakTitle}</h2><p>${L().breakText}</p><button class="btn green" data-act="close">${L().ok}</button>`); setTimeout(() => { playStart = Date.now(); breakShown = false; }, 1000); } }, 30000);
 if ("serviceWorker" in navigator && location.protocol.startsWith("http")) navigator.serviceWorker.register("sw.js").catch(() => {});
 document.documentElement.lang = S.lang; render();
