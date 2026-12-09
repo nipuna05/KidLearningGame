@@ -20,7 +20,7 @@
   S.sound = false; S.voice = false;
   try {
     // ---- setup & home
-    T("setup screen shown for new player", !!document.querySelector("[data-av]") && !!document.querySelector("#nm"));
+    T("setup screen shown for new player", !!document.querySelector("[data-act=mkparent]") && !!document.querySelector("[data-act=guest]"));
     adding = true; viewSetup(); // sign-up style first screen has no Next; adding a kid does
     noOverflow("setup"); targets("button", "setup");
     { const h = getComputedStyle(document.documentElement), b = getComputedStyle(document.body), lock = v => v !== "visible" && v !== "clip";
@@ -188,7 +188,7 @@
     // ---- persistence & reset
     const saved = JSON.parse(localStorage.getItem("pip-e2e-test")); T("progress saved to localStorage", saved.name === "Tester" && saved.stars === S.stars);
     click('[data-act="parents"]'); const g = document.querySelector('[data-act="gateok"]'); document.querySelector("#gate").value = g.dataset.v; g.click(); click('[data-act="reset"]');
-    T("reset erases progress and returns to setup", S.name === "" && S.stars === 0 && !!document.querySelector("#nm"));
+    T("reset erases progress and returns to setup", S.name === "" && S.stars === 0 && !!document.querySelector("[data-act=guest]"));
   } catch (e) { T("test run crashed", false, e.stack || e.message); }
   T("no JavaScript errors during the run", errs.length === 0, errs.join(" | "));
   localStorage.removeItem("pip-e2e-test"); localStorage.removeItem("pip-e2e-test-seen"); localStorage.removeItem("pip-e2e-test-profiles"); localStorage.removeItem("pip-e2e-test-p2"); localStorage.removeItem("pip-e2e-test-build"); localStorage.removeItem("pip-e2e-test-quizzes");
