@@ -1,5 +1,5 @@
 // Pip's Learning Adventure — all state is stored locally (localStorage). No network, no tracking.
-const BUILD = "44";
+const BUILD = "45";
 const KEY = window.PIP_KEY || "pip-adventure-v1", ROUND = 5, BREAK_MS = 15 * 60 * 1000;
 const SUBJECTS = [["math","i-math","🔢"],["reading","i-read","📚"],["english","i-eng","🗣️"],["science","i-sci","🔬"],["world","i-world","🌍"],["logic","i-logic","🧩"],["memory","i-mem","🃏"],["trace","i-trace","✏️"],["spell","i-spell","🐝"]];
 const KEYS = SUBJECTS.map(x => x[0]).concat("custom"), MAXLVL = 5;
@@ -489,5 +489,14 @@ document.addEventListener("click", e => {
 document.addEventListener("focusin", e => { if (e.target.matches("input[type=text]")) setTimeout(() => e.target.scrollIntoView({ block: "center", behavior: "smooth" }), 350); });
 document.addEventListener("change", e => { if (e.target.id === "vsel") { S.vname = e.target.value; save(); say(L().vSample); return; } if (e.target.id === "snd") S.sound = e.target.checked; if (e.target.id === "vc") S.voice = e.target.checked; if (e.target.id === "mic") S.mic = e.target.checked; if (e.target.id === "fun") S.fun = e.target.checked; if (e.target.id === "chat") S.chat = e.target.checked; save(); });
 setInterval(() => { if (!breakShown && Date.now() - playStart > BREAK_MS) { breakShown = true; modal(`<div class="em">🤸</div><h2>${L().breakTitle}</h2><p>${L().breakText}</p><button class="btn green" data-act="close">${L().ok}</button>`); setTimeout(() => { playStart = Date.now(); breakShown = false; }, 1000); } }, 30000);
-if ("serviceWorker" in navigator && location.protocol.startsWith("http")) navigator.serviceWorker.register("sw.js").catch(() => {});
+if ("serviceWorker" in navigator && location.protocol.startsWith("http")) {
+  // keep the app fresh: look for a new version on load and whenever the tab comes back, and reload once when a new version takes over (only when not mid-round)
+  const hadSW = !!navigator.serviceWorker.controller; let reloaded = false;
+  navigator.serviceWorker.addEventListener("controllerchange", () => { if (!hadSW || reloaded) return; reloaded = true; if (!R && !guest) location.reload(); else window.__pipUpdate = true; });
+  navigator.serviceWorker.register("sw.js", { updateViaCache: "none" }).then(reg => {
+    const chk = () => { try { reg.update(); } catch (e) {} };
+    document.addEventListener("visibilitychange", () => { if (!document.hidden) { chk(); if (window.__pipUpdate && !R) location.reload(); } });
+    setInterval(chk, 15 * 60 * 1000);
+  }).catch(() => {});
+}
 document.documentElement.lang = S.lang; if (S.pin && S.name) viewLock(P.cur); else { render(); checkWhatsNew(); }
