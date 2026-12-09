@@ -195,20 +195,20 @@ function pipHandle(text) {
 function pipSend() { const i = document.getElementById("pipin"); if (!i) return; const t = i.value.trim(); if (!t) return; i.value = ""; pipHandle(t); }
 function pipAsk(key) { pipSay(pipReply(key)); }
 function pipOpen() {
-  const hat = S.hat ? `<span class="hat">${S.hat}</span>` : "";
-  const mic = S.mic && (window.SpeechRecognition || window.webkitSpeechRecognition) ? `<button class="chip micbtn" data-act="pipmic" id="micbtn">🎤 ${L().micTip}</button>` : "";
+  const hat = S.hat ? `<span class="hat" style="font-size:.9rem;top:-.55em">${S.hat}</span>` : "";
+  const mic = S.mic && (window.SpeechRecognition || window.webkitSpeechRecognition) ? `<button class="icon-btn micbtn" data-act="pipmic" id="micbtn" aria-label="${L().micTip}">🎤</button>` : "";
   pipLog = [{ who: "pip", text: pt(PIP.talk.hello) }]; pipHist = []; pipBusy = false;
-  const box = chatOn() ? `<div class="pipin"><input id="pipin" type="text" maxlength="200" autocomplete="off" placeholder="${L().typeHere}"><button class="btn" data-act="pipsend" style="font-size:1rem;min-height:46px;padding:8px 16px">➤</button></div><small>${L().chatNote}</small>` : "";
-  modal(`<div class="pipchat"><div class="mascot" style="font-size:3.4rem">${hat}${S.avatar}</div><div class="piplog" id="piplog" aria-live="polite"></div><div class="pipchips" id="pipchips"></div>${box}${mic}<p><button class="btn ghost" style="font-size:1rem;min-height:46px" data-act="pipclose">${L().close}</button></p></div>`);
+  const box = chatOn() ? `<div class="pipin"><input id="pipin" type="text" maxlength="200" autocomplete="off" placeholder="${L().typeHere}"><button class="btn" data-act="pipsend" aria-label="send" style="font-size:1.2rem;min-height:46px;min-width:52px;padding:6px 14px">➤</button></div><small class="pipnote">${L().chatNote}</small>` : "";
+  modal(`<div class="pipchat"><div class="piphead"><div class="pipav">${hat}${S.avatar}</div><b>Pip</b><span style="flex:1"></span>${mic}<button class="icon-btn" data-act="pipclose" aria-label="${L().close}">✕</button></div><div class="piplog" id="piplog" aria-live="polite"></div><div class="pipchips" id="pipchips"></div>${box}</div>`);
   pipPaint(); say(pt(PIP.talk.hello));
 }
 function pipMic() {
   const SR = window.SpeechRecognition || window.webkitSpeechRecognition, b = document.getElementById("micbtn"); if (!SR) return;
   try { if (pipRec) pipRec.abort(); } catch (e) {}
   const r = pipRec = new SR(); r.lang = S.lang === "si" ? "si-LK" : "en-US"; r.interimResults = false; r.maxAlternatives = 1;
-  if (b) b.textContent = "🎙️ " + L().listening;
+  if (b) b.textContent = "🎙️";
   r.onresult = e => { const t = e.results[0][0].transcript; if (t) pipHandle(t); };
   r.onerror = () => { pipLog.push({ who: "pip", text: L().notHeard }); pipPaint(); };
-  r.onend = () => { const b2 = document.getElementById("micbtn"); if (b2) b2.textContent = "🎤 " + L().micTip; };
+  r.onend = () => { const b2 = document.getElementById("micbtn"); if (b2) b2.textContent = "🎤"; };
   try { r.start(); } catch (e) {}
 }
