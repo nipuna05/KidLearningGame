@@ -1,5 +1,5 @@
 // Pip's Learning Adventure — all state is stored locally (localStorage). No network, no tracking.
-const BUILD = "33";
+const BUILD = "34";
 const KEY = window.PIP_KEY || "pip-adventure-v1", ROUND = 5, BREAK_MS = 15 * 60 * 1000;
 const SUBJECTS = [["math","i-math","🔢"],["reading","i-read","📚"],["english","i-eng","🗣️"],["science","i-sci","🔬"],["world","i-world","🌍"],["logic","i-logic","🧩"],["memory","i-mem","🃏"],["trace","i-trace","✏️"],["spell","i-spell","🐝"]];
 const KEYS = SUBJECTS.map(x => x[0]), MAXLVL = 5;
@@ -100,14 +100,14 @@ function topbar(back) {
 }
 function rank() { const n = S.stars; return n < 40 ? 0 : n < 150 ? 1 : 2; }
 
-let setupStep = 1, setupName = "";
+let setupStep = 1, setupName = "", editing = false;
 function keepName() { const e = $("#nm"); if (e) setupName = e.value; }
 function viewSetup() {
   if (setupStep === 1) app.innerHTML = `<h1 style="font-size:1.45rem;margin:.2em 0">${L().title}</h1>${mascot("3.4rem")}<div style="text-align:center">
   <p><button class="btn ${S.lang === "en" ? "green" : "ghost"}" style="font-size:1rem;min-height:44px;padding:8px 18px" data-lang="en">English</button> <button class="btn ${S.lang === "si" ? "green" : "ghost"}" style="font-size:1rem;min-height:44px;padding:8px 18px" data-lang="si">සිංහල</button></p>
   <h2>${L().whatName}</h2><input id="nm" type="text" maxlength="14" autocomplete="off"><h2>${L().pickFriend}</h2>
   <div class="avatars">${AVATARS.map(a => `<button data-av="${a}" class="${a === S.avatar ? "sel" : ""}">${a}</button>`).join("")}</div>
-  <div class="sticky-cta"><button class="btn orange" data-act="next">${L().next} ➜</button></div></div><small class="build">v${BUILD}</small>`;
+  <div class="sticky-cta">${editing ? `<button class="btn ghost" data-act="editcancel">${L().cancel}</button> <button class="btn orange" data-act="editsave">${L().save} ✔</button>` : `<button class="btn orange" data-act="next">${L().next} ➜</button>`}</div></div><small class="build">v${BUILD}</small>`;
   else app.innerHTML = `<h1 style="font-size:1.45rem;margin:.2em 0">${L().title}</h1>${mascot("3.4rem")}<div style="text-align:center"><h2>${L().stage}</h2>
   <div style="display:grid;gap:10px;max-width:420px;margin:0 auto">${L().stages.map((n, i) => `<button class="btn ${i === S.stage ? "green" : "ghost"}" style="font-size:1.05rem;min-height:54px;padding:8px 16px" data-stage="${i}">${n}</button>`).join("")}</div>
   <small>${L().stageHelp}</small><div class="sticky-cta"><button class="btn ghost" data-act="back" aria-label="back">⬅</button> <button class="btn orange" data-act="start">${L().letsGo} 🚀</button></div></div><small class="build">v${BUILD}</small>`;
@@ -357,13 +357,13 @@ function checkWhatsNew() {
 }
 function openProfile(id, skipSave, fresh) {
   if (!skipSave) save(); const lang = S.lang; P.cur = id; saveP(); S = fresh ? Object.assign(defaults(), { lang }) : readProfile(id);
-  document.documentElement.lang = S.lang; R = null; setupStep = 1; setupName = ""; closeModal(); render();
+  document.documentElement.lang = S.lang; R = null; setupStep = 1; setupName = ""; editing = false; closeModal(); render();
 }
 function viewPlayers() {
   const rows = P.ids.map(id => { const s = id === P.cur ? S : readProfile(id); return `<button class="btn ${id === P.cur ? "green" : "ghost"}" style="width:100%;margin:5px 0;font-size:1.15rem;min-height:56px" data-player="${id}">${s.avatar} ${esc(s.name || "—")} · ⭐ ${s.stars}</button>`; }).join("");
-  modal(`<h2>👥 ${L().players}</h2>${rows}<p><button class="btn orange" data-act="addplayer" style="font-size:1.1rem">➕ ${L().addPlayer}</button></p><p><button class="btn ghost" data-act="close" style="font-size:1rem;min-height:46px">${L().close}</button></p>`);
+  modal(`<h2>👥 ${L().players}</h2>${rows}<p><button class="btn orange" data-act="addplayer" style="font-size:1.1rem">➕ ${L().addPlayer}</button> <button class="btn ghost" data-act="editname" style="font-size:1.1rem">✏️ ${L().editName}</button></p><p><button class="btn ghost" data-act="close" style="font-size:1rem;min-height:46px">${L().close}</button></p>`);
 }
-function render() { if (!S.name) viewSetup(); else viewHome(); }
+function render() { if (!S.name || editing) viewSetup(); else viewHome(); }
 
 // ---------- events ----------
 document.addEventListener("click", e => {
@@ -391,6 +391,9 @@ document.addEventListener("click", e => {
     shareapp() { const d = { title: "Pip's Learning Adventure", text: L().shareMsg, url: APP_URL }; if (navigator.share) navigator.share(d).catch(() => {}); else this.copylink(); },
     copylink() { const m = $("#sharemsg"), ok = () => { if (m) m.textContent = L().copied; }; try { navigator.clipboard.writeText(APP_URL).then(ok, () => { if (m) m.textContent = APP_URL; }); } catch (e) { if (m) m.textContent = APP_URL; } },
     spellsay: spellSay, spellundo: spellUndo, spellclear: spellClear,
+    editname() { closeModal(); R = null; editing = true; setupStep = 1; setupName = S.name; viewSetup(); },
+    editsave() { keepName(); const v = setupName.trim(); if (!v) { $("#nm").focus(); return; } S.name = v; editing = false; save(); viewHome(); },
+    editcancel() { editing = false; viewHome(); },
     players: viewPlayers, whatsnew() { modal(whatsNewHTML(WHATSNEW.slice(0, 3))); },
     addplayer() { let n = 2; while (P.ids.includes("p" + n)) n++; if (P.ids.length >= 6) return; const id = "p" + n; P.ids.push(id); openProfile(id, false, true); },
     rmplayer() { if (P.ids.length > 1 && confirm(L().removeSure)) { const old = P.cur; localStorage.removeItem(pkey(old)); P.ids = P.ids.filter(x => x !== old); openProfile(P.ids[0], true); } },

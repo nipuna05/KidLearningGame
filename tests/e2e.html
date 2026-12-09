@@ -117,6 +117,12 @@
       T("spelling round completes with stars and a result screen", /🎉|Great|great|round/i.test(app.textContent) || S.done.spell === 1, "done " + S.done.spell); T("spelling awards stars", S.stars > before);
       T("spelling tracked as a weak-area topic", Object.keys(S.stats).some(k => k.startsWith("spell|spelling")));
       R = null; viewHome(); }
+    // ---- change name / friend
+    { S.lang = "en"; save(); R = null; viewHome(); const st = S.stars, lv = S.lvl.math, old = S.name; click('[data-act="players"]'); click('[data-act="editname"]');
+      T("edit opens the first screen with the current name", document.querySelector("#nm").value === old && !!document.querySelector('[data-act="editsave"]'));
+      document.querySelector("#nm").value = "Renamed"; document.querySelector('[data-av="🐼"]').click(); T("avatar keeps edit mode and name", document.querySelector("#nm").value === "Renamed" && !!document.querySelector('[data-act="editsave"]'));
+      click('[data-act="editsave"]'); T("save returns home with new name and friend, progress kept", app.textContent.includes("Renamed") && S.avatar === "🐼" && S.stars === st && S.lvl.math === lv && !editing);
+      click('[data-act="players"]'); click('[data-act="editname"]'); document.querySelector("#nm").value = "Nope"; click('[data-act="editcancel"]'); T("cancel keeps the old name", S.name === "Renamed" && !editing); S.name = old; S.avatar = "🦊"; save(); viewHome(); }
     // ---- Ask Pip
     S.lang = "en"; save(); R = null; viewHome(); click('[data-play="math"]');
     click('[data-act="pip"]'); T("Pip panel opens with chips", !!document.querySelector(".pipchat") && document.querySelectorAll("[data-pipq]").length >= 6);
