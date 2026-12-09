@@ -39,8 +39,8 @@ App language note: ${lang === "si" ? "Sinhala" : "English"}.`;
     let t = "";
     try {
       if (env.AI && !env.ANTHROPIC_API_KEY) { // Cloudflare Workers AI (free tier, no outside key)
-        const o = await env.AI.run(env.CF_MODEL || "@cf/meta/llama-3.1-8b-instruct", { messages: [{ role: "system", content: SYSTEM + note }, ...msgs], max_tokens: 200 });
-        t = String((o && o.response) || "");
+        const o = await env.AI.run(env.CF_MODEL || "@cf/meta/llama-4-scout-17b-16e-instruct", { messages: [{ role: "system", content: SYSTEM + note }, ...msgs], max_tokens: 200 });
+        t = String((o && (o.response || (o.choices && o.choices[0] && o.choices[0].message && o.choices[0].message.content))) || "");
       } else if (env.ANTHROPIC_API_KEY) {
       const r = await fetch("https://api.anthropic.com/v1/messages", { method: "POST", headers: { "content-type": "application/json", "x-api-key": env.ANTHROPIC_API_KEY, "anthropic-version": "2023-06-01" },
         body: JSON.stringify({ model: env.MODEL || "claude-haiku-5-5", max_tokens: 220, system: SYSTEM + `\nApp language note: ${lang === "si" ? "Sinhala" : "English"}.`, messages: msgs }) });
@@ -50,6 +50,6 @@ App language note: ${lang === "si" ? "Sinhala" : "English"}.`;
       t = t.replace(/https?:\/\/\S+|www\.\S+/gi, "").trim().slice(0, 600);
       if (!t) return json({ error: "empty" }, 502, h);
       return json({ reply: t }, 200, h);
-    } catch (e) { return json({ error: "upstream" }, 502, h); }
+    } catch (e) { console.error("upstream", String(e && e.message || e)); return json({ error: "upstream" }, 502, h); }
   }
 };

@@ -5,7 +5,7 @@ Lets Pip answer open questions using Claude, safely. The game works without it; 
 ## Deploy (about 10 minutes, no Anthropic account needed)
 1. Use a personal Cloudflare account (signing in with GitHub is fine), not a company account.
 2. In this folder: `npx wrangler login` (opens the browser; choose "Continue with GitHub"), then `npx wrangler deploy`. It uses Cloudflare's own free AI (Workers AI) through the `AI` binding in `wrangler.toml`, so there is no API key to manage. The free tier has a daily allowance; past that the chat shows the friendly "could not think" message.
-3. Copy the URL it prints (like `https://pip-chat.<you>.workers.dev`) into `js/config.js` as `PIP_CHAT_URL`, commit and push.
+3. Copy the URL it prints (like `https://pip-chat.<you>.workers.dev`) into `js/config.js` as `PIP_CHAT_URL`, commit and push. (Currently deployed at the address in `js/config.js`; model: `@cf/meta/llama-4-scout-17b-16e-instruct`. Cloudflare retires models now and then; if chat stops working, check `wrangler tail` for a "deprecated" message and change `CF_MODEL` or the default in `worker.js`.)
 4. In the game: 👪 grown-ups panel → switch on "Let Pip chat about anything".
 
 Optional: if you later have your own personal Anthropic key, run `npx wrangler secret put ANTHROPIC_API_KEY`; the Worker then uses Claude instead (better Sinhala and safety). Never use a company key for this.
