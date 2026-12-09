@@ -1,3 +1,5 @@
 node_modules/
 www/
 android/
+worker/.wrangler/
+node_modules/
