@@ -260,3 +260,13 @@ p>.btn,.sticky-cta>.btn{margin:6px 5px}
 .pp[data-tab="p"] section[data-t]:not([data-t="p"]),.pp[data-tab="s"] section[data-t]:not([data-t="s"]),.pp[data-tab="a"] section[data-t]:not([data-t="a"]),.pp[data-tab="m"] section[data-t]:not([data-t="m"]){display:none}
 .psec{box-shadow:0 1px 0 #dbe9f3}
 .psec h3{display:flex;align-items:center;gap:6px}
+
+/* kid-friendly buttons */
+.btn.purple{background:#8e6bff}.btn.pink{background:#ff6b9d}.btn.sky{background:#38b6ff}
+.btn.ghost{background:#fff7dc;color:var(--ink);border:3px solid #ffd166;box-shadow:0 5px 0 #f0b93a}
+.btn.ghost:active{box-shadow:0 1px 0 #f0b93a}
+.btn.purple,.btn.pink,.btn.sky,.btn.green,.btn.orange{box-shadow:0 6px 0 rgba(0,0,0,.22),inset 0 -3px 0 rgba(0,0,0,.08),inset 0 3px 0 rgba(255,255,255,.28)}
+.bigacts{display:grid;gap:14px;max-width:340px;margin:6px auto}
+.bigacts .btn{width:100%;font-size:1.3rem;min-height:62px;padding:12px 18px}
+.pp .btn,.modal .btn{letter-spacing:.2px}
+@media(hover:hover){.btn:hover{filter:brightness(1.06);transform:translateY(-2px)}.btn:active{transform:translateY(4px)}}
