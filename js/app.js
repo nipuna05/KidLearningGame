@@ -1,5 +1,5 @@
 // Pip's Learning Adventure — all state is stored locally (localStorage). No network, no tracking.
-const BUILD = "22";
+const BUILD = "23";
 const KEY = window.PIP_KEY || "pip-adventure-v1", ROUND = 5, BREAK_MS = 15 * 60 * 1000;
 const SUBJECTS = [["math","i-math","🔢"],["reading","i-read","📚"],["english","i-eng","🗣️"],["science","i-sci","🔬"],["world","i-world","🌍"],["logic","i-logic","🧩"],["memory","i-mem","🃏"],["trace","i-trace","✏️"]];
 const KEYS = SUBJECTS.map(x => x[0]), MAXLVL = 5;
@@ -320,6 +320,13 @@ async function shareReport() {
   try { if (navigator.share) { await navigator.share({ title: L().reportTitle, text }); return; } } catch (e) { if (e && e.name === "AbortError") return; }
   try { await navigator.clipboard.writeText(text); if (msg) msg.textContent = L().copied; } catch (e) { if (msg) msg.textContent = text; }
 }
+const APP_URL = "https://nipuna05.github.io/KidLearningGame/";
+function socialHTML() {
+  const t = encodeURIComponent(L().shareMsg), u = encodeURIComponent(APP_URL);
+  const links = [["WhatsApp", "#25d366", "💬", `https://wa.me/?text=${t}%20${u}`], ["Facebook", "#1877f2", "f", `https://www.facebook.com/sharer/sharer.php?u=${u}&quote=${t}`], ["X", "#111", "𝕏", `https://twitter.com/intent/tweet?text=${t}&url=${u}`],
+    ["Telegram", "#229ed9", "✈", `https://t.me/share/url?url=${u}&text=${t}`], ["Email", "#ea4335", "✉", `mailto:?subject=${encodeURIComponent("Pip's Learning Adventure")}&body=${t}%20${u}`]];
+  return `<h3>${L().shareApp}</h3><div class="soc">${links.map(([n, c, i, h]) => `<a href="${h}" target="_blank" rel="noopener" style="background:${c}" aria-label="${n}"><b>${i}</b><span>${n}</span></a>`).join("")}<button style="background:#7b61ff" data-act="shareapp" aria-label="${L().shareMore}"><b>📤</b><span>${L().shareMore}</span></button><button style="background:#555" data-act="copylink" aria-label="${L().copyLink}"><b>🔗</b><span>${L().copyLink}</span></button></div><small id="sharemsg"></small>`;
+}
 function parentPanel() {
   const rows = SUBJECTS.map(([k]) => `<tr><td>${L()[k]}</td><td title="${L().levelLabels[S.lvl[k] - 1]}">L${S.lvl[k]}</td><td>${S.tot[k] ? Math.round(S.ok[k] / S.tot[k] * 100) : 0}%</td><td>${S.done[k]}</td></tr>`).join("");
   const tog = (id, on, label, note) => `<label class="trow"><span>${label}${note ? `<small>${note}</small>` : ""}</span><input type="checkbox" id="${id}" ${on ? "checked" : ""}></label>`;
@@ -330,6 +337,7 @@ function parentPanel() {
   <h3>${L().stage}</h3><div class="prow">${L().stages.map((n, i) => `<button class="btn ${i === S.stage ? "green" : "ghost"}" data-stage="${i}" data-keep="1">${n}</button>`).join("")}</div>
   <small>${[1, 2, 3, 4, 5].map(i => `L${i} = ${L().levelLabels[i - 1]}`).join(" · ")}</small></section>
   <section class="psec">${tog("snd", S.sound, L().sound)}<div class="trow" style="display:block;cursor:default"><span>${L().soundStyle}</span><div class="prow" style="margin:8px 0 2px">${Object.keys(THEMES).map(k => `<button class="btn ${(S.theme || "classic") === k ? "green" : "ghost"}" data-theme="${k}">${L()["th_" + k]}</button>`).join("")}</div></div>${tog("fun", S.fun !== false, L().funSounds)}${tog("vc", S.voice, L().voice)}${window.PIP_CHAT_URL ? tog("chat", S.chat, L().chatOpt, L().chatWarn) : ""}${tog("mic", S.mic, L().micOpt, L().micNote)}</section>
+  <section class="psec">${socialHTML()}</section>
   <section class="psec small"><small>${L().disclaimer}</small><small>${L().privacy} <a href="privacy.html" target="_blank" rel="noopener">${L().privacyLink}</a></small><small>v${BUILD} · <button class="linkbtn" data-act="whatsnew">${L().whatsNew}</button></small></section>
   <div class="prow pfoot"><button class="btn orange" data-act="reset" style="font-size:1rem;min-height:46px">${L().reset}</button>${P.ids.length > 1 ? `<button class="btn ghost" data-act="rmplayer" style="font-size:1rem;min-height:46px">${L().removePlayer}</button>` : ""}<button class="btn" data-act="close" style="font-size:1rem;min-height:46px">${L().close}</button></div></div>`);
 }
@@ -378,6 +386,8 @@ document.addEventListener("click", e => {
     home() { R = null; viewHome(); }, tclear: traceClear, tskip: nextTrace, speak() { say(R && R.q ? (R.q.say || R.q.text) : "", R && R.q && R.q.lang); }, stickers: viewStickers, shop: viewShop, parents,
     daily() { const n = rnd(3, 8); S.stars += n; S.dailyDay = today(); save(); confetti(60); sfx.win(); modal(`<div class="em">🎁</div><h2>${L().dailyGot(n)}</h2><p>${L().dailyDone}</p><button class="btn green" data-act="close">${L().ok}</button>`); },
     report: showReport, doprint() { window.print(); }, doshare: shareReport, parentsback() { parentPanel(); },
+    shareapp() { const d = { title: "Pip's Learning Adventure", text: L().shareMsg, url: APP_URL }; if (navigator.share) navigator.share(d).catch(() => {}); else this.copylink(); },
+    copylink() { const m = $("#sharemsg"), ok = () => { if (m) m.textContent = L().copied; }; try { navigator.clipboard.writeText(APP_URL).then(ok, () => { if (m) m.textContent = APP_URL; }); } catch (e) { if (m) m.textContent = APP_URL; } },
     players: viewPlayers, whatsnew() { modal(whatsNewHTML(WHATSNEW.slice(0, 3))); },
     addplayer() { let n = 2; while (P.ids.includes("p" + n)) n++; if (P.ids.length >= 6) return; const id = "p" + n; P.ids.push(id); openProfile(id, false, true); },
     rmplayer() { if (P.ids.length > 1 && confirm(L().removeSure)) { const old = P.cur; localStorage.removeItem(pkey(old)); P.ids = P.ids.filter(x => x !== old); openProfile(P.ids[0], true); } },

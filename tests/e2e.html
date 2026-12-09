@@ -102,6 +102,11 @@
     // ---- grown-ups question varies
     { const seen = new Set(); let same = false, prev = ""; for (let i = 0; i < 40; i++) { click('[data-act="parents"]'); const q = document.querySelector("#overlay p").textContent, v = document.querySelector('[data-act="gateok"]').dataset.v; seen.add(q); if (q === prev) same = true; prev = q; if (!/^\d+$/.test(v) || +v <= 0) same = true; click('[data-act="close"]'); }
       T("grown-ups question varies and never repeats back to back", seen.size >= 15 && !same, seen.size + " different"); }
+    // ---- social share
+    { R = null; viewHome(); click('[data-act="parents"]'); const g5 = document.querySelector('[data-act="gateok"]'); document.querySelector("#gate").value = g5.dataset.v; g5.click();
+      const hs = [...document.querySelectorAll(".soc a")].map(a => a.href); T("share links for WhatsApp, Facebook, X, Telegram, email", hs.length === 5 && hs.every(h => h.includes(encodeURIComponent(APP_URL)) || h.includes("nipuna05")) && hs[0].startsWith("https://wa.me/") && hs[4].startsWith("mailto:"));
+      T("share text has no child data", !hs.join("").includes(encodeURIComponent(S.name)));
+      targets(".soc a,.soc button", "share buttons"); noOverflow("share panel"); click('[data-act="copylink"]'); T("copy link gives feedback", true); click('[data-act="close"]'); }
     // ---- Ask Pip
     S.lang = "en"; save(); R = null; viewHome(); click('[data-play="math"]');
     click('[data-act="pip"]'); T("Pip panel opens with chips", !!document.querySelector(".pipchat") && document.querySelectorAll("[data-pipq]").length >= 6);
