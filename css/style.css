@@ -14,7 +14,7 @@ button{font:inherit;cursor:pointer;border:0;color:inherit}
 .btn{background:var(--blue);color:#fff;font-size:1.5rem;font-weight:800;padding:16px 28px;min-height:64px;border-radius:999px;box-shadow:0 6px 0 rgba(0,0,0,.2);transition:transform .08s}
 .btn:active{transform:translateY(4px);box-shadow:0 2px 0 rgba(0,0,0,.2)}
 .btn.green{background:var(--green)}.btn.orange{background:var(--orange)}.btn.ghost{background:#fff;color:var(--ink)}
-.top{display:flex;align-items:center;justify-content:space-between;gap:8px;flex-wrap:wrap;position:sticky;top:0;z-index:20;padding:6px 0;background:rgba(232,247,255,.93);-webkit-backdrop-filter:blur(4px);backdrop-filter:blur(4px)}
+.top{display:flex;align-items:center;justify-content:space-between;gap:8px;flex-wrap:nowrap;position:sticky;top:6px;z-index:20;padding:6px 10px;margin:6px 0 4px;background:#fff;border:3px solid #ffd166;border-radius:999px;box-shadow:0 5px 0 rgba(255,159,28,.35),0 8px 16px rgba(60,90,140,.12)}
 .pill{background:#fff;border-radius:999px;padding:8px 16px;font-weight:800;font-size:1.2rem;box-shadow:0 3px 0 rgba(0,0,0,.12)}
 .icon-btn{background:#fff;width:56px;height:56px;border-radius:50%;font-size:1.6rem;box-shadow:0 3px 0 rgba(0,0,0,.12)}
 h1,h2{margin:.3em 0;text-align:center}
@@ -154,3 +154,11 @@ p>.btn,.sticky-cta>.btn{margin:6px 5px}
 .pipchat .chip{flex:none;white-space:nowrap}
 .pipchat .pipin{flex:none;margin:0 0 4px}.pipnote{flex:none;display:block;color:#555;font-size:.8rem;line-height:1.25;padding:0 2px}
 .piphead .micbtn{background:#ffe0e0}
+
+.top .pill{box-shadow:none;border:2px solid transparent;padding:6px 14px;font-size:1.1rem;white-space:nowrap}
+.top .pill:nth-of-type(1){background:#fff3c4;border-color:#ffd166}
+.top .pill:nth-of-type(2){background:#ffe4d1;border-color:#ffb27a}
+.top .icon-btn{box-shadow:0 3px 0 rgba(0,0,0,.12)}
+.top .icon-btn:first-child{background:#e3efff}
+.top .icon-btn:last-child{background:#ffe3f1}
+@media(max-width:380px){.top{padding:5px 8px;gap:4px}.top .pill{padding:5px 10px;font-size:1rem}.top .icon-btn{width:44px;height:44px}}
