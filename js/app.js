@@ -1,5 +1,5 @@
 // Pip's Learning Adventure — all state is stored locally (localStorage). No network, no tracking.
-const BUILD = "36";
+const BUILD = "37";
 const KEY = window.PIP_KEY || "pip-adventure-v1", ROUND = 5, BREAK_MS = 15 * 60 * 1000;
 const SUBJECTS = [["math","i-math","🔢"],["reading","i-read","📚"],["english","i-eng","🗣️"],["science","i-sci","🔬"],["world","i-world","🌍"],["logic","i-logic","🧩"],["memory","i-mem","🃏"],["trace","i-trace","✏️"],["spell","i-spell","🐝"]];
 const KEYS = SUBJECTS.map(x => x[0]).concat("custom"), MAXLVL = 5;
@@ -78,8 +78,30 @@ function animalFx(q) {
 }
 function say(text, lang) {
   if (!S.voice || !text || !("speechSynthesis" in window)) return;
-  try { speechSynthesis.cancel(); const u = new SpeechSynthesisUtterance(text); u.lang = lang || L()._speech; u.rate = .85; speechSynthesis.speak(u); } catch (e) {}
+  try { speechSynthesis.cancel(); const u = new SpeechSynthesisUtterance(text); u.lang = lang || L()._speech; u.rate = .85; const v = pickVoice(u.lang); if (v) u.voice = v; speechSynthesis.speak(u); } catch (e) {}
 }
+const FEM = /female|woman|zira|hazel|susan|samantha|victoria|karen|moira|tessa|fiona|libby|sonia|aria|jenny|emma|michelle|ava|natasha|catherine|heera|thilini|veena|serena|allison|kate|amy|joanna|salli|ivy|kendra|nicole|olivia|clara|sara|siri/i;
+const MAL = /male|david|mark|george|james|daniel|alex|fred|ryan|guy|davis|christopher|eric|brian|liam|william|sameera|prabhat|ravi|rishi|tom|aaron|arthur|oliver|matthew|joey|justin|kevin|russell/i;
+function voiceGender(v) { const n = v.name || ""; return FEM.test(n) ? "f" : MAL.test(n) ? "m" : "?"; }
+function voicesFor(lang) {
+  if (!("speechSynthesis" in window)) return [];
+  const base = (lang || L()._speech).slice(0, 2).toLowerCase();
+  return speechSynthesis.getVoices().filter(v => (v.lang || "").toLowerCase().replace("_", "-").startsWith(base));
+}
+function pickVoice(lang) {
+  const list = voicesFor(lang); if (!list.length) return null;
+  if (S.vname) { const v = list.find(x => x.name === S.vname); if (v) return v; }
+  if (S.vgender === "f" || S.vgender === "m") { const v = list.find(x => voiceGender(x) === S.vgender); if (v) return v; }
+  return null;
+}
+function voicePickerHTML() {
+  if (!("speechSynthesis" in window)) return "";
+  const list = voicesFor(), g = S.vgender || "auto";
+  const b = (k, t) => `<button class="btn ${g === k ? "green" : "ghost"}" data-vg="${k}">${t}</button>`;
+  const opts = list.map(v => `<option value="${v.name.replace(/"/g, "&quot;")}"${S.vname === v.name ? " selected" : ""}>${voiceGender(v) === "f" ? "👩 " : voiceGender(v) === "m" ? "👨 " : "🗣️ "}${v.name.replace(/</g, "")}</option>`).join("");
+  return `<div class="trow" style="display:block;cursor:default"><span>${L().voiceWho}</span><div class="prow" style="margin:8px 0 2px">${b("auto", "✨ " + L().vAuto)}${b("f", "👩 " + L().vFemale)}${b("m", "👨 " + L().vMale)}<button class="btn ghost" data-act="vtest">▶ ${L().vTest}</button></div>${list.length ? `<select id="vsel" style="width:100%;margin-top:6px;padding:8px;border-radius:12px;font:inherit"><option value="">${L().vAuto}</option>${opts}</select>` : `<small>${L().vNone}</small>`}</div>`;
+}
+if ("speechSynthesis" in window) speechSynthesis.onvoiceschanged = () => { if ($(".pp") && $("#vsel") === null) { try { parentPanel(); } catch (e) {} } };
 function confetti(n = 40) {
   const c = $("#confetti"); const em = ["🎉","⭐","✨","🎈","💖","🌟"];
   for (let i = 0; i < n; i++) { const s = document.createElement("span"); s.textContent = pick(em); s.style.left = rnd(0, 100) + "vw"; s.style.animationDelay = Math.random() * .6 + "s"; c.appendChild(s); setTimeout(() => s.remove(), 3000); }
@@ -339,7 +361,7 @@ function parentPanel() {
   <section class="psec"><h3>${L().lang}</h3><div class="prow"><button class="btn ${S.lang === "en" ? "green" : "ghost"}" data-lang="en" data-keep="1">EN</button><button class="btn ${S.lang === "si" ? "green" : "ghost"}" data-lang="si" data-keep="1">සිං</button></div>
   <h3>${L().stage}</h3><div class="prow">${L().stages.map((n, i) => `<button class="btn ${i === S.stage ? "green" : "ghost"}" data-stage="${i}" data-keep="1">${n}</button>`).join("")}</div>
   <small>${[1, 2, 3, 4, 5].map(i => `L${i} = ${L().levelLabels[i - 1]}`).join(" · ")}</small></section>
-  <section class="psec">${tog("snd", S.sound, L().sound)}<div class="trow" style="display:block;cursor:default"><span>${L().soundStyle}</span><div class="prow" style="margin:8px 0 2px">${Object.keys(THEMES).map(k => `<button class="btn ${(S.theme || "classic") === k ? "green" : "ghost"}" data-theme="${k}">${L()["th_" + k]}</button>`).join("")}</div></div>${tog("fun", S.fun !== false, L().funSounds)}${tog("vc", S.voice, L().voice)}${window.PIP_CHAT_URL ? tog("chat", S.chat, L().chatOpt, L().chatWarn) : ""}${tog("mic", S.mic, L().micOpt, L().micNote)}</section>
+  <section class="psec">${tog("snd", S.sound, L().sound)}<div class="trow" style="display:block;cursor:default"><span>${L().soundStyle}</span><div class="prow" style="margin:8px 0 2px">${Object.keys(THEMES).map(k => `<button class="btn ${(S.theme || "classic") === k ? "green" : "ghost"}" data-theme="${k}">${L()["th_" + k]}</button>`).join("")}</div></div>${tog("fun", S.fun !== false, L().funSounds)}${tog("vc", S.voice, L().voice)}${S.voice ? voicePickerHTML() : ""}${window.PIP_CHAT_URL ? tog("chat", S.chat, L().chatOpt, L().chatWarn) : ""}${tog("mic", S.mic, L().micOpt, L().micNote)}</section>
   <section class="psec"><button class="btn green" data-act="cqpanel" style="width:100%;font-size:1.05rem;min-height:50px">✏️ ${L().cqMine}</button><small style="display:block;margin-top:6px">${L().cqHint}</small></section>
   <section class="psec">${socialHTML()}</section>
   <section class="psec small"><small>${L().disclaimer}</small><small>${L().privacy} <a href="privacy.html" target="_blank" rel="noopener">${L().privacyLink}</a></small><small>v${BUILD} · <button class="linkbtn" data-act="whatsnew">${L().whatsNew}</button></small></section>
@@ -376,6 +398,7 @@ document.addEventListener("click", e => {
   else if (d.lang) { S.lang = d.lang; document.documentElement.lang = d.lang; save(); if (d.keep) { parentPanel(); } else { keepName(); render(); } }
   else if (d.stage !== undefined) { S.stage = +d.stage; KEYS.forEach(k => S.lvl[k] = S.stage + 1); save(); if (d.keep) parentPanel(); else viewSetup(); }
   else if (d.player) { if (d.player !== P.cur) openProfile(d.player); else closeModal(); }
+  else if (d.vg) { S.vgender = d.vg === "auto" ? "" : d.vg; S.vname = ""; save(); parentPanel(); say(L().vSample); }
   else if (d.theme) { S.theme = d.theme; save(); parentPanel(); sfx.good(); }
   else if (d.pipq) pipAsk(d.pipq);
   else if (d.focus) { closeModal(); const [k, t] = d.focus.split("|"); startRound(k, t); }
@@ -402,14 +425,14 @@ document.addEventListener("click", e => {
     players: viewPlayers, whatsnew() { modal(whatsNewHTML(WHATSNEW.slice(0, 3))); },
     addplayer() { let n = 2; while (P.ids.includes("p" + n)) n++; if (P.ids.length >= 6) return; const id = "p" + n; P.ids.push(id); openProfile(id, false, true); },
     rmplayer() { if (P.ids.length > 1 && confirm(L().removeSure)) { const old = P.cur; localStorage.removeItem(pkey(old)); P.ids = P.ids.filter(x => x !== old); openProfile(P.ids[0], true); } },
-    pipsend: pipSend, pip: pipOpen, pipmic: pipMic, pipclose() { try { if (pipRec) pipRec.abort(); } catch (e) {} if (window.speechSynthesis) speechSynthesis.cancel(); closeModal(); },
+    vtest() { say(L().vSample); }, pipsend: pipSend, pip: pipOpen, pipmic: pipMic, pipclose() { try { if (pipRec) pipRec.abort(); } catch (e) {} if (window.speechSynthesis) speechSynthesis.cancel(); closeModal(); },
     close() { closeModal(); if (!R) viewHome(); },
     gateok() { if ($("#gate").value.trim() === d.v) parentPanel(); else { $("#gate").value = ""; $("#gate").placeholder = L().wrong; } },
     reset() { if (confirm(L().resetSure)) { const lang = S.lang; S = Object.assign(defaults(), { lang }); localStorage.removeItem(SEEN_KEY); Object.keys(SEEN).forEach(k => SEEN[k].length = 0); save(); closeModal(); setupStep = 1; setupName = ""; render(); } }
   })[d.act]?.();
 });
 document.addEventListener("focusin", e => { if (e.target.matches("input[type=text]")) setTimeout(() => e.target.scrollIntoView({ block: "center", behavior: "smooth" }), 350); });
-document.addEventListener("change", e => { if (e.target.id === "snd") S.sound = e.target.checked; if (e.target.id === "vc") S.voice = e.target.checked; if (e.target.id === "mic") S.mic = e.target.checked; if (e.target.id === "fun") S.fun = e.target.checked; if (e.target.id === "chat") S.chat = e.target.checked; save(); });
+document.addEventListener("change", e => { if (e.target.id === "vsel") { S.vname = e.target.value; save(); say(L().vSample); return; } if (e.target.id === "snd") S.sound = e.target.checked; if (e.target.id === "vc") S.voice = e.target.checked; if (e.target.id === "mic") S.mic = e.target.checked; if (e.target.id === "fun") S.fun = e.target.checked; if (e.target.id === "chat") S.chat = e.target.checked; save(); });
 setInterval(() => { if (!breakShown && Date.now() - playStart > BREAK_MS) { breakShown = true; modal(`<div class="em">🤸</div><h2>${L().breakTitle}</h2><p>${L().breakText}</p><button class="btn green" data-act="close">${L().ok}</button>`); setTimeout(() => { playStart = Date.now(); breakShown = false; }, 1000); } }, 30000);
 if ("serviceWorker" in navigator && location.protocol.startsWith("http")) navigator.serviceWorker.register("sw.js").catch(() => {});
 document.documentElement.lang = S.lang; render(); checkWhatsNew();
