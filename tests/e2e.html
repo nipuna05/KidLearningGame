@@ -194,7 +194,7 @@
   localStorage.removeItem("pip-e2e-test"); localStorage.removeItem("pip-e2e-test-seen"); localStorage.removeItem("pip-e2e-test-profiles"); localStorage.removeItem("pip-e2e-test-p2"); localStorage.removeItem("pip-e2e-test-build"); localStorage.removeItem("pip-e2e-test-quizzes");
   // guest + PIN
   { const starsBefore = S.stars;
-    viewPlayers(); click('[data-act="guest"]'); const before = localStorage.getItem(pkey(P.cur));
+    viewPlayers(); click('[data-act="guest"]'); T("guest asks for a name first", !!document.querySelector("#nm") && guest === true); click('[data-act="guestgo"]'); const before = localStorage.getItem(pkey(P.cur));
     T("guest mode starts", guest === true && S.name === "Guest");
     S.stars += 5; save();
     T("guest progress is not saved", localStorage.getItem(pkey(P.cur)) === before);
