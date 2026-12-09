@@ -1,5 +1,5 @@
 // Pip's Learning Adventure — all state is stored locally (localStorage). No network, no tracking.
-const BUILD = "43";
+const BUILD = "44";
 const KEY = window.PIP_KEY || "pip-adventure-v1", ROUND = 5, BREAK_MS = 15 * 60 * 1000;
 const SUBJECTS = [["math","i-math","🔢"],["reading","i-read","📚"],["english","i-eng","🗣️"],["science","i-sci","🔬"],["world","i-world","🌍"],["logic","i-logic","🧩"],["memory","i-mem","🃏"],["trace","i-trace","✏️"],["spell","i-spell","🐝"]];
 const KEYS = SUBJECTS.map(x => x[0]).concat("custom"), MAXLVL = 5;
@@ -131,7 +131,7 @@ function viewSetup() {
   <p><button class="btn ${S.lang === "en" ? "green" : "ghost"}" style="font-size:1rem;min-height:44px;padding:8px 18px" data-lang="en">English</button> <button class="btn ${S.lang === "si" ? "green" : "ghost"}" style="font-size:1rem;min-height:44px;padding:8px 18px" data-lang="si">සිංහල</button></p>
   <h2>${L().whatName}</h2><input id="nm" type="text" maxlength="14" autocomplete="off"><h2>${L().pickFriend}</h2>
   <div class="avatars">${AVATARS.map(a => `<button data-av="${a}" class="${a === S.avatar ? "sel" : ""}">${a}</button>`).join("")}</div>
-  <div class="sticky-cta">${editing ? `<button class="btn ghost" data-act="editcancel">${L().cancel}</button> <button class="btn orange" data-act="editsave">${L().save} ✔</button>` : adding ? `<button class="btn orange" data-act="next">${L().next} ➜</button>` : `<div class="bigacts">${getParent() || hasNamed() ? `<button class="btn green" data-act="login">🔑 ${L().logIn}</button><button class="btn purple" data-act="guest">🎈 ${L().playGuest}</button>${getParent() ? "" : `<button class="btn orange" data-act="mkparent">👪 ${L().parentCreate}</button>`}` : `<button class="btn orange" data-act="mkparent">👪 ${L().parentCreate}</button><button class="btn purple" data-act="guest">🎈 ${L().playGuest}</button>`}</div>`}</div></div><small class="build">v${BUILD}</small>`;
+  <div class="sticky-cta">${editing ? `<button class="btn ghost" data-act="editcancel">${L().cancel}</button> <button class="btn orange" data-act="editsave">${L().save} ✔</button>` : adding ? `<button class="btn orange" data-act="next">${L().next} ➜</button>` : `<div class="bigacts"><button class="btn green" data-act="login">🔑 ${L().logIn}</button>${getParent() ? "" : `<button class="btn orange" data-act="mkparent">👪 ${L().parentCreate}</button>`}<button class="btn purple" data-act="guest">🎈 ${L().playGuest}</button></div>`}</div></div><small class="build">v${BUILD}</small>`;
   else app.innerHTML = `<h1 style="font-size:1.45rem;margin:.2em 0">${L().title}</h1>${mascot("3.4rem")}<div style="text-align:center"><h2>${L().stage}</h2>
   <div style="display:grid;gap:10px;max-width:420px;margin:0 auto">${L().stages.map((n, i) => `<button class="btn ${i === S.stage ? "green" : "ghost"}" style="font-size:1.05rem;min-height:54px;padding:8px 16px" data-stage="${i}">${n}</button>`).join("")}</div>
   <small>${L().stageHelp}</small><div class="sticky-cta"><button class="btn ghost" data-act="back" aria-label="back">⬅</button> <button class="btn orange" data-act="start">${L().letsGo} 🚀</button></div></div><small class="build">v${BUILD}</small>`;
@@ -321,7 +321,7 @@ function parentCreate() {
   if (hasNamed()) { render(); viewPlayers(); } else { adding = true; setupStep = 1; setupName = ""; viewSetup(); }
 }
 function viewParentLogin() {
-  const pr = getParent(); if (!pr) { viewPlayers(); return; }
+  const pr = getParent(); if (!pr) { if (hasNamed()) viewPlayers(); else modal(`<div class="em">🔑</div><h2>${L().logIn}</h2><p>${L().noAccount}</p><p><button class="btn orange" data-act="mkparent">👪 ${L().parentCreate}</button> <button class="btn ghost" data-act="close">${L().close}</button></p>`); return; }
   closeModal(); app.innerHTML = `<h1 style="font-size:1.45rem;margin:.2em 0">${L().title}</h1><div style="text-align:center"><div style="font-size:3.5rem">👪</div><h2>${esc(pr.name)}</h2><p>${L().pinEnter}</p>
   <input id="pinin" type="password" inputmode="numeric" maxlength="4" autocomplete="off" style="max-width:160px;text-align:center;letter-spacing:.4em;font-size:1.6rem"><p id="pinmsg" style="min-height:1.4em;color:#c0392b"></p>
   <p><button class="btn orange" data-act="parentok" style="font-size:1.2rem">OK ✔</button> <button class="btn ghost" data-act="parentback" style="font-size:1rem;min-height:46px">${L().cancel}</button></p></div><small class="build">v${BUILD}</small>`;
