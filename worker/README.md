@@ -2,14 +2,16 @@
 
 Lets Pip answer open questions using Claude, safely. The game works without it; chat stays hidden until this is deployed and a grown-up turns it on.
 
-## Deploy (about 10 minutes)
-1. Make a free Cloudflare account and an Anthropic API key (console.anthropic.com). Set a low monthly spend limit on the key.
-2. In this folder: `npx wrangler login`, then `npx wrangler secret put ANTHROPIC_API_KEY` (paste the key), then `npx wrangler deploy`.
+## Deploy (about 10 minutes, no Anthropic account needed)
+1. Make a free Cloudflare account (use a personal one, not a company account).
+2. In this folder: `npx wrangler login`, then `npx wrangler deploy`. It uses Cloudflare's own free AI (Workers AI) through the `AI` binding in `wrangler.toml`, so there is no API key to manage. The free tier has a daily allowance; past that the chat shows the friendly "could not think" message.
 3. Copy the URL it prints (like `https://pip-chat.<you>.workers.dev`) into `js/config.js` as `PIP_CHAT_URL`, commit and push.
 4. In the game: 👪 grown-ups panel → switch on "Let Pip chat about anything".
+
+Optional: if you later have your own personal Anthropic key, run `npx wrangler secret put ANTHROPIC_API_KEY`; the Worker then uses Claude instead (better Sinhala and safety). Never use a company key for this.
 
 ## What it enforces
 Short, simple replies; a kid-safe system prompt (no personal info, no scary/adult topics, no links, always "ask a grown-up" for sensitive things); self-harm/abuse words get a fixed "tell a trusted grown-up" reply without calling the AI; max 8 recent messages of 300 characters; 12 requests per minute per IP; only the game's own web addresses may call it (edit `ALLOWED_ORIGINS` to change).
 
 ## Limits
-No AI is perfectly safe. Treat this as a supervised feature: sit with young children the first few times, and read the privacy note below. Messages typed or spoken to Pip are sent to this Worker and then to Anthropic, and are not stored by the game. Check Cloudflare and Anthropic retention settings against your local rules (e.g. children's privacy laws) before sharing the app publicly.
+No AI is perfectly safe. Treat this as a supervised feature: sit with young children the first few times, and read the privacy note below. Messages typed or spoken to Pip are sent to this Worker and then to the AI provider (Cloudflare Workers AI, or Anthropic if you add a key), and are not stored by the game. Check Cloudflare (and Anthropic, if used) retention settings against your local rules (e.g. children's privacy laws) before sharing the app publicly.

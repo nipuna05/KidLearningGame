@@ -34,12 +34,19 @@ export default {
     while (msgs.length && msgs[0].role !== "user") msgs.shift();
     if (!msgs.length || msgs[msgs.length - 1].role !== "user") return json({ error: "bad" }, 400, h);
     if (SAFE.test(msgs[msgs.length - 1].content)) return json({ reply: SAFE_REPLY[lang], safety: true }, 200, h);
-    if (!env.ANTHROPIC_API_KEY) return json({ error: "config" }, 500, h);
+    const note = `
+App language note: ${lang === "si" ? "Sinhala" : "English"}.`;
+    let t = "";
     try {
+      if (env.AI && !env.ANTHROPIC_API_KEY) { // Cloudflare Workers AI (free tier, no outside key)
+        const o = await env.AI.run(env.CF_MODEL || "@cf/meta/llama-3.1-8b-instruct", { messages: [{ role: "system", content: SYSTEM + note }, ...msgs], max_tokens: 200 });
+        t = String((o && o.response) || "");
+      } else if (env.ANTHROPIC_API_KEY) {
       const r = await fetch("https://api.anthropic.com/v1/messages", { method: "POST", headers: { "content-type": "application/json", "x-api-key": env.ANTHROPIC_API_KEY, "anthropic-version": "2023-06-01" },
         body: JSON.stringify({ model: env.MODEL || "claude-haiku-5-5", max_tokens: 220, system: SYSTEM + `\nApp language note: ${lang === "si" ? "Sinhala" : "English"}.`, messages: msgs }) });
       if (!r.ok) return json({ error: "upstream" }, 502, h);
-      const d = await r.json(); let t = ((d.content || []).find(c => c.type === "text") || {}).text || "";
+      const d = await r.json(); t = ((d.content || []).find(c => c.type === "text") || {}).text || "";
+      } else return json({ error: "config" }, 500, h);
       t = t.replace(/https?:\/\/\S+|www\.\S+/gi, "").trim().slice(0, 600);
       if (!t) return json({ error: "empty" }, 502, h);
       return json({ reply: t }, 200, h);
