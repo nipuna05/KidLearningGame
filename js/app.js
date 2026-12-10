@@ -1,5 +1,5 @@
 // Pip's Learning Adventure — all state is stored locally (localStorage). No network, no tracking.
-const BUILD = "51";
+const BUILD = "52";
 const KEY = window.PIP_KEY || "pip-adventure-v1", ROUND = 5, BREAK_MS = 15 * 60 * 1000;
 const SUBJECTS = [["math","i-math","🔢"],["reading","i-read","📚"],["english","i-eng","🗣️"],["science","i-sci","🔬"],["world","i-world","🌍"],["logic","i-logic","🧩"],["memory","i-mem","🃏"],["trace","i-trace","✏️"],["spell","i-spell","🐝"]];
 const KEYS = SUBJECTS.map(x => x[0]).concat("custom"), MAXLVL = 5;
@@ -15,6 +15,7 @@ let P = (() => { try { const p = JSON.parse(localStorage.getItem(PKEY)); if (p &
 const saveP = () => localStorage.setItem(PKEY, JSON.stringify(P));
 const readProfile = id => { let o = {}; try { o = JSON.parse(localStorage.getItem(pkey(id)) || "{}"); } catch (e) {} const s = Object.assign(defaults(), o); s.name = String(s.name || "").replace(/[\s\u200b-\u200f\ufeff]+/g, " ").trim(); ["lvl","done","ok","tot"].forEach(f => { s[f] = Object.assign(zero(f === "lvl" ? 1 : 0), s[f]); }); return s; };
 let S = readProfile(P.cur);
+(() => { const keep = P.ids.filter(id => { if (id === P.cur) return true; const s = readProfile(id); return s.name || s.stars; }); if (keep.length !== P.ids.length) { P.ids.filter(id => !keep.includes(id)).forEach(id => localStorage.removeItem(pkey(id))); P.ids = keep; saveP(); } })();
 let guest = false; // guest = play without saving
 const save = () => { if (!guest) localStorage.setItem(pkey(P.cur), JSON.stringify(S)); };
 const L = () => I18N[S.lang] || I18N.en;
@@ -317,21 +318,21 @@ function viewParentCreate() {
 function parentCreate() {
   const n = $("#pname").value.trim(), pin = $("#ppin").value;
   if (!n) { $("#pname").focus(); return; } if (!/^\d{4}$/.test(pin)) { $("#pmsg").textContent = L().parentPinBad; return; }
-  localStorage.setItem(PARKEY, JSON.stringify({ name: n, pin }));
-  if (hasNamed()) { render(); viewPlayers(); } else { adding = true; setupStep = 1; setupName = ""; viewSetup(); }
+  localStorage.setItem(PARKEY, JSON.stringify({ name: n, pin, rc: rcGen() }));
+  rcShow(() => { if (hasNamed()) { render(); viewPlayers(); } else { adding = true; setupStep = 1; setupName = ""; viewSetup(); } });
 }
 function viewParentLogin() {
   const pr = getParent(); if (!pr) { if (hasNamed()) viewPlayers(); else modal(`<div class="em">🔑</div><h2>${L().logIn}</h2><p>${L().noAccount}</p><p><button class="btn orange" data-act="mkparent">👪 ${L().parentCreate}</button> <button class="btn ghost" data-act="parentback">${L().cancel}</button></p>`); return; }
   closeModal(); app.innerHTML = `<h1 style="font-size:1.45rem;margin:.2em 0">${L().title}</h1><div style="text-align:center"><div style="font-size:3.5rem">👪</div><h2>${esc(pr.name)}</h2><p>${L().pinEnter}</p>
   <input id="pinin" type="password" inputmode="numeric" maxlength="4" autocomplete="off" style="max-width:160px;text-align:center;letter-spacing:.4em;font-size:1.6rem"><p id="pinmsg" style="min-height:1.4em;color:#c0392b"></p>
-  <p><button class="btn orange" data-act="parentok" style="font-size:1.2rem">OK ✔</button> <button class="btn ghost" data-act="parentback" style="font-size:1rem;min-height:46px">${L().cancel}</button></p></div><small class="build">v${BUILD}</small>`;
+  <p><button class="btn orange" data-act="parentok" style="font-size:1.2rem">OK ✔</button> <button class="linkbtn" data-act="rcforgot">${L().rcForgot}</button>  <button class="btn ghost" data-act="parentback" style="font-size:1rem;min-height:46px">${L().cancel}</button></p></div><small class="build">v${BUILD}</small>`;
   setTimeout(() => { const e = $("#pinin"); if (e) e.focus(); }, 100);
 }
 function parentOk() { const pr = getParent(); if (pr && $("#pinin").value === pr.pin) { render(); viewPlayers(); } else { $("#pinmsg").textContent = L().pinWrong; $("#pinin").value = ""; } }
 function parents() {
   if (guest) { modal(`<div class="em">🔒</div><h2>${L().guestLocked}</h2><p>${L().guestLockedText}</p><p>${getParent() ? "" : `<button class="btn orange" data-act="mkparent">👪 ${L().parentCreate}</button> `}<button class="btn green" data-act="login">🔑 ${L().logIn}</button> <button class="btn ghost" data-act="close">${L().close}</button></p>`); return; }
   const pr = getParent();
-  if (pr) { modal(`<h2>👪 ${esc(pr.name)}</h2><p>${L().pinEnter}</p><input id="gate" type="password" inputmode="numeric" maxlength="4" style="max-width:160px;text-align:center;letter-spacing:.4em;font-size:1.6rem"><p><button class="btn" data-act="gateok" data-v="${pr.pin}">${L().ok}</button> <button class="btn ghost" data-act="close">${L().close}</button></p>`); return; }
+  if (pr) { modal(`<h2>👪 ${esc(pr.name)}</h2><p>${L().pinEnter}</p><input id="gate" type="password" inputmode="numeric" maxlength="4" style="max-width:160px;text-align:center;letter-spacing:.4em;font-size:1.6rem"><p><button class="btn" data-act="gateok" data-v="${pr.pin}">${L().ok}</button> <button class="linkbtn" data-act="rcforgot">${L().rcForgot}</button> <button class="btn ghost" data-act="close">${L().close}</button></p>`); return; }
   const [expr, v] = gateSum();
   modal(`<h2>👪 ${L().gate}</h2><p>${L().gateQ2(expr)}</p><input id="gate" type="text" inputmode="numeric"><p><button class="btn" data-act="gateok" data-v="${v}">${L().ok}</button> <button class="btn ghost" data-act="close">${L().close}</button></p>`);
 }
@@ -392,7 +393,9 @@ function parentPanel() {
   <h3>${L().stage}</h3><div class="prow">${L().stages.map((n, i) => `<button class="btn ${i === S.stage ? "green" : "ghost"}" data-stage="${i}" data-keep="1">${n}</button>`).join("")}</div>
   <small>${[1, 2, 3, 4, 5].map(i => `L${i} = ${L().levelLabels[i - 1]}`).join(" · ")}</small></section>
   <section class="psec" data-t="a"><h3>🔊 ${L().tabSound}</h3>${tog("snd", S.sound, L().sound)}<div class="trow" style="display:block;cursor:default"><span>${L().soundStyle}</span><div class="prow" style="margin:8px 0 2px">${Object.keys(THEMES).map(k => `<button class="btn ${(S.theme || "classic") === k ? "green" : "ghost"}" data-theme="${k}">${L()["th_" + k]}</button>`).join("")}</div></div>${tog("fun", S.fun !== false, L().funSounds)}${tog("vc", S.voice, L().voice)}${S.voice ? voicePickerHTML() : ""}${window.PIP_CHAT_URL ? tog("chat", S.chat, L().chatOpt, L().chatWarn) : ""}${tog("mic", S.mic, L().micOpt, L().micNote)}</section>
+  ${getParent() ? `<section class="psec" data-t="s"><button class="btn ghost" data-act="rcview" style="width:100%;font-size:1.05rem;min-height:50px">🧾 ${L().rcView}</button></section>` : ""}
   ${guest ? "" : `<section class="psec" data-t="s"><button class="btn ghost" data-act="pinset" style="width:100%;font-size:1.05rem;min-height:50px">🔒 ${L().pinTitle}${S.pin ? " ✔" : ""}</button></section>`}
+  ${guest ? "" : `<section class="psec" data-t="m"><h3>💾 ${L().bkTitle}</h3><div class="prow"><button class="btn ghost" data-act="backup">⬇️ ${L().bkExport}</button><button class="btn ghost" data-act="restore">⬆️ ${L().bkRestore}</button></div><input type="file" id="bkfile" accept=".json,application/json" hidden><small>${L().bkHint}</small></section>`}
   <section class="psec" data-t="m"><button class="btn green" data-act="cqpanel" style="width:100%;font-size:1.05rem;min-height:50px">✏️ ${L().cqMine}</button><small style="display:block;margin-top:6px">${L().cqHint}</small></section>
   <section class="psec" data-t="m">${socialHTML()}</section>
   <section class="psec small" data-t="m"><small>${L().disclaimer}</small><small>${L().privacy} <a href="privacy.html" target="_blank" rel="noopener">${L().privacyLink}</a></small><small>v${BUILD} · <button class="linkbtn" data-act="whatsnew">${L().whatsNew}</button></small></section>
@@ -426,7 +429,7 @@ function viewLock(id) {
   lockId = id; const s = id === P.cur ? S : readProfile(id);
   closeModal(); app.innerHTML = `<h1 style="font-size:1.45rem;margin:.2em 0">${L().title}</h1><div style="text-align:center"><div style="font-size:4rem">${s.avatar}</div><h2>${esc(s.name)}</h2><p>${L().pinEnter}</p>
   <input id="pinin" type="password" inputmode="numeric" maxlength="4" autocomplete="off" style="max-width:160px;text-align:center;letter-spacing:.4em;font-size:1.6rem"><p id="pinmsg" style="min-height:1.4em;color:#c0392b"></p>
-  <p><button class="btn orange" data-act="pinok" style="font-size:1.2rem">OK ✔</button></p><p><button class="btn ghost" data-act="players" style="font-size:1rem;min-height:46px">👥 ${L().otherPlayer}</button></p></div><small class="build">v${BUILD}</small>`;
+  <p><button class="btn orange" data-act="pinok" style="font-size:1.2rem">OK ✔</button> <button class="linkbtn" data-act="kidforgot">${L().rcForgot}</button></p><p><button class="btn ghost" data-act="players" style="font-size:1rem;min-height:46px">👥 ${L().otherPlayer}</button></p></div><small class="build">v${BUILD}</small>`;
   setTimeout(() => { const e = $("#pinin"); if (e) e.focus(); }, 100);
 }
 function pinOk() {
@@ -475,6 +478,7 @@ document.addEventListener("click", e => {
     editsave() { keepName(); const v = setupName.trim(); if (!v) { $("#nm").focus(); return; } S.name = v; editing = false; save(); viewHome(); },
     editcancel() { editing = false; viewHome(); },
     parentcreate: parentCreate, parentok: parentOk, parentback() { if (guest && !S.name) guest = false; closeModal(); render(); }, login: viewParentLogin, mkparent: viewParentCreate,
+    rcdone: rcDone, rcforgot: rcForgot, rcreset: rcReset, rcview() { rcShow(parentPanel); }, kidforgot: kidForgot, kidreset() { kidReset(d.v); }, backup: bkExport, restore: bkPick,
     guest: startGuest, guestgo: guestGo, guestback: guestBack, pinok: pinOk, pinset: pinPanel, parentpanel: parentPanel,
     pinsave() { const v = ($("#pinnew") || {}).value || ""; if (!/^\d{4}$/.test(v)) { $("#pinnew").focus(); return; } S.pin = v; save(); parentPanel(); },
     pinrm() { S.pin = ""; save(); parentPanel(); },
@@ -490,7 +494,7 @@ document.addEventListener("click", e => {
   })[d.act]?.();
 });
 document.addEventListener("focusin", e => { if (e.target.matches("input[type=text]")) setTimeout(() => e.target.scrollIntoView({ block: "center", behavior: "smooth" }), 350); });
-document.addEventListener("change", e => { if (e.target.id === "vsel") { S.vname = e.target.value; save(); say(L().vSample); return; } if (e.target.id === "snd") S.sound = e.target.checked; if (e.target.id === "vc") S.voice = e.target.checked; if (e.target.id === "mic") S.mic = e.target.checked; if (e.target.id === "fun") S.fun = e.target.checked; if (e.target.id === "chat") S.chat = e.target.checked; save(); });
+document.addEventListener("change", e => { if (e.target.id === "bkfile") { bkRestore(e.target.files[0]); return; } if (e.target.id === "vsel") { S.vname = e.target.value; save(); say(L().vSample); return; } if (e.target.id === "snd") S.sound = e.target.checked; if (e.target.id === "vc") S.voice = e.target.checked; if (e.target.id === "mic") S.mic = e.target.checked; if (e.target.id === "fun") S.fun = e.target.checked; if (e.target.id === "chat") S.chat = e.target.checked; save(); });
 setInterval(() => { if (!breakShown && Date.now() - playStart > BREAK_MS) { breakShown = true; modal(`<div class="em">🤸</div><h2>${L().breakTitle}</h2><p>${L().breakText}</p><button class="btn green" data-act="close">${L().ok}</button>`); setTimeout(() => { playStart = Date.now(); breakShown = false; }, 1000); } }, 30000);
 if ("serviceWorker" in navigator && location.protocol.startsWith("http")) {
   // keep the app fresh: look for a new version on load and whenever the tab comes back, and reload once when a new version takes over (only when not mid-round)

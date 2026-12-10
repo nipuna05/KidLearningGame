@@ -272,3 +272,6 @@ p>.btn,.sticky-cta>.btn{margin:6px 5px}
 @media(hover:hover){.btn:hover{filter:brightness(1.06);transform:translateY(-2px)}.btn:active{transform:translateY(4px)}}
 
 .icon-btn.locked{opacity:.55;filter:grayscale(.4)}
+
+.rccode{font-size:1.7rem;font-weight:800;letter-spacing:.12em;background:#fff7dc;border:3px dashed #ffd166;border-radius:14px;padding:10px;user-select:all}
+.linkbtn{background:none;border:0;color:#2f6fd0;text-decoration:underline;font:inherit;font-size:1rem;cursor:pointer;padding:8px}

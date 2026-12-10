@@ -1,6 +1,7 @@
 // "What's new" page. Add the newest entry at the TOP when you release (b = BUILD number as a number).
 // Shown once to players who already used an older version (not on a first install). Same code runs in the web and the app-store version.
 const WHATSNEW = [
+  { b: 52, en: ["🧾 Forgot a PIN? Use your recovery code", "💾 Back up and restore everything from the grown-ups menu (More tab)"], si: ["🧾 PIN අමතකද? ප්‍රතිසාධන කේතය භාවිතා කරන්න", "💾 ලොකු අයගේ මෙනුවෙන් (තවත් ටැබය) සියල්ල උපස්ථ කර ප්‍රතිසාධනය කරන්න"] },
   { b: 43, en: ["🎨 Brighter, bouncier buttons everywhere, and a clearer first screen"], si: ["🎨 සෑම තැනම වඩා දීප්තිමත් බොත්තම්, සහ පැහැදිලි පළමු තිරයක්"] },
   { b: 42, en: ["🧭 A tidier grown-ups panel with tabs: Progress, Settings, Sound & Pip, More"], si: ["🧭 ටැබ සහිත වඩා පිළිවෙළ ලොකු අයගේ පැනලය: ප්‍රගතිය, සැකසුම්, ශබ්ද සහ පිප්, තවත්"] },
   { b: 41, en: ["👪 Create a parent account: it keeps the kids together and its PIN opens the grown-ups panel"], si: ["👪 දෙමාපිය ගිණුමක් සාදන්න: ළමයින් එකට තබයි, එහි PIN එකෙන් ලොකු අයගේ පැනලය විවෘත වේ"] },
