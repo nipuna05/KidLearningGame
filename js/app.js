@@ -1,5 +1,5 @@
 // Pip's Learning Adventure — all state is stored locally (localStorage). No network, no tracking.
-const BUILD = "50";
+const BUILD = "51";
 const KEY = window.PIP_KEY || "pip-adventure-v1", ROUND = 5, BREAK_MS = 15 * 60 * 1000;
 const SUBJECTS = [["math","i-math","🔢"],["reading","i-read","📚"],["english","i-eng","🗣️"],["science","i-sci","🔬"],["world","i-world","🌍"],["logic","i-logic","🧩"],["memory","i-mem","🃏"],["trace","i-trace","✏️"],["spell","i-spell","🐝"]];
 const KEYS = SUBJECTS.map(x => x[0]).concat("custom"), MAXLVL = 5;
@@ -329,7 +329,7 @@ function viewParentLogin() {
 }
 function parentOk() { const pr = getParent(); if (pr && $("#pinin").value === pr.pin) { render(); viewPlayers(); } else { $("#pinmsg").textContent = L().pinWrong; $("#pinin").value = ""; } }
 function parents() {
-  if (guest) { modal(`<div class="em">🔒</div><h2>${L().guestLocked}</h2><p>${L().guestLockedText}</p><p><button class="btn green" data-act="login">🔑 ${L().logIn}</button> <button class="btn ghost" data-act="close">${L().close}</button></p>`); return; }
+  if (guest) { modal(`<div class="em">🔒</div><h2>${L().guestLocked}</h2><p>${L().guestLockedText}</p><p>${getParent() ? "" : `<button class="btn orange" data-act="mkparent">👪 ${L().parentCreate}</button> `}<button class="btn green" data-act="login">🔑 ${L().logIn}</button> <button class="btn ghost" data-act="close">${L().close}</button></p>`); return; }
   const pr = getParent();
   if (pr) { modal(`<h2>👪 ${esc(pr.name)}</h2><p>${L().pinEnter}</p><input id="gate" type="password" inputmode="numeric" maxlength="4" style="max-width:160px;text-align:center;letter-spacing:.4em;font-size:1.6rem"><p><button class="btn" data-act="gateok" data-v="${pr.pin}">${L().ok}</button> <button class="btn ghost" data-act="close">${L().close}</button></p>`); return; }
   const [expr, v] = gateSum();
