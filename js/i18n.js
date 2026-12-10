@@ -35,7 +35,7 @@ const I18N = {
     chatOpt: "Let Pip chat about anything (online AI)", chatWarn: "Off by default. When on, what a child types or says to Pip is sent over the internet to an AI service to write the answer. It is not saved by this game. Pip is told to keep answers child-safe, but no AI is perfect, so supervise young children.",
     askPip: "Ask Pip", chHint: "💡 Hint", chReread: "🔁 Say it again", chExplain: "📖 Explain", chPractice: "🎯 Practise", chFact: "🌟 Fun fact", chJoke: "😄 Joke", chStory: "📕 Story", chStatus: "⭐ My stars", chCheer: "💪 Cheer me up", micTip: "Talk to Pip", listening: "Listening...", notHeard: "I could not hear that. Try again or tap a button!",
     micOpt: "Let kids talk to Pip (microphone)", micNote: "Off by default. Voice recognition is done by your browser or phone and may send audio to its provider (for example Google). Buttons always work without it.",
-    close: "Close", privacy: "Privacy: progress stays on this device. No accounts, no ads, no tracking. Only if a grown-up switches on online chat or the microphone do Pip questions leave the device.",
+    close: "Close", privacy: "Privacy: progress stays on this device. No online accounts, no ads, no tracking. Only if a grown-up switches on online chat or the microphone do Pip questions leave the device.",
     // question prompts
     spell: "Spelling Bee", spellHelp: "Tap the letters to spell the word!", undo: "Undo",
     trace: "Trace", traceHelp: "Trace it with your finger!", skip: "Skip", clear: "Try again",
@@ -92,7 +92,7 @@ const I18N = {
     chatOpt: "පිප්ට ඕනෑම දෙයක් ගැන කතා කිරීමට ඉඩ දෙන්න (අන්තර්ජාල AI)", chatWarn: "පෙරනිමියෙන් අක්‍රියයි. සක්‍රිය කළ විට ළමයා ටයිප් කරන හෝ කියන දේ පිළිතුර ලිවීමට අන්තර්ජාලය හරහා AI සේවාවකට යැවේ. මෙම ක්‍රීඩාව එය සුරකින්නේ නැත. පිප්ට ළමයින්ට ආරක්ෂිත පිළිතුරු දෙන ලෙස පවසා ඇතත් කිසිදු AI එකක් පරිපූර්ණ නොවන බැවින් කුඩා ළමයින්ව අධීක්ෂණය කරන්න.",
     askPip: "පිප්ගෙන් අහන්න", chHint: "💡 ඉඟියක්", chReread: "🔁 නැවත කියන්න", chExplain: "📖 පැහැදිලි කරන්න", chPractice: "🎯 පුහුණුව", chFact: "🌟 විශේෂ කරුණක්", chJoke: "😄 විහිළුවක්", chStory: "📕 කතාවක්", chStatus: "⭐ මගේ තරු", chCheer: "💪 දිරිගන්වන්න", micTip: "පිප් එක්ක කතා කරන්න", listening: "අහගෙන ඉන්නවා...", notHeard: "මට ඇහුණේ නෑ. ආයෙත් උත්සාහ කරන්න හෝ බොත්තමක් ඔබන්න!",
     micOpt: "ළමයින්ට පිප් සමඟ කතා කිරීමට ඉඩ දෙන්න (මයික්‍රෆෝනය)", micNote: "පෙරනිමියෙන් අක්‍රියයි. හඬ හඳුනාගැනීම කරන්නේ ඔබේ බ්‍රවුසරය හෝ දුරකථනයයි; ශබ්දය එහි සපයන්නාට (උදා. Google) යැවිය හැක. බොත්තම් එය නැතිවත් වැඩ කරයි.",
-    close: "වසන්න", privacy: "රහස්‍යතාව: ප්‍රගතිය මෙම උපාංගයේම පවතී. ගිණුම්, දැන්වීම් හෝ ලුහුබැඳීම් නැත. ලොකු කෙනෙකු අන්තර්ජාල චැට් හෝ මයික්‍රෆෝනය සක්‍රිය කළොත් පමණක් පිප්ගෙන් අහන ප්‍රශ්න උපාංගයෙන් පිටතට යයි.",
+    close: "වසන්න", privacy: "රහස්‍යතාව: ප්‍රගතිය මෙම උපාංගයේම පවතී. ඔන්ලයින් ගිණුම්, දැන්වීම් හෝ ලුහුබැඳීම් නැත. ලොකු කෙනෙකු අන්තර්ජාල චැට් හෝ මයික්‍රෆෝනය සක්‍රිය කළොත් පමණක් පිප්ගෙන් අහන ප්‍රශ්න උපාංගයෙන් පිටතට යයි.",
     spell: "වචන අකුරු", spellHelp: "වචනය හදන්න අකුරු ඔබන්න!", undo: "පසුපසට",
     trace: "අඳින්න", traceHelp: "ඇඟිල්ලෙන් හැඩය අඳින්න!", skip: "මග හරින්න", clear: "නැවත උත්සාහ",
     memory: "මතකය", memHelp: "ගැලපෙන යුගල සොයන්න!", moves: "චලන",
