@@ -1,5 +1,5 @@
 // Pip's Learning Adventure — all state is stored locally (localStorage). No network, no tracking.
-const BUILD = "49";
+const BUILD = "50";
 const KEY = window.PIP_KEY || "pip-adventure-v1", ROUND = 5, BREAK_MS = 15 * 60 * 1000;
 const SUBJECTS = [["math","i-math","🔢"],["reading","i-read","📚"],["english","i-eng","🗣️"],["science","i-sci","🔬"],["world","i-world","🌍"],["logic","i-logic","🧩"],["memory","i-mem","🃏"],["trace","i-trace","✏️"],["spell","i-spell","🐝"]];
 const KEYS = SUBJECTS.map(x => x[0]).concat("custom"), MAXLVL = 5;
@@ -118,7 +118,7 @@ function touchDay() {
 // ---------- views ----------
 function mascot(size) { return `<div class="mascot" style="${size ? `font-size:${size}` : ""}">${S.hat ? `<span class="hat">${S.hat}</span>` : ""}${S.avatar}</div>`; }
 function topbar(back) {
-  return `<div class="top">${back ? `<button class="icon-btn" data-act="home" aria-label="${L().home}">🏠</button>` : `<button class="icon-btn" data-act="parents" aria-label="${L().parents}">👪</button>`}
+  return `<div class="top">${back ? `<button class="icon-btn" data-act="home" aria-label="${L().home}">🏠</button>` : `<button class="icon-btn${guest ? " locked" : ""}" data-act="parents" aria-label="${L().parents}">${guest ? "🔒" : "👪"}</button>`}
   <span class="pill">⭐ ${S.stars}</span><span class="pill">🔥 ${S.streak} ${S.streak === 1 ? L().day1 : L().streak}</span><button class="icon-btn" data-act="pip" aria-label="${L().askPip}">💬</button></div>`;
 }
 function rank() { const n = S.stars; return n < 40 ? 0 : n < 150 ? 1 : 2; }
@@ -329,6 +329,7 @@ function viewParentLogin() {
 }
 function parentOk() { const pr = getParent(); if (pr && $("#pinin").value === pr.pin) { render(); viewPlayers(); } else { $("#pinmsg").textContent = L().pinWrong; $("#pinin").value = ""; } }
 function parents() {
+  if (guest) { modal(`<div class="em">🔒</div><h2>${L().guestLocked}</h2><p>${L().guestLockedText}</p><p><button class="btn green" data-act="login">🔑 ${L().logIn}</button> <button class="btn ghost" data-act="close">${L().close}</button></p>`); return; }
   const pr = getParent();
   if (pr) { modal(`<h2>👪 ${esc(pr.name)}</h2><p>${L().pinEnter}</p><input id="gate" type="password" inputmode="numeric" maxlength="4" style="max-width:160px;text-align:center;letter-spacing:.4em;font-size:1.6rem"><p><button class="btn" data-act="gateok" data-v="${pr.pin}">${L().ok}</button> <button class="btn ghost" data-act="close">${L().close}</button></p>`); return; }
   const [expr, v] = gateSum();

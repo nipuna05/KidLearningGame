@@ -6,6 +6,7 @@ function cqLoad() { try { const a = JSON.parse(localStorage.getItem(cqKey()) || 
 function cqSave(a) { try { localStorage.setItem(cqKey(), JSON.stringify(a)); } catch (e) {} }
 const cqReady = s => s.qs.length >= 3;
 function cqIslands() {
+  if (typeof guest !== "undefined" && guest) return ""; // guests get the basic games only
   return cqLoad().filter(cqReady).map(s => `<button class="island i-custom" data-play="cq:${esc(s.id)}"><span class="em">${esc(s.icon)}</span>${esc(s.title)}<span class="lvbadge">${s.qs.length} ${L().cqCount}</span></button>`).join("");
 }
 // ---- playing

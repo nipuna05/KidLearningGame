@@ -199,6 +199,8 @@
     S.stars += 5; save();
     T("guest progress is not saved", localStorage.getItem(pkey(P.cur)) === before);
     T("guest banner shown", !!document.querySelector(".guestbar"));
+    click('[data-act="parents"]'); T("guest cannot open grown-ups panel", !document.querySelector(".pp") && ov.textContent.includes("Log in")); closeModal();
+    T("guest sees no custom quiz islands", !document.querySelector(".i-custom"));
     viewPlayers(); click('[data-player="' + P.cur + '"]');
     T("back to saved player", guest === false && S.stars === starsBefore);
     S.pin = "1234"; save(); viewLock(P.cur);

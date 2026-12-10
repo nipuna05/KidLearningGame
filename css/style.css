@@ -270,3 +270,5 @@ p>.btn,.sticky-cta>.btn{margin:6px 5px}
 .bigacts .btn{width:100%;font-size:1.3rem;min-height:62px;padding:12px 18px}
 .pp .btn,.modal .btn{letter-spacing:.2px}
 @media(hover:hover){.btn:hover{filter:brightness(1.06);transform:translateY(-2px)}.btn:active{transform:translateY(4px)}}
+
+.icon-btn.locked{opacity:.55;filter:grayscale(.4)}
